@@ -141,7 +141,7 @@ function ReelsSection({ reels }: { reels: Reel[] }) {
   const latestId = reels.reduce((a, b) => (new Date(b.timestamp) > new Date(a.timestamp) ? b : a)).id;
 
   return (
-    <section ref={section} id='reels' className='xlu relative overflow-hidden py-[clamp(2.5rem,6vh,4.5rem)]' style={{ background: '#0C0C13' }}>
+    <section ref={section} id='reels' className='xlu relative overflow-hidden pb-[clamp(2.5rem,6vh,4.5rem)] pt-0' style={{ background: '#0C0C13' }}>
       <span aria-hidden className='pointer-events-none absolute right-[10%] top-1/4 h-[28rem] w-[28rem] rounded-full opacity-25' style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.7), transparent 70%)' }} />
       <div className='xlu-container grid items-center gap-8 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] xl:gap-16'>
         {/* Heading column */}

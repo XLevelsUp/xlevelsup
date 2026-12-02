@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizeCss: true,
   },
+  // Old service URLs → new service pages. Permanent (308) so Google passes rankings to the new URL. Add each one only once its new page exists.
+  async redirects() {
+    return [
+      { source: '/solutions/marketing-architecture', destination: '/solutions/websites', permanent: true },
+      { source: '/solutions/search-engineering', destination: '/solutions/growth-systems', permanent: true }, // merged into Growth Systems
+    ];
+  },
   async headers() {
     return [
       {

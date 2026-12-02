@@ -12,10 +12,10 @@ const COLUMNS = [
   {
     title: 'Solutions',
     links: [
-      { href: '/solutions/marketing-architecture', label: 'Websites' },
-      { href: '/solutions/search-engineering', label: 'SEO' },
-      { href: '/solutions/digital-marketing', label: 'Digital Marketing' },
+      { href: '/solutions/brand', label: 'Brand Identity' },
+      { href: '/solutions/websites', label: 'Websites' },
       { href: '/solutions/growth-systems', label: 'Growth Systems' },
+      { href: '/solutions/digital-marketing', label: 'Digital Marketing' },
       { href: '/solutions/ai-automation', label: 'AI & Automation' },
     ],
   },
@@ -62,7 +62,7 @@ export default function Footer() {
               <span className='grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 text-base transition-all duration-500 group-hover:rotate-45 group-hover:border-white group-hover:bg-white group-hover:text-black md:h-14 md:w-14'>↗</span>
             </a>
             <p className='mt-6 max-w-[34ch] text-sm leading-relaxed text-white/45'>
-              2nd floor, 178 A, Ramachandra Rd, R.S. Puram, Coimbatore 641002 · <a href='tel:+919047055888' className='text-white/70 hover:text-white'>+91 90470 55888</a>
+              2nd floor, 178 A, Ramachandra Rd, R.S. Puram, Coimbatore 641002 · <a href='tel:+919047055888' className='whitespace-nowrap text-white/70 hover:text-white'>+91 90470 55888</a>
             </p>
           </motion.div>
           <div className='grid grid-cols-2 gap-8'>

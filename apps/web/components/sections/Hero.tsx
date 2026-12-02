@@ -18,7 +18,7 @@ const GrowthLine = dynamic<GrowthLineProps>(() => import('@/components/hero/Grow
 /* -- Copy (edit here) ------------------------------------------------------ */
 
 const EYEBROW = 'One studio · six disciplines';
-const HEADLINE = 'From idea to growth engine.';
+const HEADLINE = 'From Idea to Growth engine.';
 const INTRO = 'We take your idea and brand it, build it, automate it and market it, all with one team.';
 
 const EASE = [0.16, 1, 0.3, 1] as const;

@@ -11,11 +11,11 @@ import { EASE, Eyebrow, GRADIENT, HEADING } from './landing';
 import RevealTitle from './RevealTitle';
 
 const HREF: Record<string, string> = {
-  brand: '/work',
-  web: '/solutions/marketing-architecture',
+  brand: '/solutions/brand',
+  web: '/solutions/websites',
   ai: '/solutions/ai-automation',
   marketing: '/solutions/digital-marketing',
-  growth: '/solutions/search-engineering',
+  growth: '/solutions/growth-systems',
 };
 
 // Bento spans on a 6-column desktop grid: two wide tiles on top, three below.

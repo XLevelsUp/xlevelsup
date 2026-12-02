@@ -9,10 +9,10 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { scrollToContact } from '@/components/marketing/scroll';
 
 const SERVICES = [
-  { name: 'Marketing Architecture', desc: 'High-performance websites on Next.js', href: '/solutions/marketing-architecture' },
-  { name: 'Search Engineering', desc: 'Programmatic SEO and technical foundations', href: '/solutions/search-engineering' },
+  { name: 'Brand Identity', desc: 'Logos, cards, banners and merch', href: '/solutions/brand' },
+  { name: 'Websites', desc: 'Fast sites and online stores', href: '/solutions/websites' },
+  { name: 'Growth Systems', desc: 'SEO, Google Ads and conversion tracking', href: '/solutions/growth-systems' },
   { name: 'Digital Marketing', desc: 'Content, social and paid media', href: '/solutions/digital-marketing' },
-  { name: 'Growth Systems', desc: 'Tracking, nurturing and ROAS dashboards', href: '/solutions/growth-systems' },
   { name: 'AI & Automation', desc: 'Agents that qualify, update and support', href: '/solutions/ai-automation' },
 ];
 
@@ -38,23 +38,15 @@ function Arrow({ className = '' }: { className?: string }) {
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false); // hides while scrolling down, returns on scroll up
   const [megaOpen, setMegaOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileServices, setMobileServices] = useState(false);
   const [hover, setHover] = useState<{ left: number; width: number } | null>(null); // sliding highlight in the link pill
-  const lastY = useRef(0);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      if (Math.abs(y - lastY.current) > 6) {
-        setHidden(y > lastY.current && y > 160);
-        lastY.current = y;
-      }
-    };
+    // The navbar always stays visible; scrolling only switches it into the floating capsule.
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -105,7 +97,7 @@ export default function Navbar() {
     <>
       <header
         className='fixed inset-x-0 top-0 z-50 px-3 transition-transform duration-500'
-        style={{ transform: hidden && !megaOpen && !menuOpen ? 'translateY(-120%)' : 'translateY(0)', transitionTimingFunction: EASE_CSS }}
+        style={{ transitionTimingFunction: EASE_CSS }}
         onMouseLeave={closeMega}
       >
         <nav
