@@ -53,19 +53,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.3,
         },
         {
-            url: `${baseUrl}/solutions/marketing-architecture`,
-            lastModified: new Date('2026-06-06'),
+            url: `${baseUrl}/solutions/brand`,
+            lastModified: new Date('2026-12-02'),
+            changeFrequency: 'monthly',
+            priority: 0.9,
+        },
+        {
+            url: `${baseUrl}/solutions/websites`,
+            lastModified: new Date('2026-12-02'),
             changeFrequency: 'monthly',
             priority: 0.9,
         },
         {
             url: `${baseUrl}/solutions/growth-systems`,
-            lastModified: new Date('2026-06-06'),
-            changeFrequency: 'monthly',
-            priority: 0.9,
-        },
-        {
-            url: `${baseUrl}/solutions/search-engineering`,
             lastModified: new Date('2026-06-06'),
             changeFrequency: 'monthly',
             priority: 0.9,

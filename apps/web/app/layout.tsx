@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import ConditionalLayout from '@/components/layout/ConditionalLayout';
 import Script from 'next/script';
@@ -9,6 +9,15 @@ import AnimationProvider from '@/components/AnimationProvider';
 const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
+  variable: '--font-inter',
+});
+
+// Display font for marketing headings (used by the hero headline and the 3D billboard text).
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['500', '600', '700'],
+  variable: '--font-space-grotesk',
 });
 
 // Exposed as a CSS variable so marketing components can reference it through
@@ -26,7 +35,7 @@ export const metadata: Metadata = {
     template: '%s | XLEVELSUP',
   },
   description:
-    'XLEVELSUP is your end-to-end growth partner in Coimbatore, India. We design logos & brand identities, build marketing and eCommerce websites, manage Meta Ads & social media, run Google Ads campaigns, develop ERP & enterprise apps, and automate workflows with AI — all under one roof.',
+    'XLEVELSUP is your end-to-end growth partner in Coimbatore, India. We design logos & brand identities, build marketing and eCommerce websites, manage Meta Ads & social media, run Google Ads campaigns, grow your search rankings, and automate workflows with AI — all under one roof.',
   keywords: [
     'Logo Design Company Coimbatore',
     'Brand Identity Design India',
@@ -38,9 +47,6 @@ export const metadata: Metadata = {
     'Website Development Company Coimbatore',
     'eCommerce Website Development India',
     'Next.js Development India',
-    'ERP Development Company India',
-    'Enterprise Software Development Coimbatore',
-    'SaaS Development India',
     'AI Workflow Automation India',
     'Custom AI Agent Development',
     'n8n Automation Agency',
@@ -73,7 +79,7 @@ export const metadata: Metadata = {
     siteName: 'XLEVELSUP',
     title: 'Digital Marketing, Web Design & AI Automation Agency in India | XLEVELSUP',
     description:
-      'XLEVELSUP engineers logos, websites, eCommerce stores, Meta & Google Ads, ERP systems, and AI automation — your end-to-end growth partner in India.',
+      'XLEVELSUP engineers logos, websites, eCommerce stores, Meta & Google Ads, SEO, and AI automation — your end-to-end growth partner in India.',
     images: [
       {
         url: '/xlu_fav_icon.png',
@@ -87,7 +93,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Digital Marketing, Web Design & AI Automation Agency in India | XLEVELSUP',
     description:
-      'XLEVELSUP engineers logos, websites, eCommerce stores, Meta & Google Ads, ERP systems, and AI automation — your end-to-end growth partner in India.',
+      'XLEVELSUP engineers logos, websites, eCommerce stores, Meta & Google Ads, SEO, and AI automation — your end-to-end growth partner in India.',
     images: ['/xlu_fav_icon.png'],
   },
   robots: {
@@ -125,7 +131,7 @@ export default function RootLayout({
             when the tag eventually fires. */}
         <link rel='dns-prefetch' href='https://www.googletagmanager.com' />
       </head>
-      <body className={`${inter.className} ${jetbrainsMono.variable} antialiased`}>
+      <body className={`${inter.className} ${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased`}>
         <AnimationProvider>
           <ToastProvider />
           <ConditionalLayout>{children}</ConditionalLayout>
@@ -149,7 +155,7 @@ export default function RootLayout({
               url: 'https://www.xlevelsup.com',
               logo: 'https://www.xlevelsup.com/xlevelsup_logo.svg',
               description:
-                'XLEVELSUP is an end-to-end growth partner based in Coimbatore, India. We design logos and brand identities, build marketing and eCommerce websites, manage Meta Ads and social media, run Google Ads campaigns, develop ERP and enterprise apps, and automate workflows with AI.',
+                'XLEVELSUP is an end-to-end growth partner based in Coimbatore, India. We design logos and brand identities, build marketing and eCommerce websites, manage Meta Ads and social media, run Google Ads campaigns, grow search rankings, and automate workflows with AI.',
               foundingLocation: {
                 '@type': 'Place',
                 address: {
@@ -192,7 +198,7 @@ export default function RootLayout({
               email: 'hello@xlevelsup.com',
               priceRange: '₹₹₹',
               description:
-                'End-to-end growth partner in Coimbatore. We design logos, build marketing and eCommerce websites, run Meta & Google Ads, manage social media, develop ERP apps, and automate workflows with AI.',
+                'End-to-end growth partner in Coimbatore. We design logos, build marketing and eCommerce websites, run Meta & Google Ads, manage social media, rank you on Google, and automate workflows with AI.',
               address: {
                 '@type': 'PostalAddress',
                 streetAddress: '2nd floor, 178, A, Ramachandra Rd, R.S. Puram',
@@ -225,8 +231,6 @@ export default function RootLayout({
                 'Social Media Management',
                 'Meta Ads & Google Ads',
                 'eCommerce Website Development',
-                'ERP & Enterprise Software Development',
-                'Custom Software Development',
                 'Next.js Engineering',
                 'Enterprise AI Automation',
                 'Server-Side Tracking',
@@ -250,8 +254,6 @@ export default function RootLayout({
                 'Google Ads Management',
                 'Marketing Website Development',
                 'eCommerce Website Development',
-                'ERP & Enterprise Software Development',
-                'Custom Software Development',
                 'AI Workflow Automation',
                 'Server-Side Tracking Infrastructure',
               ],

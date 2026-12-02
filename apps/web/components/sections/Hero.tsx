@@ -1,296 +1,239 @@
 'use client';
 
-import { useEffect } from 'react';
-import { m as motion, useReducedMotion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import Link from 'next/link';
-import XluButton from '@/components/marketing/XluButton';
-import HeroAura from '@/components/marketing/HeroAura';
-import { useMagnetic } from '@/components/marketing/useMagnetic';
-import { springDefault } from '@/components/marketing/motion';
+// Homepage hero. Desktop: one headline + CTAs above "The Growth Line" 3D studio, all within one screen. Phones: copy above an animated six-step pipeline (no 3D).
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import dynamic from 'next/dynamic';
+import { AnimatePresence, m as motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import type { GrowthLineProps } from '@/components/hero/GrowthLine';
+import { STATIONS } from '@/components/hero/config';
+import ServiceIcon from '@/components/hero/ServiceIcon';
+import { POPUP_CSS, StationPopup } from '@/components/hero/StationPopups';
+import { scrollToContact, scrollToId } from '@/components/marketing/scroll';
+import { useSmoothScroll } from '@/components/marketing/useSmoothScroll';
 
-/**
- * Homepage hero — centred, original type scale, depth-layered.
- *
- * Type sizes are unchanged from the pre-revamp build:
- *   h1 text-5xl/md:text-6xl · tagline text-xl/md:text-2xl
- *   body text-lg/md:text-xl · stats text-3xl · labels text-sm
- * Rhythm (mb-6 / mb-4 / mb-12 / mt-20) preserved. Copy untouched.
- *
- * What changed in this pass: the content now participates in the scene's
- * depth instead of sitting flat on it —
- *  - the text block counter-drifts a few px against the pointer while the
- *    aura leads it, so foreground and background separate like real planes
- *  - a breathing halo anchors the headline (opacity-only keyframe)
- *  - the stats sit on a node rail — the same connected-node language as the
- *    About funnel and the constellation, so the theme runs through the copy
- *  - the scroll cue returns (pure decoration, no copy)
- *
- * apple-design:
- *  §1  backdrop + parallax respond continuously to the pointer, settle on stop
- *  §2  CTAs pull toward the pointer (magnetic, via XluButton / useMagnetic)
- *  §3  all springs re-target from live values — interruptible everywhere
- *  §4  critically damped; nothing overshoots because nothing was thrown
- *  §11 transform/opacity only; the LCP heading's text is never gated on JS
- *  §14 parallax, halo, cue and word-stagger all collapse under reduced motion
- */
+// The 3D chunk is only requested on desktop-width screens.
+const GrowthLine = dynamic<GrowthLineProps>(() => import('@/components/hero/GrowthLine'), { ssr: false });
 
-const STATS = [
-  { value: 'X∞', label: 'Scalable Infrastructure' },
-  { value: '100%', label: 'Data-Driven Execution' },
-  { value: '24/7', label: 'Systems Always On' },
-];
+/* -- Copy (edit here) ------------------------------------------------------ */
 
-// Split so each phrase can settle on its own beat. Whitespace is preserved by
-// rendering a trailing space inside every span — the sentence is unchanged.
-const HEAD_LEAD = 'Your End-to-End Growth Partner —';
-const HEAD_BRAND = 'From Logo Design to AI Automation';
+const EYEBROW = 'One studio · six disciplines';
+const HEADLINE = 'From Idea to Growth engine.';
+const INTRO = 'We take your idea and brand it, build it, automate it and market it, all with one team.';
 
-export default function Hero() {
-  const reduced = useReducedMotion();
+const EASE = [0.16, 1, 0.3, 1] as const;
+const HEADING = { fontFamily: 'var(--font-space-grotesk), var(--font-inter), sans-serif' };
+const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+const HOLD = 0.25; // screens of scroll the desktop hero stays fully visible before the next section rises (must match the 225svh runway below)
+const DESKTOP = '(min-width: 1024px)'; // matches Tailwind's lg breakpoint used by the layout below
 
-  // The primary CTA's magnetic pull lives inside XluButton itself.
-  const { ref: secondaryRef, x: secondaryX, y: secondaryY } = useMagnetic<HTMLDivElement>({ radius: 100, strength: 0.2 });
+/** True on desktop-width screens (false during SSR, so phones never download the 3D chunk). */
+function useIsDesktop() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(DESKTOP);
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia(DESKTOP).matches,
+    () => false,
+  );
+}
 
-  // Foreground counter-parallax: the aura's cyan field LEADS the pointer
-  // (+x), the content drifts gently AGAINST it (-x). Two planes moving in
-  // opposition is what makes the depth read as physical rather than painted.
-  // Motion values only — pointer movement never re-renders React.
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const sx = useSpring(px, { stiffness: 42, damping: 26, mass: 1 });
-  const sy = useSpring(py, { stiffness: 42, damping: 26, mass: 1 });
-  const contentX = useTransform(sx, (v) => v * -9);
-  const contentY = useTransform(sy, (v) => v * -6);
-
-  useEffect(() => {
-    if (reduced) return;
-    const onMove = (e: PointerEvent) => {
-      px.set(e.clientX / window.innerWidth - 0.5);
-      py.set(e.clientY / window.innerHeight - 0.5);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, [px, py, reduced]);
-
-  const scrollToContact = () => {
-    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const rise = (delay: number) =>
-    reduced
-      ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.25, delay } }
-      : {
-          initial: { opacity: 0, y: 16 },
-          animate: { opacity: 1, y: 0 },
-          transition: { ...springDefault, delay },
-        };
-
-  // Word-level reveal. Opacity + a short rise only — never a blur or scale on
-  // the LCP text, which would delay perceived paint.
-  const wordVariants = reduced
-    ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.2 } } }
-    : {
-        hidden: { opacity: 0, y: '0.4em' },
-        visible: { opacity: 1, y: '0em', transition: { ...springDefault } },
-      };
-
-  // Each word gets a clipping wrapper so it can rise into view from behind its
-  // own baseline. The separating space MUST live outside that wrapper —
-  // `overflow-hidden` would clip a trailing space, and whitespace between two
-  // adjacent inline-blocks collapses to nothing — so it is emitted as an
-  // explicit non-breaking space sibling. Without this the headline renders as
-  // "YourEnd-to-EndGrowthPartner…".
-  const renderWords = (text: string, brand = false) =>
-    text.split(' ').map((word, i) => (
-      <span key={`${word}-${i}`}>
-        <span className='inline-block overflow-hidden align-bottom'>
-          <motion.span
-            variants={wordVariants}
-            className={`inline-block ${brand ? 'xlu-brand-text' : ''}`}
-          >
-            {word}
-          </motion.span>
-        </span>
-        {' '}
-      </span>
-    ));
-
+function MaskLine({ children, delay, reduced }: { children: ReactNode; delay: number; reduced: boolean }) {
   return (
-    <section className='xlu relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4'>
-      <style>{`
-        @keyframes xlu-halo-breathe {
-          0%, 100% { opacity: 0.45; }
-          50%      { opacity: 0.8; }
-        }
-        .xlu-halo { animation: xlu-halo-breathe 9s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) {
-          .xlu-halo { animation: none; opacity: 0.55; }
-        }
-      `}</style>
+    <span className='block overflow-hidden pb-[0.08em]'>
+      <motion.span className='block' initial={reduced ? { opacity: 0 } : { y: '108%' }} animate={reduced ? { opacity: 1 } : { y: '0%' }} transition={{ duration: reduced ? 0.4 : 1.1, ease: EASE, delay }}>
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
-      <HeroAura />
+function Arrow() {
+  return (
+    <svg width='14' height='14' viewBox='0 0 14 14' fill='none' aria-hidden='true'>
+      <path d='M3 11L11 3M11 3H5M11 3V9' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' />
+    </svg>
+  );
+}
 
-      <motion.div
-        className='relative z-10 mx-auto max-w-5xl text-center'
-        style={reduced ? undefined : { x: contentX, y: contentY }}
-      >
-        {/* Breathing halo — anchors the headline against the drifting field.
-            Opacity-only keyframe on a static blurred layer: compositor-cheap. */}
-        <div
+const ROW = 76; // px per step row on phones (row height + gap), used to move the traveller
+
+/** Phones: an animated pipeline. A glowing traveller moves down the six steps; tap any step to play its demo. */
+function MobilePipeline({ reduced }: { reduced: boolean }) {
+  const [active, setActive] = useState(reduced ? STATIONS.length : 0); // 0…5 = working at a step, 6 = finished
+  const [open, setOpen] = useState<number | null>(null);
+  // The demo sheet renders into <body> (outside the hero's stacking context) once the page is on the client.
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+
+  // Auto-advance (paused while a demo is open, off under reduced motion).
+  useEffect(() => {
+    if (reduced || open !== null) return;
+    const t = setInterval(() => setActive((a) => (a + 1) % (STATIONS.length + 1)), 2200);
+    return () => clearInterval(t);
+  }, [reduced, open]);
+
+  const done = active >= STATIONS.length;
+  return (
+    <div className='mx-auto mt-12 w-full max-w-[420px] text-left lg:hidden'>
+      <ol className='relative'>
+        {/* Track + progress fill */}
+        <span aria-hidden className='absolute left-[22px] top-[22px] w-px bg-white/10' style={{ height: ROW * STATIONS.length }} />
+        <motion.span aria-hidden className='absolute left-[22px] top-[22px] w-px origin-top' style={{ height: ROW * STATIONS.length, background: 'linear-gradient(180deg, #22D3EE, #A855F7)' }} animate={{ scaleY: Math.min(active, STATIONS.length) / STATIONS.length }} transition={{ duration: 0.8, ease: EASE }} />
+        {/* The traveller: glowing orb carrying the current service */}
+        <motion.span
           aria-hidden
-          className='xlu-halo pointer-events-none absolute left-1/2 top-0 -z-10 h-[16rem] w-[42rem] max-w-[92vw] -translate-x-1/2 -translate-y-1/4 rounded-full blur-[110px]'
-          style={{
-            background:
-              'radial-gradient(ellipse, rgba(18,229,254,0.13) 0%, rgba(139,115,248,0.09) 50%, transparent 75%)',
-          }}
-        />
-
-        {/* H1 — words stagger in, but the text is present in the DOM immediately
-            so the LCP element is never gated behind JS. */}
-        <motion.h1
-          initial='hidden'
-          animate='visible'
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.035, delayChildren: 0.05 } },
-          }}
-          className='mb-6 text-[2.5rem] sm:text-5xl font-bold leading-tight tracking-[-0.02em] md:text-6xl'
+          className='absolute left-0 top-0 z-20 grid h-11 w-11 place-items-center rounded-full text-white'
+          style={{ background: 'linear-gradient(135deg, #22D3EE, #A855F7)', boxShadow: '0 0 28px rgba(168,85,247,0.7)' }}
+          animate={{ y: active * ROW, scale: [1, 1.12, 1] }}
+          transition={{ y: { duration: 0.8, ease: EASE }, scale: { duration: 0.8 } }}
         >
-          {renderWords(HEAD_LEAD)}
-          {renderWords(HEAD_BRAND, true)}
-        </motion.h1>
+          {done ? <span className='text-lg'>↗</span> : <ServiceIcon id={STATIONS[active].id} size={20} />}
+        </motion.span>
 
-        <motion.p
-          {...rise(0.42)}
-          className='mx-auto mb-4 max-w-3xl text-xl font-light md:text-2xl'
-          style={{ color: 'var(--xlu-ink-muted)' }}
-        >
-          Engineering <span className='xlu-brand-text font-semibold'>X times</span> more growth.
-        </motion.p>
-
-        <motion.p
-          {...rise(0.48)}
-          className='mx-auto mb-12 max-w-3xl text-lg leading-relaxed md:text-xl'
-          style={{ color: 'var(--xlu-ink-subtle)' }}
-        >
-          We build the technology that runs your business—and the marketing engines that scale it.
-          XLEVELSUP is your dedicated partner for custom software, AI automation,
-          and algorithmic customer acquisition. All under one roof. All engineered to compound.
-        </motion.p>
-
-        <motion.div
-          {...rise(0.54)}
-          className='flex flex-col items-center justify-center gap-4 sm:flex-row'
-        >
-          {/* XluButton's primary variant is magnetic + sheened by default. */}
-          <XluButton onClick={scrollToContact} variant='primary'>
-            Architect Your Growth
-          </XluButton>
-
-          <motion.div ref={secondaryRef} style={{ x: secondaryX, y: secondaryY }}>
-            <Link
-              href='/solutions/marketing-architecture'
-              className='xlu-pressable group inline-flex items-center justify-center gap-2 rounded-full border border-[var(--xlu-hairline)] px-8 py-4 text-lg font-semibold text-[var(--xlu-ink)] transition-colors duration-[var(--xlu-dur-base)] hover:border-[color-mix(in_srgb,var(--xlu-brand)_45%,transparent)]'
-              style={{
-                background: 'rgba(255,255,255,0.04)',
-                backdropFilter: 'var(--xlu-material-thin)',
-                WebkitBackdropFilter: 'var(--xlu-material-thin)',
-              }}
-            >
-              View Our Solutions
-              <svg
-                className='h-5 w-5 transition-transform duration-[var(--xlu-dur-base)] ease-[var(--xlu-ease-out)] group-hover:translate-x-1'
-                fill='none'
-                stroke='currentColor'
-                strokeWidth='2'
-                viewBox='0 0 24 24'
-                aria-hidden='true'
+        {STATIONS.map((s, i) => {
+          const state = i < active ? 'done' : i === active ? 'now' : 'next';
+          return (
+            <li key={s.id} className='relative flex h-[68px] items-center gap-4' style={{ marginBottom: ROW - 68 }}>
+              <span className='relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-[#0d0d15] text-white/70'>
+                <ServiceIcon id={s.id} size={20} />
+              </span>
+              <button
+                type='button'
+                onClick={() => {
+                  setOpen(i);
+                  setActive(i);
+                }}
+                className={`flex h-full flex-1 flex-col justify-center rounded-xl border px-4 text-left transition-all duration-500 ${state === 'now' ? 'border-[#A855F7]/60 bg-white/[0.06] shadow-[0_0_30px_-10px_rgba(168,85,247,0.8)]' : 'border-white/[0.08] bg-white/[0.03]'}`}
               >
-                <path strokeLinecap='round' strokeLinejoin='round' d='M17 8l4 4m0 0l-4 4m4-4H3' />
-              </svg>
-            </Link>
-          </motion.div>
-        </motion.div>
+                <span className='flex items-baseline justify-between gap-3'>
+                  <span className='text-[16px] font-medium text-white' style={HEADING}>{s.title}</span>
+                  <span className={`text-[11px] ${state === 'done' ? 'text-[#4ade80]' : state === 'now' ? 'text-[#c4a7ff]' : 'text-white/30'}`}>
+                    {state === 'done' ? '✓ Done' : state === 'now' ? 'In progress' : 'Tap to see'}
+                  </span>
+                </span>
+                <span className='mt-0.5 block text-[13px] text-white/55'>{s.sub}</span>
+              </button>
+            </li>
+          );
+        })}
+        <li className={`relative flex items-center gap-4 pl-[7px] text-[14px] transition-colors duration-500 ${done ? 'text-white' : 'text-white/45'}`}>
+          <span className='relative z-10 h-[30px] w-[30px] rounded-full border border-white/15' style={done ? { background: 'linear-gradient(135deg, #22D3EE, #A855F7)', boxShadow: '0 0 24px rgba(168,85,247,0.6)' } : undefined} />
+          Your business, growing.
+        </li>
+      </ol>
 
-        {/* Stats on a node rail — the same connected-node language as the About
-            funnel: a hairline with three nodes, one above each stat column. */}
-        <div className='mx-auto mt-20 max-w-2xl'>
-          <motion.svg
+      {/* Demo sheet: same pop-up animation as desktop */}
+      {mounted && createPortal(
+      <AnimatePresence>
+        {open !== null && (
+          <motion.div
+            key='sheet'
+            className='fixed inset-0 z-[70] flex items-end justify-center bg-black/60 p-4 pb-8 backdrop-blur-sm'
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
-            className='mb-6 hidden h-3 w-full sm:block'
-            viewBox='0 0 100 10'
-            preserveAspectRatio='none'
-            aria-hidden='true'
+            exit={{ opacity: 0 }}
+            onClick={() => setOpen(null)}
           >
-            <line
-              x1='8' y1='5' x2='92' y2='5'
-              stroke='var(--xlu-hairline)'
-              strokeWidth='1'
-              vectorEffect='non-scaling-stroke'
-            />
-            {[16.667, 50, 83.333].map((cx) => (
-              <circle key={cx} cx={cx} cy='5' r='1.6' fill='var(--xlu-brand-1)' opacity='0.8' />
-            ))}
-          </motion.svg>
-
-          <motion.dl
-            initial='hidden'
-            animate='visible'
-            variants={{
-              hidden: {},
-              visible: { transition: { staggerChildren: 0.07, delayChildren: 0.62 } },
-            }}
-            className='grid grid-cols-3 gap-8'
-          >
-            {STATS.map((s) => (
-              <motion.div
-                key={s.label}
-                variants={
-                  reduced
-                    ? { hidden: { opacity: 0 }, visible: { opacity: 1 } }
-                    : {
-                        hidden: { opacity: 0, y: 12 },
-                        visible: { opacity: 1, y: 0, transition: springDefault },
-                      }
-                }
-                className='group text-center'
-              >
-                <dt className='sr-only'>{s.label}</dt>
-                <dd>
-                  <div className='xlu-brand-text text-3xl font-bold transition-transform duration-[var(--xlu-dur-base)] ease-[var(--xlu-ease-out)] group-hover:-translate-y-0.5'>
-                    {s.value}
-                  </div>
-                  <div className='mt-1 text-sm' style={{ color: 'var(--xlu-ink-subtle)' }}>
-                    {s.label}
-                  </div>
-                </dd>
-              </motion.div>
-            ))}
-          </motion.dl>
-        </div>
-      </motion.div>
-
-      {/* Scroll cue — decoration only, no copy (§8: hint the page continues) */}
-      {!reduced && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.1, duration: 0.5 }}
-          className='pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2'
-          aria-hidden
-        >
-          <div className='h-9 w-[1.35rem] rounded-full border border-[var(--xlu-hairline)]'>
-            <motion.span
-              animate={{ y: [5, 14, 5], opacity: [0.9, 0.2, 0.9] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-              className='mx-auto block h-1 w-1 rounded-full'
-              style={{ background: 'var(--xlu-brand-1)' }}
-            />
-          </div>
-        </motion.div>
+            <style>{POPUP_CSS}</style>
+            <motion.div initial={{ y: 40 }} animate={{ y: 0 }} exit={{ y: 40 }} transition={{ duration: 0.4, ease: EASE }} onClick={(e) => e.stopPropagation()} className='flex flex-col items-center gap-3'>
+              <StationPopup key={open} station={STATIONS[open]} />
+              <button type='button' onClick={() => setOpen(null)} className='rounded-full border border-white/15 px-5 py-2 text-sm text-white/80'>
+                Close
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>,
+        document.body,
       )}
-    </section>
+    </div>
+  );
+}
+
+export default function Hero() {
+  const reduced = useReducedMotion() ?? false;
+  const desktop = useIsDesktop();
+  const section = useRef<HTMLElement>(null);
+  useSmoothScroll(!reduced);
+
+  const fade = (delay: number) => ({
+    initial: { opacity: 0, y: reduced ? 0 : 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.9, ease: EASE, delay },
+  });
+
+  // Desktop exit: while the next section's sheet slides up, the pinned hero shrinks back, rounds its corners and dims.
+  const { scrollY } = useScroll();
+  const vh = () => (typeof window === 'undefined' ? 1 : window.innerHeight);
+  // 0 → 1 while the sheet rises; it waits for the first HOLD of scroll so the whole hero (cards included) stays in view first.
+  const exitT = (y: number) => Math.min(1, Math.max(0, (y - HOLD * vh()) / vh()));
+  const exitScale = useTransform(scrollY, (y) => 1 - 0.08 * exitT(y));
+  const exitRadius = useTransform(scrollY, (y) => 40 * exitT(y));
+  const exitDim = useTransform(scrollY, (y) => 0.75 * exitT(y));
+  // Once the sheet covers most of the hero, pause the 3D render (state only flips at the threshold, so this doesn't re-render on every scroll).
+  const [covered, setCovered] = useState(false);
+  useMotionValueEvent(scrollY, 'change', (y) => setCovered(exitT(y) > 0.55));
+  const exit = desktop && !reduced;
+
+  const words = HEADLINE.split(' ');
+  const last = words.pop() ?? '';
+
+  return (
+    // -mt-20 slides the hero under the transparent navbar (the layout pads every page by 5rem). On desktop the 225svh runway pins it: 25svh of hold, then 100svh while the next section (pulled up by -100svh) covers it.
+    <div className='relative -mt-20 lg:h-[225svh]' style={{ background: '#07070B' }}>
+    <motion.section ref={section} className='xlu relative isolate flex flex-col overflow-hidden pb-16 lg:sticky lg:top-0 lg:h-[100svh] lg:pb-0' style={exit ? { background: '#07070B', scale: exitScale, borderRadius: exitRadius } : { background: '#07070B' }}>
+      {exit && <motion.div aria-hidden className='pointer-events-none absolute inset-0 z-30 bg-black' style={{ opacity: exitDim }} />}
+      {/* Desktop: the 3D studio fills the hero */}
+      {desktop && (
+        <div className='absolute inset-0 -z-10'>
+          <GrowthLine container={section} reduced={reduced} covered={covered} />
+        </div>
+      )}
+      {/* Phones: a quiet brand glow instead of 3D */}
+      <div aria-hidden className='pointer-events-none absolute left-1/2 top-0 -z-10 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full lg:hidden' style={{ background: 'radial-gradient(circle, rgba(110,70,210,0.35), transparent 70%)' }} />
+      {/* Legibility behind the copy + film grain */}
+      <div aria-hidden className='pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-[52%] lg:block' style={{ background: 'linear-gradient(to bottom, rgba(7,7,11,0.9) 0%, rgba(7,7,11,0.6) 55%, transparent 100%)' }} />
+      <div aria-hidden className='pointer-events-none absolute inset-0 -z-10 opacity-[0.06]' style={{ backgroundImage: GRAIN }} />
+
+      {/* One centred column */}
+      <div className='xlu-container w-full pt-32 lg:pt-[clamp(5.5rem,13vh,8rem)]'>
+        <div className='mx-auto flex max-w-[980px] flex-col items-center text-center'>
+          <motion.p {...fade(0.05)} className='mb-5 flex items-center gap-3 text-[11px] lg:hidden uppercase tracking-[0.3em] text-white/50'>
+            <span className='h-1.5 w-1.5 rounded-full' style={{ background: '#22D3EE', boxShadow: '0 0 10px #22D3EE' }} />
+            {EYEBROW}
+          </motion.p>
+          <h1 className='text-[clamp(2.6rem,min(5.4vw,9.5vh),6rem)] font-medium leading-[0.95] tracking-[-0.055em] text-white' style={HEADING}>
+            <MaskLine delay={0.1} reduced={reduced}>
+              {words.join(' ')}{' '}
+              <span style={{ backgroundImage: 'linear-gradient(90deg, #22D3EE, #A855F7)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>{last}</span>
+            </MaskLine>
+          </h1>
+          <motion.p {...fade(0.45)} className='mt-5 max-w-[48ch] lg:hidden text-base leading-snug text-white/65 md:text-lg' style={HEADING}>
+            {INTRO}
+          </motion.p>
+          <motion.div {...fade(0.6)} className='mt-8 flex flex-wrap items-center justify-center gap-6 lg:mt-[clamp(1rem,3vh,2rem)]'>
+            <button
+              type='button'
+              onClick={scrollToContact}
+              className='group inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'
+            >
+              Start a project
+              <span className='grid h-9 w-9 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:rotate-45'>
+                <Arrow />
+              </span>
+            </button>
+            <button type='button' onClick={() => scrollToId('services')} className='group relative py-1 text-[15px] text-white/75 transition-colors hover:text-white'>
+              Explore services ↓
+              <span aria-hidden className='absolute bottom-0 left-0 h-px w-full origin-left bg-white/40 transition-transform duration-500 group-hover:scale-x-0' />
+            </button>
+          </motion.div>
+
+          <MobilePipeline reduced={reduced} />
+        </div>
+      </div>
+    </motion.section>
+    </div>
   );
 }

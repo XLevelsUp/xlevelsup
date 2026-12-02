@@ -31,7 +31,8 @@ export default function ConditionalLayout({
       {isPublicRoute && <Preloader />}
       {!isERPRoute && <Navbar />}
       <div className={isERPRoute ? '' : 'pt-20'}>{children}</div>
-      {isPublicRoute && <InstagramReels />}
+      {/* Instagram reels on public pages, except legal ones */}
+      {isPublicRoute && pathname !== '/privacy' && <InstagramReels />}
       {!isERPRoute && <Footer />}
       {isPublicRoute && <WhatsAppButton />}
     </>

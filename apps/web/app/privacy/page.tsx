@@ -2,30 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { m as motion, useReducedMotion } from 'framer-motion';
-import { CornerBrackets, BlueprintGrid } from '@/components/solutions/FigureSection';
-import { springDefault } from '@/components/marketing/motion';
+import { EASE, Eyebrow, GRADIENT_TEXT, HEADING } from '@/components/sections/landing';
 
-/**
- * /privacy — restyled onto the --xlu-* system.
- *
- * New style element introduced here: a sticky section index with scroll-spy.
- * A ten-section legal document is unreadable as one scrolling wall — the real
- * usability problem on this page was navigation, not decoration. The index
- * lets a reader jump straight to the section they care about and shows where
- * they are as they scroll, using the site's connected-node rail as the marker.
- *
- * Content is untouched. Every section title, paragraph, list item, address
- * line and the effective date are verbatim.
- *
- * apple-design:
- *  §1  the active index node updates continuously while scrolling
- *  §12 material weight encodes hierarchy — the document body is the heaviest
- *      surface, the index rail recedes
- *  §14 smooth-scroll and reveal both degrade under reduced motion
- */
+// /privacy: header, three at-a-glance commitments, then the full policy (wording unchanged) beside a sticky scroll-spy contents list. One section gap everywhere (S).
 
 const EFFECTIVE_DATE = 'April 7, 2026';
-const MONO = 'var(--xlu-font-mono)';
+const S = 'clamp(4rem,10vh,7rem)'; // the one gap between sections
+
+// Three commitments straight from the policy (each links to its section).
+const GLANCE = [
+    { text: 'We never sell your data', target: 'third-party', icon: 'M12 3l8 4v5c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V7zM9 12l2 2 4-4' },
+    { text: 'Encrypted in transit and at rest', target: 'data-security', icon: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3' },
+    { text: 'Your rights, answered within 30 days', target: 'your-rights', icon: 'M12 8v4l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z' },
+];
 
 /** Section ids drive both the anchors and the index — single source of truth. */
 const SECTIONS = [
@@ -59,7 +48,7 @@ function SectionBlock({
                     className='h-7 w-1 shrink-0 rounded-full'
                     style={{ background: 'var(--xlu-brand-gradient)' }}
                 />
-                <h2 className='text-xl font-bold tracking-[-0.015em] md:text-2xl'>{title}</h2>
+                <h2 className='text-[clamp(1.25rem,2vw,1.6rem)] font-medium tracking-[-0.02em] text-white' style={HEADING}>{title}</h2>
             </div>
             <div
                 className='space-y-4 leading-relaxed'
@@ -122,89 +111,56 @@ export default function PrivacyPolicyPage() {
     }, []);
 
     return (
-        <main className='xlu min-h-screen'>
-            <div className='xlu-container'>
-                {/* ============ HEADER ============ */}
-                <section className='relative isolate overflow-hidden py-[var(--xlu-space-2xl)] text-center'>
-                    <BlueprintGrid />
-                    <CornerBrackets />
+        <main className='xlu relative -mt-20 overflow-x-clip' style={{ background: '#0C0C13' }}>
+            <div className='xlu-container pt-32'>
+                {/* Header */}
+                <motion.div
+                    className='max-w-3xl'
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
+                    animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                    transition={{ duration: 0.9, ease: EASE }}
+                >
+                    <Eyebrow>Legal</Eyebrow>
+                    <h1 className='mt-5 text-[clamp(2.8rem,6vw,5rem)] font-medium leading-[0.95] tracking-[-0.05em] text-white' style={HEADING}>
+                        Privacy <span style={GRADIENT_TEXT}>Policy.</span>
+                    </h1>
+                    <p className='mt-5 text-[15px] text-white/55'>
+                        Effective Date: <span className='font-medium text-white'>{EFFECTIVE_DATE}</span>
+                    </p>
+                </motion.div>
 
-                    <motion.div
-                        className='relative mx-auto max-w-3xl'
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
-                        animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                        transition={reduced ? { duration: 0.25 } : springDefault}
-                    >
-                        <div
-                            className='mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-widest'
-                            style={{
-                                borderColor: 'var(--xlu-hairline)',
-                                background: 'var(--xlu-surface-1)',
-                                color: 'var(--xlu-ink-subtle)',
-                            }}
+                {/* At a glance: three commitments taken from the policy below */}
+                <div className='grid gap-4 sm:grid-cols-3' style={{ paddingTop: S }}>
+                    {GLANCE.map((g, i) => (
+                        <motion.a
+                            key={g.text}
+                            href={`#${g.target}`}
+                            initial={{ opacity: 0, y: reduced ? 0 : 24 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.9, ease: EASE, delay: 0.15 + i * 0.08 }}
+                            className='group flex items-center gap-4 rounded-[24px] border border-white/[0.08] bg-[#111119] p-5 transition-colors duration-500 hover:border-white/25'
                         >
-                            <span
-                                className='h-1.5 w-1.5 rounded-full'
-                                style={{ background: 'var(--xlu-brand-1)' }}
-                            />
-                            Legal Document
-                        </div>
-                        <h1 className='mb-4 text-5xl font-bold tracking-[-0.02em] md:text-6xl'>
-                            Privacy <span className='xlu-brand-text'>Policy</span>
-                        </h1>
-                        <p className='text-sm' style={{ color: 'var(--xlu-ink-subtle)' }}>
-                            Effective Date:{' '}
-                            <span className='font-semibold' style={{ color: 'var(--xlu-ink)' }}>
-                                {EFFECTIVE_DATE}
+                            <span className='grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-[#07070B]' style={{ background: 'linear-gradient(135deg, #22D3EE, #A855F7)' }}>
+                                <svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d={g.icon} /></svg>
                             </span>
-                        </p>
-                    </motion.div>
-                </section>
+                            <span className='text-[17px] font-medium leading-snug text-white' style={HEADING}>{g.text}</span>
+                        </motion.a>
+                    ))}
+                </div>
 
-                <div className='mx-auto grid max-w-6xl gap-[var(--xlu-space-lg)] pb-[var(--xlu-space-2xl)] lg:grid-cols-[0.32fr_0.68fr]'>
-                    {/* ============ STICKY SECTION INDEX ============ */}
+                <div className='grid gap-10 lg:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] lg:gap-14' style={{ paddingTop: S, paddingBottom: S }}>
+                    {/* Sticky contents with scroll-spy */}
                     <nav aria-label='Document sections' className='hidden lg:block'>
                         <div className='sticky top-28'>
-                            <p
-                                className='mb-4 text-[0.65rem] uppercase'
-                                style={{
-                                    fontFamily: MONO,
-                                    letterSpacing: '0.16em',
-                                    color: 'var(--xlu-ink-faint)',
-                                }}
-                            >
-                                Contents
-                            </p>
-                            <ul className='relative space-y-1'>
-                                {/* Index rail */}
-                                <span
-                                    aria-hidden
-                                    className='absolute bottom-1 left-[3px] top-1 w-px'
-                                    style={{ background: 'var(--xlu-hairline)' }}
-                                />
+                            <p className='mb-4 text-[11px] uppercase tracking-[0.3em] text-white/40'>Contents</p>
+                            <ul className='relative space-y-0.5 border-l border-white/10'>
                                 {SECTIONS.map((s) => {
                                     const active = activeId === s.id;
                                     return (
                                         <li key={s.id} className='relative'>
-                                            <a
-                                                href={`#${s.id}`}
-                                                className='group flex items-start gap-3 py-1.5 text-sm transition-colors duration-[var(--xlu-dur-base)]'
-                                                style={{
-                                                    color: active ? 'var(--xlu-brand-1)' : 'var(--xlu-ink-subtle)',
-                                                }}
-                                            >
-                                                <span
-                                                    aria-hidden
-                                                    className='relative mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full transition-all duration-[var(--xlu-dur-base)]'
-                                                    style={{
-                                                        background: active
-                                                            ? 'var(--xlu-brand-1)'
-                                                            : 'var(--xlu-ink-faint)',
-                                                        transform: active ? 'scale(1.5)' : 'scale(1)',
-                                                        boxShadow: active ? '0 0 8px 1px var(--xlu-brand-1)' : 'none',
-                                                    }}
-                                                />
-                                                <span className='leading-snug'>{s.title}</span>
+                                            <span aria-hidden className='absolute -left-px top-0 h-full w-[2px] origin-top transition-transform duration-500' style={{ background: 'linear-gradient(180deg, #22D3EE, #A855F7)', transform: `scaleY(${active ? 1 : 0})` }} />
+                                            <a href={`#${s.id}`} className={`block py-2 pl-4 text-[14px] leading-snug transition-colors duration-300 ${active ? 'text-white' : 'text-white/45 hover:text-white/80'}`}>
+                                                {s.title}
                                             </a>
                                         </li>
                                     );
@@ -213,21 +169,13 @@ export default function PrivacyPolicyPage() {
                         </div>
                     </nav>
 
-                    {/* ============ DOCUMENT BODY ============ */}
+                    {/* Document body (wording unchanged) */}
                     <motion.div
                         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
                         animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                        transition={reduced ? { duration: 0.25 } : { ...springDefault, delay: 0.08 }}
+                        transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
                     >
-                        <div
-                            className='relative space-y-12 overflow-hidden rounded-2xl border p-[clamp(1.5rem,4vw,3rem)]'
-                            style={{
-                                borderColor: 'var(--xlu-hairline)',
-                                background:
-                                    'linear-gradient(180deg, var(--xlu-surface-2) 0%, var(--xlu-surface-1) 100%)',
-                                boxShadow: '0 32px 90px -34px rgba(0,0,0,0.9)',
-                            }}
-                        >
+                        <div className='space-y-12 rounded-[28px] border border-white/[0.08] bg-[#111119] p-[clamp(1.5rem,4vw,3rem)]'>
                             {/* Introduction */}
                             <div className='space-y-4 leading-relaxed' style={{ color: 'var(--xlu-ink-muted)' }}>
                                 <p>
@@ -498,10 +446,7 @@ export default function PrivacyPolicyPage() {
                         </div>
 
                         {/* Footer note */}
-                        <p
-                            className='mt-8 text-center text-xs'
-                            style={{ color: 'var(--xlu-ink-faint)' }}
-                        >
+                        <p className='mt-6 text-[13px] text-white/40'>
                             This document was last reviewed on {EFFECTIVE_DATE} and supersedes all prior versions.
                         </p>
                     </motion.div>

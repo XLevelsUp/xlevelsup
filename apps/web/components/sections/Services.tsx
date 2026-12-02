@@ -62,7 +62,7 @@ const solutions = [
         description:
             'Digital real estate is finite. We use programmatic content infrastructure, Core Web Vitals optimization, and technical SEO architecture to ensure that when your ideal customers search for solutions—they find you, not your competitors. Compounding, organic, and defensible.',
         cta: 'Explore Search Engineering',
-        href: '/solutions/search-engineering',
+        href: '/solutions/growth-systems',
         accent: 'var(--xlu-brand-4)',
     },
 ];
