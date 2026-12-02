@@ -47,3 +47,6 @@ secrets.json.json
 
 # local AI agent skills (tooling, not site code)
 .agents/
+
+# Original brand files (PNG/PDF); optimised WebP copies live in apps/web/public/brand
+apps/web/brand-source/
