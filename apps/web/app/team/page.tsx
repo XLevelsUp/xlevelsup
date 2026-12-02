@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { getTeamMembers, getUniqueDepartments } from '@/lib/team';
-import TeamPageClient from '@/components/team/TeamPageClient';
+import { getTeamMembers } from '@/lib/team';
+import TeamView from '@/components/team/TeamView';
 
 export const metadata: Metadata = {
   title: 'Meet the Team | XLEVELSUP — The People Behind the Growth',
@@ -30,7 +30,5 @@ export const revalidate = 300;
 
 export default async function TeamPage() {
   const members = await getTeamMembers();
-  const departments = getUniqueDepartments(members);
-
-  return <TeamPageClient members={members} departments={departments} />;
+  return <TeamView members={members} />;
 }
