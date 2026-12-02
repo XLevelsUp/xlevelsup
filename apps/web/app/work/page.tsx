@@ -70,6 +70,17 @@ const projects = [
     logo: 'https://www.google.com/s2/favicons?domain=wanderingkite.in&sz=128',
   },
   {
+    id: 12,
+    name: 'Sakthi Chains',
+    tag: 'Digital Presence',
+    description:
+      'Designed and built the online home of a fine gold jewellery house — hand-finished, BIS-hallmarked collections presented with the craft they deserve, and private showroom appointments booked straight from the site.',
+    metrics: ['Collection-Led Catalogue', 'Showroom Appointment Booking', 'Luxury Brand Experience'],
+    gradient: 'from-purple/20 to-pink/20',
+    link: 'https://sakthichains.com',
+    logo: 'https://www.google.com/s2/favicons?domain=sakthichains.com&sz=128',
+  },
+  {
     id: 3,
     name: 'Nihaa Jewels',
     tag: 'Digital Presence',

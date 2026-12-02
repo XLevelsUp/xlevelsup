@@ -44,3 +44,6 @@ next-env.d.ts
 
 #Secrets
 secrets.json.json
+
+# local AI agent skills (tooling, not site code)
+.agents/
