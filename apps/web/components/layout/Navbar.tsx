@@ -159,7 +159,7 @@ export default function Navbar() {
                 onClick={startProject}
                 className='group hidden h-11 items-center gap-3 rounded-full bg-white pl-5 pr-1.5 text-[14px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5 sm:inline-flex'
               >
-                Start a project
+                Let’s Build Together
                 <span className='grid h-8 w-8 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:rotate-45'>
                   <Arrow />
                 </span>
@@ -197,7 +197,7 @@ export default function Navbar() {
               >
                 <div className='grid grid-cols-12 gap-6 p-8'>
                   <div className='col-span-3'>
-                    <p className='mb-4 text-[11px] uppercase tracking-[0.3em] text-white/40'>Services</p>
+                    <p className='mb-4 text-[11px] uppercase tracking-[0.3em] text-white/55'>Services</p>
                     <p className='text-2xl font-medium leading-tight tracking-[-0.03em] text-white' style={HEADING}>
                       From first logo to AI agents, under one roof.
                     </p>
@@ -208,7 +208,7 @@ export default function Navbar() {
                         <Link href={s.href} onClick={() => setMegaOpen(false)} className='group flex items-start justify-between gap-4 rounded-xl px-4 py-3 transition-colors duration-300 hover:bg-white/[0.05]'>
                           <span>
                             <span className='block text-[16px] font-medium text-white' style={HEADING}>{s.name}</span>
-                            <span className='mt-0.5 block text-sm text-white/45'>{s.desc}</span>
+                            <span className='mt-0.5 block text-sm text-white/55'>{s.desc}</span>
                           </span>
                           <Arrow className='mt-1.5 shrink-0 text-white/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white' />
                         </Link>
@@ -265,7 +265,7 @@ export default function Navbar() {
                     <>
                       <button type='button' onClick={() => setMobileServices((o) => !o)} aria-expanded={mobileServices} className={`flex w-full items-center justify-between py-4 text-[2.5rem] font-medium leading-none tracking-[-0.04em] ${servicesActive ? 'text-white' : 'text-white/60'}`}>
                         Services
-                        <span className='text-2xl text-white/40'>{mobileServices ? '−' : '+'}</span>
+                        <span className='text-2xl text-white/55'>{mobileServices ? '−' : '+'}</span>
                       </button>
                       <AnimatePresence initial={false}>
                         {mobileServices && (
@@ -289,7 +289,7 @@ export default function Navbar() {
             <div className='mt-8 flex flex-col gap-4'>
               <a href={`mailto:${EMAIL}`} className='text-white/55'>{EMAIL}</a>
               <button type='button' onClick={startProject} className='inline-flex h-12 items-center justify-center gap-3 rounded-full bg-white text-[15px] font-medium text-[#07070B]'>
-                Start a project <Arrow />
+                Let’s Build Together <Arrow />
               </button>
             </div>
           </motion.div>

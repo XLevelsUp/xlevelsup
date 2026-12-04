@@ -74,7 +74,7 @@ function Frame({ item, sizes, children }: { item: Item; sizes: string; children?
     <div className='relative overflow-hidden rounded-[22px] border border-white/10 bg-[#111119]'>
       <div className='flex items-center gap-1.5 border-b border-white/[0.06] px-4 py-3'>
         {[0, 1, 2].map((i) => <span key={i} className='h-2.5 w-2.5 rounded-full bg-white/15' />)}
-        <span className='ml-3 truncate rounded-full bg-white/[0.05] px-3 py-0.5 text-[11px] text-white/45'>{item.domain}</span>
+        <span className='ml-3 truncate rounded-full bg-white/[0.05] px-3 py-0.5 text-[11px] text-white/55'>{item.domain}</span>
       </div>
       <div className='relative aspect-[16/10] overflow-hidden'>
         {item.image && <Image src={item.image} alt={`${item.name} website by XLEVELSUP`} fill sizes={sizes} className='object-cover object-top transition-[object-position] duration-[4s] ease-in-out group-hover:object-bottom' />}
@@ -117,15 +117,15 @@ function Door({ cat, onPick, index, reduced }: { cat: Cat; onPick: () => void; i
       <div className='pointer-events-none absolute inset-x-0 bottom-[7.5rem] top-[4.5rem]'>
         {pics.length > 0
           ? pics.map((w, i) => (
-              <span key={w.name} className='absolute left-1/2 top-1/2 aspect-[16/11] w-[62%] overflow-hidden rounded-xl border border-white/15 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] transition-transform duration-700 ease-out' style={{ transform: `translate(-50%,-50%) translateX(${(i - 1) * 16}%) rotate(${(i - 1) * 7}deg)`, zIndex: i === 1 ? 3 : 1 }}>
-                <span className='absolute inset-0 transition-transform duration-700 group-hover:scale-105'><Image src={w.image!} alt='' fill sizes='240px' className='object-cover object-top' /></span>
-              </span>
-            ))
+            <span key={w.name} className='absolute left-1/2 top-1/2 aspect-[16/11] w-[62%] overflow-hidden rounded-xl border border-white/15 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] transition-transform duration-700 ease-out' style={{ transform: `translate(-50%,-50%) translateX(${(i - 1) * 16}%) rotate(${(i - 1) * 7}deg)`, zIndex: i === 1 ? 3 : 1 }}>
+              <span className='absolute inset-0 transition-transform duration-700 group-hover:scale-105'><Image src={w.image!} alt='' fill sizes='240px' className='object-cover object-top' /></span>
+            </span>
+          ))
           : items.map((w) => w.logo && (
-              <span key={w.name} className='absolute left-1/2 top-1/2 h-[70%] -translate-x-1/2 -translate-y-1/2 -rotate-3 overflow-hidden rounded-2xl bg-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] transition-transform duration-700 group-hover:rotate-0' style={{ aspectRatio: '1' }}>
-                <Image src={w.logo} alt='' fill sizes='200px' className='object-contain p-2' />
-              </span>
-            ))}
+            <span key={w.name} className='absolute left-1/2 top-1/2 h-[70%] -translate-x-1/2 -translate-y-1/2 -rotate-3 overflow-hidden rounded-2xl bg-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] transition-transform duration-700 group-hover:rotate-0' style={{ aspectRatio: '1' }}>
+              <Image src={w.logo} alt='' fill sizes='200px' className='object-contain p-2' />
+            </span>
+          ))}
       </div>
 
       <div className='relative z-10 mt-auto flex items-end justify-between gap-3'>
@@ -166,7 +166,7 @@ function HoverIndex({ items, reduced }: { items: Item[]; reduced: boolean }) {
             <span className='block text-[clamp(1.4rem,4.4vw,3.6rem)] font-medium leading-[1.05] tracking-[-0.045em] text-white transition-transform duration-500 md:truncate md:group-hover:translate-x-4' style={HEADING}>{w.name}</span>
             <span className='mt-2 block max-w-[60ch] text-[14px] leading-relaxed text-white/55 md:text-[15px]'>{w.note}</span>
           </span>
-          <span className='hidden text-[14px] text-white/60 md:block'>{w.kind}<span className='block text-white/35'>{w.domain}</span></span>
+          <span className='hidden text-[14px] text-white/60 md:block'>{w.kind}<span className='block text-white/55'>{w.domain}</span></span>
           <span className='grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/70 transition-all duration-500 group-hover:rotate-45 group-hover:border-[#22D3EE] group-hover:bg-[#22D3EE] group-hover:text-[#07070B]'>↗</span>
         </motion.a>
       ))}
@@ -206,9 +206,9 @@ export default function WorkView() {
         <div className='flex flex-wrap items-end justify-between gap-6'>
           <div>
             <Eyebrow>Our work</Eyebrow>
-            <RevealTitle lines={['Work that', 'works.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,7vw,6.5rem)]' />
+            <RevealTitle instant lines={['Work that', 'works.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,7vw,6.5rem)]' />
           </div>
-          <motion.p {...rise(reduced, 0.3)} className='max-w-[30ch] text-[17px] leading-relaxed text-white/60' style={HEADING}>{WORK.length - of('product').length} clients and {of('product').length} products of our own. Pick a door.</motion.p>
+          <p className='xlu-rise-in max-w-[30ch] text-[17px] leading-relaxed text-white/60' style={{ ...HEADING, animationDelay: '0.3s' }}>{WORK.length - of('product').length} clients and {of('product').length} products of our own. Pick a door.</p>
         </div>
         <div className='mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
           {GROUPS.map((g, i) => <Door key={g.id} cat={g.cat} index={i} reduced={reduced} onPick={() => jump(g.id)} />)}
@@ -246,7 +246,7 @@ export default function WorkView() {
               <div className='mt-5 flex items-start justify-between gap-4'>
                 <div>
                   <p className='text-[clamp(1.4rem,2.2vw,2rem)] font-medium tracking-[-0.03em] text-white' style={HEADING}>{w.name}</p>
-                  <p className='mt-1 text-[14px] text-white/45'>{w.kind}</p>
+                  <p className='mt-1 text-[14px] text-white/55'>{w.kind}</p>
                 </div>
                 <span className='grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 text-white/70 transition-all duration-500 group-hover:rotate-45 group-hover:border-white group-hover:bg-white group-hover:text-[#07070B]'>↗</span>
               </div>
@@ -274,7 +274,7 @@ export default function WorkView() {
               {of('mkt').length} project
             </span>
             <RevealTitle lines={['Marketing.']} reduced={reduced} className='mt-5 text-[clamp(2.2rem,4.6vw,4rem)] text-[#0C0C13]' accent={{ color: INK }} />
-            <p className='mt-4 max-w-[30ch] text-[16px] opacity-70'>Campaigns, content and ads for brands that already have a home online.</p>
+            <p className='mt-4 max-w-[30ch] text-[16px] opacity-80'>Campaigns, content and ads for brands that already have a home online.</p>
           </div>
           <div className='space-y-4'>
             {of('mkt').map((w, i) => (
@@ -304,7 +304,7 @@ export default function WorkView() {
                   {w.logo && <span className='relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-white'><Image src={w.logo} alt={`${w.name} logo`} fill sizes='56px' className='object-contain p-1' /></span>}
                   <div>
                     <p className='text-[clamp(1.6rem,2.6vw,2.4rem)] font-medium leading-none tracking-[-0.04em] text-white' style={HEADING}>{w.name}</p>
-                    <p className='mt-2 text-[14px] text-white/45'>{w.kind} · {w.domain}</p>
+                    <p className='mt-2 text-[14px] text-white/55'>{w.kind} · {w.domain}</p>
                     <p className='mt-3 max-w-[46ch] text-[15px] leading-relaxed text-white/65'>{w.note}</p>
                   </div>
                 </div>
@@ -321,7 +321,7 @@ export default function WorkView() {
           <span aria-hidden className='pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl' style={{ background: GRADIENT }} />
           <h2 className='relative text-[clamp(2.2rem,4.6vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white' style={HEADING}>Your project,<br />next.</h2>
           <Link href='/contact' className='group relative inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'>
-            Start a project
+            Start your project
             <span className='grid h-9 w-9 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:rotate-45'>↗</span>
           </Link>
         </motion.div>

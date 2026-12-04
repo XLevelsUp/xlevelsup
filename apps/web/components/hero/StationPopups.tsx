@@ -92,7 +92,7 @@ function MarketingDemo() {
       <div className='relative rounded-lg border border-white/10 bg-[#100d26] p-2.5' style={a('xlu-pop', 0.5, 0.1)}>
         <div className='flex items-center gap-2'>
           <span className='h-6 w-6 rounded-full' style={{ background: GRADIENT }} />
-          <span className='text-[11px] font-semibold text-white'>yourbrand <span className='font-normal text-white/40'>· Sponsored</span></span>
+          <span className='text-[11px] font-semibold text-white'>yourbrand <span className='font-normal text-white/55'>· Sponsored</span></span>
         </div>
         <div className='mt-2 h-14 rounded-md' style={{ background: 'linear-gradient(135deg, #6d5cff, #22D3EE)' }} />
         <p className='mt-2 text-[11px] text-white/70'>New collection is live ✨</p>
@@ -152,7 +152,7 @@ export function StationPopup({ station }: { station: Station }) {
           <ServiceIcon id={station.id} size={17} />
         </span>
         <span>
-          <span className='block font-mono text-[9px] tracking-[0.2em] text-white/40'>{station.no}</span>
+          <span className='block font-mono text-[9px] tracking-[0.2em] text-white/55'>{station.no}</span>
           <span className='block text-[14px] font-medium leading-tight text-white' style={HEADING}>{station.title}</span>
         </span>
       </div>

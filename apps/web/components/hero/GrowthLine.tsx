@@ -196,7 +196,7 @@ function Overlay() {
               <ServiceIcon id={s.id} size={17} />
             </span>
             <span className='min-w-0'>
-              <span className='block font-mono text-[9px] tracking-[0.2em] text-white/40'>{s.no}</span>
+              <span className='block font-mono text-[9px] tracking-[0.2em] text-white/55'>{s.no}</span>
               <span className='block truncate text-[13px] font-medium leading-tight text-white' style={{ fontFamily: 'var(--font-space-grotesk), sans-serif' }}>{s.title}</span>
             </span>
           </div>

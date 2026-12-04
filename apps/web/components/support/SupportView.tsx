@@ -55,7 +55,7 @@ function Icon({ d, size = 20 }: { d: string; size?: number }) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className='border-t border-black/15 py-4'>
-      <p className='text-[11px] font-medium uppercase tracking-[0.25em] opacity-60'>{label}</p>
+      <p className='text-[11px] font-medium uppercase tracking-[0.25em] opacity-80'>{label}</p>
       <div className='mt-1.5 text-[16px] font-medium' style={HEADING}>{children}</div>
     </div>
   );
@@ -79,9 +79,9 @@ export default function SupportView() {
               </span>
             )}
           </div>
-          <RevealTitle lines={['Need a hand?', 'We’re here.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,5.6vw,5rem)]' />
-          <motion.p {...rise(reduced, 0.25)} className='mt-6 max-w-[34ch] text-[17px] leading-relaxed text-white/60' style={HEADING}>Talk to the team that built your system. No tickets, no bots.</motion.p>
-          <motion.p {...rise(reduced, 0.3)} className='mt-4 text-[14px] text-white/45'>Mon – Fri · 9:00 AM – 6:00 PM IST · English, Tamil</motion.p>
+          <RevealTitle instant lines={['Need a hand?', 'We’re here.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,5.6vw,5rem)]' />
+          <p className='xlu-rise-in mt-6 max-w-[34ch] text-[17px] leading-relaxed text-white/60' style={{ ...HEADING, animationDelay: '0.25s' }}>Talk to the team that built your system. No tickets, no bots.</p>
+          <p className='xlu-rise-in mt-4 text-[14px] text-white/55' style={{ animationDelay: '0.3s' }}>Mon – Fri · 9:00 AM – 6:00 PM IST · English, Tamil</p>
         </div>
 
         <div className='space-y-3'>
@@ -99,7 +99,7 @@ export default function SupportView() {
                 <Icon d={c.icon} size={24} />
               </span>
               <span className='min-w-0 flex-1'>
-                <span className='block text-[12px] uppercase tracking-[0.2em] text-white/45'>{c.label}</span>
+                <span className='block text-[12px] uppercase tracking-[0.2em] text-white/55'>{c.label}</span>
                 <span className='mt-0.5 block truncate text-[clamp(17px,1.7vw,22px)] font-medium text-white' style={HEADING}>{c.value}</span>
                 <span className='block text-[13px] text-white/50'>{c.note}</span>
               </span>
@@ -117,7 +117,7 @@ export default function SupportView() {
           <div className='relative hidden h-24 md:block'>
             <span className='absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/10' />
             <motion.span className='absolute left-0 top-1/2 h-[3px] w-full origin-left -translate-y-1/2 rounded-full' style={{ background: GRADIENT }} initial={{ scaleX: reduced ? 1 : 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: 1.6, ease: EASE }} />
-            <span className='absolute left-0 top-[calc(50%+14px)] text-[12px] text-white/45'>You get in touch</span>
+            <span className='absolute left-0 top-[calc(50%+14px)] text-[12px] text-white/55'>You get in touch</span>
             {SLA.map((s, i) => (
               <motion.span key={s.level} className='absolute top-1/2 -translate-x-1/2 -translate-y-1/2' style={{ left: `${s.at}%` }} initial={{ opacity: 0, scale: 0.4 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, amount: 0.6 }} transition={{ duration: 0.6, ease: EASE, delay: 0.5 + i * 0.35 }}>
                 <span className='block h-6 w-6 rounded-full border-4 border-[#111119]' style={{ background: s.color, boxShadow: `0 0 20px ${s.color}` }} />
@@ -135,7 +135,7 @@ export default function SupportView() {
               </motion.div>
             ))}
           </div>
-          <p className='mt-8 text-[13px] text-white/40'>Business hours, Monday to Friday. Tell us which one applies when you get in touch.</p>
+          <p className='mt-8 text-[13px] text-white/55'>Business hours, Monday to Friday. Tell us which one applies when you get in touch.</p>
         </div>
       </section>
 
@@ -160,7 +160,7 @@ export default function SupportView() {
           </a>
           <div className='p-6 md:p-8'>
             <p className='text-[clamp(1.6rem,2.4vw,2.1rem)] font-medium leading-none tracking-[-0.04em]' style={HEADING}>Visit us.</p>
-            <p className='mt-1 text-[13px] opacity-70'>XLEVELSUP Technologies Private Limited</p>
+            <p className='mt-1 text-[13px] opacity-80'>XLEVELSUP Technologies Private Limited</p>
             <div className='mt-5'>
               <Row label='Office'>2nd floor, 178 A, Ramachandra Rd,<br />R.S. Puram, Coimbatore 641002</Row>
               <Row label='Hours'>Mon – Fri · 9:00 AM – 6:00 PM IST</Row>

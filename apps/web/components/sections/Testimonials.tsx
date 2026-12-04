@@ -45,7 +45,7 @@ export default function Testimonials() {
     <section className='xlu xlu-voices relative overflow-hidden pb-[clamp(2.5rem,6vh,4.5rem)] pt-[clamp(1.5rem,4vh,2.5rem)]' style={{ background: 'transparent' }} id='testimonials' data-expanded={expanded}>
       <style>{CSS}</style>
       <div className='xlu-container'>
-        <Eyebrow>In their words</Eyebrow>
+        <Eyebrow>Great Partnerships. Real Stories.</Eyebrow>
 
         <div className='relative mt-6 overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#111119] p-6 md:p-8'>
           <span aria-hidden className='pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-30' style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.7), transparent 70%)' }} />

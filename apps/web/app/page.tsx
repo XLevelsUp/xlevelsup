@@ -19,19 +19,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
-  keywords: [
-    'Logo Design Company India',
-    'Brand Identity Design',
-    'Social Media Agency Coimbatore',
-    'Meta Ads Management',
-    'Google Ads Agency India',
-    'Website Development Coimbatore',
-    'eCommerce Development India',
-    'AI Automation India',
-    'Digital Marketing Agency Coimbatore',
-    'XLEVELSUP',
-    'XLU',
-  ],
 };
 
 const faqSchema = {

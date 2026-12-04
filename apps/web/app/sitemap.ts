@@ -53,6 +53,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.3,
         },
         {
+            url: `${baseUrl}/coimbatore-agency`,
+            lastModified: new Date('2026-12-04'),
+            changeFrequency: 'monthly',
+            priority: 0.9,
+        },
+        {
             url: `${baseUrl}/solutions/brand`,
             lastModified: new Date('2026-12-02'),
             changeFrequency: 'monthly',

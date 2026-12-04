@@ -31,7 +31,7 @@ function Icon({ d, size = 20 }: { d: string; size?: number }) {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className='border-t border-black/15 py-4'>
-      <p className='text-[11px] font-medium uppercase tracking-[0.25em] opacity-60'>{label}</p>
+      <p className='text-[11px] font-medium uppercase tracking-[0.25em] opacity-80'>{label}</p>
       <div className='mt-1.5 text-[16px] font-medium' style={HEADING}>{children}</div>
     </div>
   );
@@ -47,7 +47,7 @@ function BigEmail({ reduced }: { reduced: boolean }) {
     }).catch(() => {});
   };
   return (
-    <motion.div {...rise(reduced, 0.3)} className='mt-10 flex flex-wrap items-center gap-4'>
+    <div className='xlu-rise-in mt-10 flex flex-wrap items-center gap-4' style={{ animationDelay: '0.3s' }}>
       <a href={`mailto:${EMAIL}`} className='group relative text-[clamp(1.9rem,6vw,5rem)] font-medium leading-none tracking-[-0.04em] text-white' style={HEADING}>
         {EMAIL}
         <span className='absolute -bottom-2 left-0 h-[3px] w-full origin-left scale-x-0 rounded-full transition-transform duration-700 group-hover:scale-x-100' style={{ background: GRADIENT, transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)' }} />
@@ -55,7 +55,7 @@ function BigEmail({ reduced }: { reduced: boolean }) {
       <button type='button' onClick={copy} className='inline-flex h-11 items-center gap-2 rounded-full border border-white/15 px-4 text-[14px] text-white/75 transition-colors duration-300 hover:border-white hover:text-white' aria-live='polite'>
         {copied ? '✓ Copied' : 'Copy'}
       </button>
-    </motion.div>
+    </div>
   );
 }
 
@@ -68,9 +68,9 @@ export default function ContactView() {
       {/* Hero: short statement, the email big, the quick channels as pills */}
       <section className='xlu-container pt-32'>
         <Eyebrow>Contact</Eyebrow>
-        <RevealTitle lines={['Got a project?', 'Let’s talk.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,7vw,6.5rem)]' />
+        <RevealTitle instant lines={['Got a project?', 'Let’s talk.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,7vw,6.5rem)]' />
         <BigEmail reduced={reduced} />
-        <motion.div {...rise(reduced, 0.4)} className='mt-8 flex flex-wrap gap-3'>
+        <div className='xlu-rise-in mt-8 flex flex-wrap gap-3' style={{ animationDelay: '0.4s' }}>
           <a href={PHONE_HREF} className='group inline-flex h-12 items-center gap-3 rounded-full border border-white/12 bg-[#111119] pl-2 pr-5 text-[15px] text-white transition-colors duration-300 hover:border-white/30'>
             <span className='grid h-8 w-8 place-items-center rounded-full text-[#07070B]' style={{ background: GRADIENT }}><Icon d={NEXT[1].icon} size={16} /></span>
             {PHONE_DISPLAY}
@@ -79,7 +79,7 @@ export default function ContactView() {
             <span className='grid h-8 w-8 place-items-center rounded-full bg-[#25D366] text-[#07070B]'><Icon d='M20 12a8 8 0 01-11.8 7L4 20l1-4.2A8 8 0 1120 12zM9 10.5c.5 2 2 3.5 4.5 4.5' size={16} /></span>
             WhatsApp us
           </a>
-        </motion.div>
+        </div>
       </section>
 
       {/* Enquiry form beside what happens after you hit send */}
@@ -91,7 +91,7 @@ export default function ContactView() {
         </motion.div>
 
         <motion.div {...rise(reduced, 0.1)} className='flex flex-col rounded-[28px] border border-white/[0.08] bg-[#111119] p-6 md:p-10'>
-          <p className='text-[12px] font-medium uppercase tracking-[0.25em] text-white/45'>What happens next</p>
+          <p className='text-[12px] font-medium uppercase tracking-[0.25em] text-white/55'>What happens next</p>
           <ol className='relative mt-8 space-y-8'>
             <motion.span aria-hidden className='absolute bottom-6 left-[23px] top-6 w-[2px] origin-top rounded-full' style={{ background: GRADIENT }} initial={{ scaleY: reduced ? 1 : 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 1.4, ease: EASE }} />
             {NEXT.map((n, i) => (
@@ -126,7 +126,7 @@ export default function ContactView() {
           </a>
           <div className='p-6 md:p-10'>
             <p className='text-[clamp(1.9rem,3.2vw,2.75rem)] font-medium leading-none tracking-[-0.04em]' style={HEADING}>Come say hi.</p>
-            <p className='mt-2 text-[13px] opacity-70'>XLEVELSUP Technologies Private Limited</p>
+            <p className='mt-2 text-[13px] opacity-80'>XLEVELSUP Technologies Private Limited</p>
             <div className='mt-6'>
               <Row label='Office'>2nd floor, 178 A, Ramachandra Rd,<br />R.S. Puram, Coimbatore 641002</Row>
               <Row label='Hours'>Mon – Fri · 9:00 AM – 6:00 PM IST</Row>

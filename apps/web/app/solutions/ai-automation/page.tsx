@@ -8,7 +8,6 @@ const data = SERVICES['ai-automation']!;
 export const metadata: Metadata = {
   title: data.meta.title,
   description: data.meta.description,
-  keywords: data.meta.keywords,
   alternates: { canonical: `/solutions/${data.slug}` },
   openGraph: { title: data.meta.title, description: data.meta.description, url: `/solutions/${data.slug}` },
 };

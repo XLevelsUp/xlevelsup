@@ -26,16 +26,16 @@ export default function Contact() {
               <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-[#4ade80] opacity-70 motion-reduce:animate-none' />
               <span className='relative inline-flex h-2 w-2 rounded-full bg-[#4ade80]' />
             </span>
-            <span className='text-[12px] text-white/65'>Taking on new projects</span>
+            <span className='text-[12px] text-white/65'>Open to New Possibilities</span>
           </motion.div>
-          <RevealTitle lines={["Let's build", "what's next."]} reduced={reduced} className='mt-5 text-[clamp(2.4rem,5.2vw,4.5rem)]' />
+          <RevealTitle lines={["Let's Create ", "Something Extraordinary."]} reduced={reduced} className='mt-5 text-[clamp(2.4rem,5.2vw,4.5rem)]' />
 
           <ul className='mt-9 max-w-[30rem]'>
             {LINES.map((l, i) => (
               <motion.li key={l.label} {...rise(reduced, 0.1 + i * 0.06)} className='border-t border-white/[0.08] last:border-b'>
                 <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined} className='group flex items-center justify-between gap-4 py-4'>
                   <span>
-                    <span className='block text-[11px] uppercase tracking-[0.25em] text-white/40'>{l.label}</span>
+                    <span className='block text-[11px] uppercase tracking-[0.25em] text-white/55'>{l.label}</span>
                     <span className='mt-1 block text-lg text-white/85 transition-colors group-hover:text-white md:text-xl' style={HEADING}>{l.value}</span>
                   </span>
                   <span aria-hidden className='grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 text-white/70 transition-all duration-500 group-hover:rotate-45 group-hover:border-white group-hover:bg-white group-hover:text-[#07070B]'>↗</span>
@@ -46,7 +46,7 @@ export default function Contact() {
         </div>
 
         <motion.div {...rise(reduced, 0.15)} className='relative rounded-[28px] border border-white/10 bg-[#101018]/80 p-6 shadow-[0_40px_120px_-40px_rgba(168,85,247,0.45)] backdrop-blur-xl md:p-7 [&_input]:py-2.5 [&_select]:py-2.5 [&_label]:mb-1.5 [&_label]:text-[13px] [&_form]:space-y-4'>
-          <Eyebrow className='mb-6'>Start a project</Eyebrow>
+          <Eyebrow className='mb-6'>Let’s Build Together</Eyebrow>
           <ContactForm />
         </motion.div>
       </div>

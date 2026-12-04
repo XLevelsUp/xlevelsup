@@ -59,7 +59,7 @@ export function BrandStory({ p, stage }: { p: MotionValue<number>; stage: number
             <span className='relative rounded-2xl bg-white'><Image src={`${B}/pratyagra-silks/logo.webp`} alt='' fill sizes='160px' className='object-contain p-2' /></span>
             <span className='flex flex-col justify-between rounded-2xl bg-white p-3 text-[#4E0F6E]'>
               <span className='font-serif text-[clamp(28px,5vw,46px)] leading-none'>Aa</span>
-              <span className='text-[11px] opacity-60'>Display serif</span>
+              <span className='text-[11px] opacity-80'>Display serif</span>
             </span>
             <span className='grid grid-cols-2 gap-1.5 rounded-2xl bg-white p-2'>
               {SWATCH.map((c) => <span key={c} className='rounded-lg' style={{ background: c, border: c === '#F3E8DA' ? '1px solid rgba(78,15,110,0.15)' : undefined }} />)}
@@ -103,8 +103,8 @@ export function LogoWall({ reduced }: { reduced: boolean }) {
   return (
     <div>
       <div className='flex flex-wrap items-end justify-between gap-4'>
-        <RevealTitle lines={['Logos we’ve made.']} reduced={reduced} className='text-[#0C0C13] text-[clamp(2rem,3.2vw,2.75rem)]' accent={{ color: '#0C0C13' }} />
-        <p className='max-w-[30ch] text-[15px] font-medium opacity-65'>Silk houses, property brands, astrology and apps.</p>
+        <RevealTitle lines={['Every Logo Tells a Story.']} reduced={reduced} className='text-[#0C0C13] text-[clamp(2rem,3.2vw,2.75rem)]' accent={{ color: '#0C0C13' }} />
+        <p className='max-w-[30ch] text-[15px] font-medium opacity-80'>Silk houses, property brands, astrology and apps.</p>
       </div>
       <div className='mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4'>
         {LOGOS.map((l, i) => (
@@ -144,7 +144,7 @@ function Lightbox({ items, index, setIndex }: { items: Shot[]; index: number | n
       {cur && (
         <motion.div role='dialog' aria-modal='true' aria-label={`${cur.title}, ${cur.sub}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={() => setIndex(null)} className='fixed inset-0 z-[100] flex flex-col bg-[#07070B]/92 backdrop-blur-md'>
           <div className='flex items-center justify-between px-5 py-4 text-white' onClick={(e) => e.stopPropagation()}>
-            <span className='text-[14px]'><span className='font-medium'>{cur.title}</span><span className='text-white/50'> · {cur.sub}</span><span className='ml-3 tabular-nums text-white/35'>{index! + 1} / {items.length}</span></span>
+            <span className='text-[14px]'><span className='font-medium'>{cur.title}</span><span className='text-white/50'> · {cur.sub}</span><span className='ml-3 tabular-nums text-white/55'>{index! + 1} / {items.length}</span></span>
             <button type='button' onClick={() => setIndex(null)} aria-label='Close' className={btn}>×</button>
           </div>
           <div className='relative flex-1'>
@@ -189,7 +189,7 @@ export function BrandGallery({ reduced }: { reduced: boolean }) {
   const shots = PIECES.map((x) => ({ src: `${B}/${x.src}`, title: x.client, sub: x.what }));
   return (
     <section className='xlu-container pt-[clamp(4rem,10vh,7rem)]'>
-      <RevealTitle lines={['From card to merch.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
+      <RevealTitle lines={['Your Brand. Beyond the Logo.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
       {/* Every piece sits in the same 4:3 tile, shown whole (contain) so wide cards and square banners line up */}
       <div className='mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
         {PIECES.map((x, i) => (

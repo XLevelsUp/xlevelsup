@@ -1,7 +1,7 @@
 'use client';
 
 // About page picture sections: an output bento (real work, speed dial, services, team), a pinned "how we work" story, and a draggable before/after "why us" slider. Transform/opacity motion only.
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
 import Image from 'next/image';
 import { m as motion, useInView, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import ServiceIcon from '@/components/hero/ServiceIcon';
@@ -107,17 +107,19 @@ const STEPS = [
 /** Step 1: sticky notes of what the client wants. */
 function ListenArt() {
   const notes: [string, string, string][] = [
-    ['More enquiries', '#FDE68A', '-rotate-3 left-[8%] top-[14%]'],
-    ['Look premium online', '#A5F3FC', 'rotate-2 left-[40%] top-[10%]'],
-    ['Customers can’t find us', '#FBCFE8', '-rotate-2 left-[18%] top-[50%]'],
-    ['Fewer missed calls', '#C4B5FD', 'rotate-3 left-[54%] top-[46%]'],
+    ['More enquiries', '#FDE68A', '-rotate-2'],
+    ['Look premium online', '#A5F3FC', 'rotate-2'],
+    ['Customers can’t find us', '#FBCFE8', 'rotate-1'],
+    ['Fewer missed calls', '#C4B5FD', '-rotate-1'],
   ];
   return (
-    <div className='relative h-full w-full bg-[#100d26]'>
-      <span className='absolute left-[6%] top-[6%] flex items-center gap-2 text-[12px] text-white/55'><span className='h-2 w-2 rounded-full bg-[#22D3EE]' />First chat · your goals</span>
-      {notes.map(([t, c, pos]) => (
-        <span key={t} className={`absolute ${pos} w-[36%] rounded-lg p-4 text-[clamp(13px,1.4vw,17px)] font-medium leading-snug text-[#1f1b2e] shadow-[0_18px_30px_-12px_rgba(0,0,0,0.7)]`} style={{ background: c, ...HEADING }}>{t}</span>
-      ))}
+    <div className='flex h-full w-full flex-col bg-[#100d26] p-[6%]'>
+      <span className='flex items-center gap-2 text-[12px] text-white/60'><span className='h-2 w-2 rounded-full bg-[#22D3EE]' />First chat · your goals</span>
+      <div className='mt-[5%] grid flex-1 grid-cols-2 gap-[5%]'>
+        {notes.map(([t, c, tilt]) => (
+          <span key={t} className={`${tilt} flex items-end rounded-lg p-[8%] text-[clamp(12px,1.5vw,18px)] font-medium leading-snug text-[#1f1b2e] shadow-[0_18px_30px_-12px_rgba(0,0,0,0.7)]`} style={{ background: c, ...HEADING }}>{t}</span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -229,108 +231,151 @@ export function HowWeWork({ reduced }: { reduced: boolean }) {
   );
 }
 
-/* -- Why us: drag to compare a typical agency setup with XLEVELSUP -- */
+/* -- Why us: compare a typical agency setup with XLEVELSUP. Desktop/tablet: drag the divider. Phones: two tap buttons switch the full-width picture (dragging is unreliable on some phones). -- */
 
-// Left half: scattered vendors. Right half: XLEVELSUP's hub (centre HUB_X, radii RX/RY in %). Both stay fully visible at the default 50% split.
+// Positions in % of the box. "split" = both halves share the box (drag mode); "full" = one side fills the box (phone mode).
 const VENDORS = [
-  { t: 'Designer', x: 6, y: 20 },
-  { t: 'Web developer', x: 26, y: 29 },
-  { t: 'Automation consultant', x: 9, y: 42 },
-  { t: 'Ad agency', x: 28, y: 54 },
-  { t: 'SEO freelancer', x: 7, y: 65 },
+  { t: 'Designer', split: [6, 20], full: [6, 20] },
+  { t: 'Web developer', split: [26, 29], full: [44, 31] },
+  { t: 'Automation consultant', split: [9, 42], full: [8, 44] },
+  { t: 'Ad agency', split: [28, 54], full: [52, 56] },
+  { t: 'SEO freelancer', split: [7, 65], full: [12, 68] },
 ];
-const HUB_X = 74;
-const RX = 16;
-const RY = 27;
+const HUB = { split: { x: 74, rx: 16, ry: 27 }, full: { x: 50, rx: 30, ry: 26 } };
+
+/** True on phone-width screens (false during SSR). */
+function usePhone() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia('(max-width: 639px)');
+      mq.addEventListener('change', cb);
+      return () => mq.removeEventListener('change', cb);
+    },
+    () => window.matchMedia('(max-width: 639px)').matches,
+    () => false,
+  );
+}
 
 export function WhyUs({ reduced }: { reduced: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const inView = useInView(box, { once: true, amount: 0.6 });
+  const phone = usePhone();
   const [x, setX] = useState(50);
   const [touched, setTouched] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [side, setSide] = useState<'agency' | 'xlu'>('agency');
 
-  // A one-time hint: the divider slides both ways so visitors see it can be dragged.
+  // Desktop only: a one-time hint that the divider can be dragged.
   useEffect(() => {
-    if (!inView || reduced || touched) return;
+    if (phone || !inView || reduced || touched) return;
     const steps = [[300, 72], [1200, 30], [2100, 50]] as const;
     const timers = steps.map(([t, v]) => setTimeout(() => setX(v), t));
     return () => timers.forEach(clearTimeout);
-  }, [inView, reduced, touched]);
+  }, [phone, inView, reduced, touched]);
+
+  // Phones: a one-time automatic switch to XLEVELSUP so the comparison is seen even without tapping.
+  useEffect(() => {
+    if (!phone || !inView || reduced || touched) return;
+    const t = setTimeout(() => setSide('xlu'), 1800);
+    return () => clearTimeout(t);
+  }, [phone, inView, reduced, touched]);
 
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const r = box.current?.getBoundingClientRect();
     if (!r) return;
     setX(Math.min(95, Math.max(5, ((e.clientX - r.left) / r.width) * 100)));
   };
+  const stop = () => setDragging(false);
+
+  const mode = phone ? 'full' : 'split';
+  const hub = HUB[mode];
+  const reveal = phone ? (side === 'xlu' ? 0 : 100) : x; // how much of the XLEVELSUP side is clipped from the left
+  const ease = 'cubic-bezier(.16,1,.3,1)';
+  const pick = (s: 'agency' | 'xlu') => { setTouched(true); setSide(s); };
 
   return (
     <section className='xlu-container '>
       <div className='flex flex-wrap items-end justify-between gap-4'>
         <RevealTitle lines={['Why us.']} reduced={reduced} className='text-[clamp(2.2rem,4.2vw,3.75rem)]' />
-        <p className='text-[14px] text-white/50'>Drag to compare ↔</p>
+        {phone ? (
+          <div role='tablist' aria-label='Compare' className='flex w-full gap-1 rounded-full border border-white/10 bg-[#111119] p-1'>
+            {([['agency', 'Typical agency'], ['xlu', 'XLEVELSUP']] as const).map(([k, l]) => (
+              <button key={k} type='button' role='tab' aria-selected={side === k} onClick={() => pick(k)} className={`h-10 flex-1 rounded-full text-[14px] font-medium transition-colors duration-300 ${side === k ? (k === 'xlu' ? 'bg-[#A78BFA] text-[#0C0C13]' : 'bg-white text-[#07070B]') : 'text-white/60'}`}>{l}</button>
+            ))}
+          </div>
+        ) : (
+          <p className='text-[14px] text-white/55'>Drag to compare ↔</p>
+        )}
       </div>
       <div
         ref={box}
-        className='relative mt-8 aspect-[4/5] cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[28px] border border-white/10 sm:aspect-[16/9]'
-        onPointerDown={(e) => { setDragging(true); setTouched(true); e.currentTarget.setPointerCapture(e.pointerId); move(e); }}
-        onPointerMove={(e) => dragging && move(e)}
-        onPointerUp={() => { setDragging(false); }}
-        role='slider'
-        aria-label='Compare a typical agency with XLEVELSUP'
-        aria-valuemin={5}
-        aria-valuemax={95}
-        aria-valuenow={Math.round(x)}
-        tabIndex={0}
-        onKeyDown={(e) => { if (e.key === 'ArrowLeft') { setTouched(true); setX((v) => Math.max(5, v - 5)); } if (e.key === 'ArrowRight') { setTouched(true); setX((v) => Math.min(95, v + 5)); } }}
+        className={`relative mt-8 aspect-[4/5] select-none overflow-hidden rounded-[28px] border border-white/10 sm:aspect-[16/9] ${phone ? '' : 'cursor-ew-resize touch-pan-y'}`}
+        {...(phone
+          ? {}
+          : {
+              onPointerDown: (e: PointerEvent<HTMLDivElement>) => { setDragging(true); setTouched(true); e.currentTarget.setPointerCapture(e.pointerId); move(e); },
+              onPointerMove: (e: PointerEvent<HTMLDivElement>) => dragging && move(e),
+              onPointerUp: stop,
+              onPointerCancel: stop,
+              onLostPointerCapture: stop,
+              role: 'slider',
+              'aria-label': 'Compare a typical agency with XLEVELSUP',
+              'aria-valuemin': 5,
+              'aria-valuemax': 95,
+              'aria-valuenow': Math.round(x),
+              tabIndex: 0,
+              onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'ArrowLeft') { setTouched(true); setX((v) => Math.max(5, v - 5)); } if (e.key === 'ArrowRight') { setTouched(true); setX((v) => Math.min(95, v + 5)); } },
+            })}
       >
         {/* Typical agency: scattered vendors, broken hand-offs, slow result */}
         <div className='absolute inset-0 bg-[#15151d]'>
-          <span className='absolute left-5 top-5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-white/70'>Typical agency</span>
+          <span className='absolute left-5 top-5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-white/75'>Typical agency</span>
           <svg className='absolute inset-0 h-full w-full' viewBox='0 0 100 100' preserveAspectRatio='none' aria-hidden='true'>
             {[[0, 1], [1, 2], [2, 3], [3, 4], [0, 2]].map(([a, b], i) => (
-              <line key={i} x1={VENDORS[a].x + 6} y1={VENDORS[a].y + 3} x2={VENDORS[b].x + 6} y2={VENDORS[b].y + 3} stroke='rgba(255,255,255,0.25)' strokeWidth='0.4' strokeDasharray='1.5 2' vectorEffect='non-scaling-stroke' />
+              <line key={i} x1={VENDORS[a][mode][0] + 6} y1={VENDORS[a][mode][1] + 3} x2={VENDORS[b][mode][0] + 6} y2={VENDORS[b][mode][1] + 3} stroke='rgba(255,255,255,0.25)' strokeWidth='0.4' strokeDasharray='1.5 2' vectorEffect='non-scaling-stroke' />
             ))}
           </svg>
           {VENDORS.map((v, i) => (
-            <span key={v.t} className='absolute flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1f1f29] px-3 py-1.5 text-[12px] text-white/70' style={{ left: `${v.x}%`, top: `${v.y}%`, transform: `rotate(${[-4, 3, 5, -3, 2][i]}deg)` }}>
+            <span key={v.t} className='absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-[#1f1f29] px-3 py-1.5 text-[12px] text-white/75' style={{ left: `${v[mode][0]}%`, top: `${v[mode][1]}%`, transform: `rotate(${[-4, 3, 5, -3, 2][i]}deg)` }}>
               <span className='h-1.5 w-1.5 rounded-full bg-[#f87171]' />{v.t}
             </span>
           ))}
           <div className='absolute bottom-5 left-5 flex items-center gap-3 rounded-2xl border border-white/10 bg-[#111119] px-4 py-3'>
             <span className='grid h-10 w-10 place-items-center rounded-full border-2 border-[#f87171] text-[13px] font-semibold text-[#f87171]'>41</span>
-            <span className='text-[12px] text-white/60'>5 invoices<br />5 timelines</span>
+            <span className='text-[12px] text-white/65'>5 invoices<br />5 timelines</span>
           </div>
         </div>
 
         {/* XLEVELSUP: one connected team, fast result (revealed from the divider rightwards) */}
-        <div className='absolute inset-0' style={{ background: VIOLET, color: INK, clipPath: `inset(0 0 0 ${x}%)`, transition: dragging ? 'none' : 'clip-path .9s cubic-bezier(.16,1,.3,1)' }}>
+        <div className='absolute inset-0' style={{ background: VIOLET, color: INK, clipPath: `inset(0 0 0 ${reveal}%)`, transition: dragging ? 'none' : `clip-path .9s ${ease}` }}>
           <span className='absolute right-5 top-5 rounded-full px-3 py-1 text-[12px] font-semibold text-white' style={{ background: INK }}>XLEVELSUP</span>
           <svg className='absolute inset-0 h-full w-full' viewBox='0 0 100 100' preserveAspectRatio='none' aria-hidden='true'>
             {STATIONS.map((_, i) => {
               const a = (i / STATIONS.length) * Math.PI * 2 - Math.PI / 2;
-              return <line key={i} x1={HUB_X} y1='50' x2={HUB_X + Math.cos(a) * RX} y2={50 + Math.sin(a) * RY} stroke={INK} strokeOpacity='0.35' strokeWidth='1.5' vectorEffect='non-scaling-stroke' />;
+              return <line key={i} x1={hub.x} y1='50' x2={hub.x + Math.cos(a) * hub.rx} y2={50 + Math.sin(a) * hub.ry} stroke={INK} strokeOpacity='0.35' strokeWidth='1.5' vectorEffect='non-scaling-stroke' />;
             })}
           </svg>
           {STATIONS.map((s, i) => {
             const a = (i / STATIONS.length) * Math.PI * 2 - Math.PI / 2;
             return (
-              <span key={s.id} className='absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium text-white' style={{ left: `${HUB_X + Math.cos(a) * RX}%`, top: `${50 + Math.sin(a) * RY}%`, background: INK }}>
+              <span key={s.id} className='absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-medium text-white' style={{ left: `${hub.x + Math.cos(a) * hub.rx}%`, top: `${50 + Math.sin(a) * hub.ry}%`, background: INK }}>
                 <ServiceIcon id={s.id} size={13} />{s.title}
               </span>
             );
           })}
-          <span className='absolute top-1/2 grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[15px] font-bold text-white' style={{ left: `${HUB_X}%`, background: INK, boxShadow: '0 0 0 8px rgba(12,12,19,0.12)' }}>XLU</span>
+          <span className='absolute top-1/2 grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[15px] font-bold text-white' style={{ left: `${hub.x}%`, background: INK, boxShadow: '0 0 0 8px rgba(12,12,19,0.12)' }}>XLU</span>
           <div className='absolute bottom-5 right-5 flex items-center gap-3 rounded-2xl px-4 py-3 text-white' style={{ background: INK }}>
             <span className='grid h-10 w-10 place-items-center rounded-full border-2 border-[#4ade80] text-[13px] font-semibold text-[#4ade80]'>98</span>
-            <span className='text-[12px] text-white/70'>1 team<br />1 plan</span>
+            <span className='text-[12px] text-white/75'>1 team<br />1 plan</span>
           </div>
         </div>
 
-        {/* Divider handle */}
-        <div className='pointer-events-none absolute inset-y-0 w-[2px] bg-white' style={{ left: `${x}%`, transition: dragging ? 'none' : 'left .9s cubic-bezier(.16,1,.3,1)' }}>
-          <span className='absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[16px] text-[#07070B] shadow-[0_10px_30px_rgba(0,0,0,0.4)]'>↔</span>
-        </div>
+        {/* Divider handle (drag mode only) */}
+        {!phone && (
+          <div className='pointer-events-none absolute inset-y-0 w-[2px] bg-white' style={{ left: `${x}%`, transition: dragging ? 'none' : `left .9s ${ease}` }}>
+            <span className='absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[16px] text-[#07070B] shadow-[0_10px_30px_rgba(0,0,0,0.4)]'>↔</span>
+          </div>
+        )}
       </div>
     </section>
   );

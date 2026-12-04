@@ -74,7 +74,7 @@ export default function About() {
       <style>{POPUP_CSS}</style>
       <div className='xlu-container'>
         <Eyebrow>What we do</Eyebrow>
-        <RevealTitle lines={['Five services.', 'One team.']} reduced={reduced} className='mt-5 text-[clamp(2.1rem,4.2vw,3.75rem)]' />
+        <RevealTitle lines={['Everything You Need to Move Forward.', '']} reduced={reduced} className='mt-5 text-[clamp(2.1rem,4.2vw,3.75rem)]' />
         <div className='mt-[clamp(2.5rem,6vh,4rem)] grid gap-4 sm:grid-cols-2 lg:grid-cols-6'>
           {STATIONS.map((s, i) => <Tile key={s.id} s={s} i={i} reduced={reduced} />)}
         </div>

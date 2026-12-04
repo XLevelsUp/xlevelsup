@@ -50,7 +50,7 @@ function AuditPreview({ reduced }: { reduced: boolean }) {
         </svg>
         <span className='text-center'>
           <span className='block text-4xl font-medium tracking-[-0.04em] text-white' style={HEADING}>92</span>
-          <span className='block text-[10px] uppercase tracking-[0.25em] text-white/45'>Target score</span>
+          <span className='block text-[10px] uppercase tracking-[0.25em] text-white/55'>Target score</span>
         </span>
       </div>
 
@@ -149,10 +149,10 @@ export default function LeadMagnetPopup() {
 
                   <form action={formAction} className='mt-7 space-y-3'>
                     <label htmlFor='lead-email' className='sr-only'>Email</label>
-                    <input ref={input} id='lead-email' type='email' name='email' required autoComplete='email' placeholder='you@company.com' className='h-12 w-full rounded-full border border-white/10 bg-white/[0.04] px-5 text-[15px] text-white placeholder:text-white/35 outline-none transition-colors focus-visible:outline-none focus:border-[#A855F7]/70 focus:shadow-[0_0_0_3px_rgba(168,85,247,0.2)] focus:bg-white/[0.06]' />
+                    <input ref={input} id='lead-email' type='email' name='email' required autoComplete='email' placeholder='you@company.com' className='h-12 w-full rounded-full border border-white/10 bg-white/[0.04] px-5 text-[15px] text-white placeholder:text-white/50 outline-none transition-colors focus-visible:outline-none focus:border-[#A855F7]/70 focus:shadow-[0_0_0_3px_rgba(168,85,247,0.2)] focus:bg-white/[0.06]' />
                     <SubmitButton />
                   </form>
-                  <p className='mt-4 text-center text-[12px] text-white/40'>No spam. Just your audit.</p>
+                  <p className='mt-4 text-center text-[12px] text-white/55'>No spam. Just your audit.</p>
                 </>
               ) : (
                 <div className='py-10 text-center'>

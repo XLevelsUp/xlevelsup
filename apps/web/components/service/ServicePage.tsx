@@ -38,7 +38,7 @@ function Arrow() {
 function Cta({ dark = false }: { dark?: boolean }) {
   return (
     <Link href='/contact' className={`group inline-flex h-12 shrink-0 items-center gap-3 rounded-full pl-6 pr-1.5 text-[15px] font-medium transition-transform duration-300 hover:-translate-y-0.5 ${dark ? 'bg-[#0C0C13] text-white' : 'bg-white text-[#07070B]'}`}>
-      Start a project
+      Let’s Build Together
       <span className={`grid h-9 w-9 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-45 ${dark ? 'bg-white text-[#0C0C13]' : 'bg-[#07070B] text-white'}`}><Arrow /></span>
     </Link>
   );
@@ -61,7 +61,8 @@ function Story({ data, reduced }: { data: ServiceData; reduced: boolean }) {
         <div className='xlu-container grid w-full items-center gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12'>
           <div>
             <Eyebrow>{data.eyebrow}</Eyebrow>
-            <RevealTitle lines={data.title} reduced={reduced} className='mt-3 text-[clamp(2rem,min(4vw,7.5vh),4rem)]' />
+            <RevealTitle instant lines={data.title} reduced={reduced} className='mt-3 text-[clamp(2rem,min(4vw,7.5vh),4rem)]' />
+            {data.description && <p className='mt-[2vh] max-w-[46ch] text-[15px] leading-relaxed text-white/60 lg:text-[clamp(15px,2vh,17px)]'>{data.description}</p>}
             <div className='mt-[3.5vh] hidden lg:block'><Cta /></div>
 
             {/* Stage tracker (sizes follow screen height so it always fits under the navbar) */}
@@ -84,7 +85,7 @@ function Story({ data, reduced }: { data: ServiceData; reduced: boolean }) {
           <ServiceStory id={data.id} p={scrollYProgress} stage={stage} />
         </div>
 
-        <motion.p style={{ opacity: hint }} className='pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 text-[12px] uppercase tracking-[0.3em] text-white/45'>
+        <motion.p style={{ opacity: hint }} className='pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 text-[12px] uppercase tracking-[0.3em] text-white/55'>
           {data.sub} ↓
         </motion.p>
       </div>
@@ -123,7 +124,7 @@ function StackedWork({ data, reduced }: { data: ServiceData; reduced: boolean })
   return (
     <section id='work' className='xlu-container scroll-mt-24 pt-[clamp(4rem,10vh,7rem)]'>
       <div className='flex flex-wrap items-end justify-between gap-4'>
-        <RevealTitle lines={['Built by us.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
+        <RevealTitle lines={['From Concepts to Clicks.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
         <Link href='/work' className='group inline-flex items-center gap-2 text-[15px] text-white/75 hover:text-white'>All projects <span className='transition-transform duration-500 group-hover:translate-x-1'>→</span></Link>
       </div>
       <div className='mt-8'>
@@ -165,8 +166,8 @@ export default function ServicePage({ data }: { data: ServiceData }) {
         <VioletBand reduced={reduced} compact className='pt-[clamp(4rem,10vh,7rem)]'>
           <div className='grid items-center gap-8 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] lg:gap-10'>
             <div>
-              <RevealTitle lines={['Looks right on', 'every screen.']} reduced={reduced} className='text-[#0C0C13] text-[clamp(2rem,3.2vw,2.75rem)]' accent={{ color: '#ffffff' }} />
-              <motion.p {...rise(reduced, 0.2)} className='mt-4 text-[15px] font-medium opacity-65'>{data.devices.domain} · desktop, tablet, phone</motion.p>
+              <RevealTitle lines={['Every Screen.', 'One Seamless Experience.']} reduced={reduced} className='text-[#0C0C13] text-[clamp(2rem,3.2vw,2.75rem)]' accent={{ color: '#ffffff' }} />
+              <motion.p {...rise(reduced, 0.2)} className='mt-4 text-[15px] font-medium opacity-80'>{data.devices.domain} · desktop, tablet, phone</motion.p>
             </div>
             <Devices {...data.devices} />
           </div>

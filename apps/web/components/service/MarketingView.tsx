@@ -33,12 +33,17 @@ const STEPS = [
 ];
 
 // Content calendar: what goes out each day of a typical month (R reel, P post/carousel, S story, A ad, - rest).
+// icon: a 24×24 stroke path (reel = video camera, post = picture, story = story ring, ad = megaphone).
 const KINDS = {
-  R: { label: 'Reel', short: 'Reel', color: '#F43F5E' },
-  P: { label: 'Post & carousel', short: 'Post', color: '#22D3EE' },
-  S: { label: 'Story', short: 'Story', color: '#FBBF24' },
-  A: { label: 'Meta ad', short: 'Ad', color: '#A855F7' },
+  R: { label: 'Reel', short: 'Reel', color: '#F43F5E', icon: 'M3 7h12v10H3zM15 10.5l6-3.5v10l-6-3.5' },
+  P: { label: 'Post & carousel', short: 'Post', color: '#22D3EE', icon: 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 8.5h.01' },
+  S: { label: 'Story', short: 'Story', color: '#FBBF24', icon: 'M12 3a9 9 0 11-6.4 2.6M12 8v8M8 12h8' },
+  A: { label: 'Meta ad', short: 'Ad', color: '#A855F7', icon: 'M3 10v4h3l7 4V6L6 10H3zM17 9a4 4 0 010 6' },
 } as const;
+
+function KindIcon({ d, color, size = 16 }: { d: string; color: string; size?: number }) {
+  return <svg width={size} height={size} viewBox='0 0 24 24' fill='none' stroke={color} strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true' className='shrink-0'><path d={d} /></svg>;
+}
 const MONTH = 'RSP-RAS' + 'SRAPS-R' + 'RPS-RAS' + 'SRAPSR-';
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -73,7 +78,7 @@ function Toasts({ reduced }: { reduced: boolean }) {
         <motion.div key={i} initial={{ opacity: 0, y: 16, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -16, scale: 0.95 }} transition={{ duration: 0.45, ease: EASE }} className='flex items-center gap-3 rounded-2xl border border-white/10 bg-[#16161f]/95 px-3 py-2.5 text-[13px] text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur'>
           <span className='grid h-7 w-7 shrink-0 place-items-center rounded-full text-[14px]' style={{ background: GRADIENT }}>{n.icon}</span>
           <span className='truncate'>{n.text}</span>
-          <span className='ml-auto text-[11px] text-white/40'>now</span>
+          <span className='ml-auto text-[11px] text-white/55'>now</span>
         </motion.div>
       </AnimatePresence>
     </div>
@@ -87,19 +92,19 @@ function Calendar({ reduced }: { reduced: boolean }) {
       <div className='flex flex-wrap items-center justify-between gap-4'>
         <p className='text-[clamp(1.4rem,2.2vw,2rem)] font-medium tracking-[-0.03em]' style={HEADING}>A month on your feed</p>
         <div className='flex flex-wrap gap-3 text-[13px] text-white/70'>
-          {Object.values(KINDS).map((k) => <span key={k.label} className='flex items-center gap-1.5'><span className='h-2.5 w-2.5 rounded-full' style={{ background: k.color }} />{k.label}</span>)}
+          {Object.values(KINDS).map((k) => <span key={k.label} className='flex items-center gap-1.5'><KindIcon d={k.icon} color={k.color} />{k.label}</span>)}
         </div>
       </div>
       <div className='mt-6 grid grid-cols-7 gap-1.5 md:gap-2.5'>
-        {DAYS.map((d) => <span key={d} className='pb-1 text-center text-[11px] uppercase tracking-[0.15em] text-white/35'>{d}</span>)}
+        {DAYS.map((d) => <span key={d} className='pb-1 text-center text-[11px] uppercase tracking-[0.15em] text-white/55'>{d}</span>)}
         {MONTH.split('').map((c, i) => {
           const k = c === '-' ? null : KINDS[c as keyof typeof KINDS];
           return (
             <motion.div key={i} initial={{ opacity: 0, scale: reduced ? 1 : 0.6 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, amount: 0.2 }} transition={{ type: 'spring', stiffness: 320, damping: 22, delay: reduced ? 0 : 0.15 + i * 0.035 }} className='relative flex aspect-square flex-col justify-between rounded-lg border border-white/[0.06] p-1.5 md:aspect-[5/4] md:rounded-xl md:p-2.5 lg:aspect-[2/1]' style={{ background: k ? `${k.color}1f` : 'rgba(255,255,255,0.02)' }}>
-              <span className='text-[10px] tabular-nums text-white/40 md:text-[12px]'>{i + 1}</span>
+              <span className='text-[10px] tabular-nums text-white/55 md:text-[12px]'>{i + 1}</span>
               {k && (
                 <span className='flex items-center gap-1.5'>
-                  <span className='h-2 w-2 shrink-0 rounded-full md:h-2.5 md:w-2.5' style={{ background: k.color }} />
+                  <KindIcon d={k.icon} color={k.color} size={15} />
                   <span className='hidden truncate text-[12px] font-medium text-white/85 lg:block'>{k.short}</span>
                 </span>
               )}
@@ -122,7 +127,7 @@ function Phone({ slug, className = '', sound = false, reduced }: { slug: string;
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (seen && !reduced) v.play().catch(() => {});
+    if (seen && !reduced) v.play().catch(() => { });
     else v.pause();
   }, [seen, reduced]);
   return (
@@ -176,7 +181,7 @@ function Carousel({ reduced }: { reduced: boolean }) {
     <section className='pt-[clamp(4rem,10vh,7rem)]'>
       <div className='xlu-container flex flex-wrap items-end justify-between gap-6'>
         <div>
-          <RevealTitle lines={['Our reels.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
+          <RevealTitle lines={['Creativity in Motion.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
           <p className='mt-3 text-[15px] text-white/50'>Swipe through. Tap the speaker for sound.</p>
         </div>
         <div className='flex gap-2 lg:hidden'>
@@ -213,17 +218,17 @@ export default function MarketingView() {
       <section className='xlu-container grid items-center gap-12 pt-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
         <div>
           <Eyebrow>Digital marketing</Eyebrow>
-          <RevealTitle lines={['Content that', 'stops the scroll.']} reduced={reduced} className='mt-5 text-[clamp(2.6rem,6vw,5.5rem)]' />
-          <motion.p {...rise(reduced, 0.25)} className='mt-6 max-w-[40ch] text-[17px] leading-relaxed text-white/60' style={HEADING}>
-            Reels, posts and ads that reach people who don&apos;t follow you yet, then turn them into customers.
-          </motion.p>
-          <motion.div {...rise(reduced, 0.35)} className='mt-8 flex flex-wrap items-center gap-6'>
+          <RevealTitle instant lines={['Turn Attention', 'into Action.']} reduced={reduced} className='mt-5 text-[clamp(2.6rem,6vw,5.5rem)]' />
+          <p className='xlu-rise-in mt-6 max-w-[46ch] text-[17px] leading-relaxed text-white/60' style={{ ...HEADING, animationDelay: '0.25s' }}>
+            We combine creative content, social media marketing and performance advertising to help your brand reach the right audience.
+          </p>
+          <div className='xlu-rise-in mt-8 flex flex-wrap items-center gap-6' style={{ animationDelay: '0.35s' }}>
             <Link href='/contact' className='group inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'>
-              Start a project
+              Let’s Build Together
               <span className='grid h-9 w-9 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:rotate-45'>↗</span>
             </Link>
             <span className='text-[14px] text-white/50'><span className='font-medium text-white'>{fmt(TOTAL_VIEWS)}</span> views in 90 days</span>
-          </motion.div>
+          </div>
         </div>
         <div className='relative mx-auto h-[clamp(420px,60vh,600px)] w-full max-w-[560px]'>
           {[{ i: 2, x: '-128%', r: -10, y: 40, w: 'w-[38%]' }, { i: 3, x: '28%', r: 10, y: 40, w: 'w-[38%]' }, { i: 0, x: '-50%', r: 0, y: 0, w: 'w-[46%]' }].map((p, k) => (
@@ -246,13 +251,13 @@ export default function MarketingView() {
 
       {/* Real reach: two accounts we run, straight from Instagram insights */}
       <section className='xlu-container' style={{ paddingTop: S }}>
-        <RevealTitle lines={['Real reach.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
+        <RevealTitle lines={['Real Audiences.', 'Measurable Impact.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
         <p className='mt-3 text-[15px] text-white/50'>Instagram insights, last 90 days, for two accounts we run.</p>
         <div className='mt-10 grid gap-4 md:grid-cols-2'>
           {ACCOUNTS.map((a, i) => (
             <motion.div key={a.client} {...rise(reduced, i * 0.1)} className='relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#111119] p-6 md:p-7'>
               <span aria-hidden className='pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full opacity-25 blur-3xl' style={{ background: GRADIENT }} />
-              <p className='relative text-[13px] uppercase tracking-[0.25em] text-white/45'>{a.client}</p>
+              <p className='relative text-[13px] uppercase tracking-[0.25em] text-white/55'>{a.client}</p>
               <p className='relative mt-3 text-[clamp(2.4rem,4vw,3.5rem)] font-medium leading-none tracking-[-0.05em] tabular-nums' style={{ ...HEADING, ...GRADIENT_TEXT }}><Count to={a.views} reduced={reduced} /></p>
               <p className='relative mt-2 text-[15px] text-white/60'>views · <span className='text-white'><Count to={a.viewers} reduced={reduced} /></span> people reached</p>
               <div className='relative mt-6 space-y-3'>
@@ -275,12 +280,12 @@ export default function MarketingView() {
       {/* How a reel gets made, on violet */}
       <section style={{ marginTop: S, background: VIOLET, color: INK }}>
         <div className='xlu-container' style={{ paddingTop: S, paddingBottom: S }}>
-          <RevealTitle lines={['From idea to feed.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)] text-[#0C0C13]' accent={{ color: INK }} />
+          <RevealTitle lines={['From Strategy to Spotlight.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)] text-[#0C0C13]' accent={{ color: INK }} />
           <div className='mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
             {STEPS.map((s, i) => (
               <motion.div key={s.n} initial={{ opacity: 0, y: reduced ? 0 : 30, rotate: reduced ? 0 : (i % 2 ? 2 : -2) }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.8, ease: EASE, delay: i * 0.1 }} className='flex min-h-[150px] flex-col rounded-[20px] bg-[#0C0C13] p-5 text-white'>
                 <span className='flex items-center justify-between'>
-                  <span className='text-[13px] tabular-nums text-white/40'>{s.n}</span>
+                  <span className='text-[13px] tabular-nums text-white/55'>{s.n}</span>
                   <span className='grid h-9 w-9 place-items-center rounded-xl bg-white/[0.06] text-[16px]' aria-hidden>{s.icon}</span>
                 </span>
                 <span className='mt-auto text-[clamp(1.35rem,1.7vw,1.6rem)] font-medium leading-none tracking-[-0.04em]' style={HEADING}>{s.title}</span>
@@ -298,9 +303,9 @@ export default function MarketingView() {
       <section className='xlu-container' style={{ paddingTop: S, paddingBottom: S }}>
         <motion.div {...rise(reduced)} className='relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[32px] border border-white/[0.08] bg-[#111119] p-8 md:flex-row md:items-end md:p-12'>
           <span aria-hidden className='pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl' style={{ background: GRADIENT }} />
-          <h2 className='relative text-[clamp(2.2rem,4.6vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white' style={HEADING}>Your next reel,<br />made by us.</h2>
+          <h2 className='relative text-[clamp(2.2rem,4.6vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white' style={HEADING}>Let’s Make Your Brand<br />Stand Out.</h2>
           <Link href='/contact' className='group relative inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'>
-            Start a project
+            Let’s Build Together
             <span className='grid h-9 w-9 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:rotate-45'>↗</span>
           </Link>
         </motion.div>

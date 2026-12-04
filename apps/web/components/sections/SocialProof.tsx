@@ -10,7 +10,8 @@ const CLIENTS = ['Wanderingkite', 'Sakthi Chains', 'Alusea', 'MeetMyPets', 'Niha
 const INK = '#0C0C13';
 
 function Word({ word, i, n, p }: { word: string; i: number; n: number; p: MotionValue<number> }) {
-  const opacity = useTransform(p, [i / n, (i + 1) / n], [0.18, 1]);
+  // Unlit words start at 0.6, not lower: ink at 60% on the violet still passes the 3:1 contrast needed for large text.
+  const opacity = useTransform(p, [i / n, (i + 1) / n], [0.6, 1]);
   return <motion.span className='inline-block whitespace-pre' style={{ opacity }}>{word} </motion.span>;
 }
 
@@ -37,10 +38,10 @@ export default function SocialProof() {
 
             {/* Clients, quiet and small */}
             <motion.div {...rise(reduced, 0.1)} className='mt-[clamp(2.5rem,6vh,4rem)]'>
-              <p className='mb-6 text-center text-[11px] uppercase tracking-[0.3em] opacity-60'>Trusted by growing brands</p>
+              <p className='mb-6 text-center text-[11px] uppercase tracking-[0.3em] opacity-80'>Trusted by Brands That Think Bigger</p>
               <ul className='mx-auto flex max-w-[1000px] flex-wrap items-center justify-center gap-x-10 gap-y-4'>
                 {CLIENTS.map((c) => (
-                  <li key={c} className='text-[15px] font-semibold tracking-[-0.01em] opacity-55 transition-opacity duration-300 hover:opacity-100 md:text-[17px]' style={HEADING}>{c}</li>
+                  <li key={c} className='text-[15px] font-semibold tracking-[-0.01em] opacity-80 transition-opacity duration-300 hover:opacity-100 md:text-[17px]' style={HEADING}>{c}</li>
                 ))}
               </ul>
             </motion.div>
