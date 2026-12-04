@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Privacy Policy | XLEVELSUP',
+    title: 'Privacy Policy',
     description: 'How XLEVELSUP collects, uses, and protects your data across our software and digital infrastructure.',
     alternates: {
         canonical: '/privacy',

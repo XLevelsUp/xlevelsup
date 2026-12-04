@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Social Media Management, Meta Ads & Content Creation | XLEVELSUP',
-    description: 'XLEVELSUP manages your social media, creates high-performing ad creatives, and runs Meta Ads campaigns engineered to drive measurable revenue growth for your brand.',
+    title: 'Digital Marketing & Social Media Agency',
+    description: 'XLEVELSUP combines creative content, social media marketing and Meta Ads to help your brand reach the right audience and turn attention into customers.',
     alternates: {
         canonical: '/solutions/digital-marketing',
     },

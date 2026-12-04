@@ -13,7 +13,7 @@ export const dynamic = 'force-static';
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: 'Digital Marketing, Web Design & AI Automation Agency India | XLEVELSUP',
+  title: { absolute: 'Branding, Websites, Marketing & AI Automation | XLEVELSUP' },
   description:
     'XLEVELSUP is your end-to-end growth partner in India. We design logos, build websites & eCommerce stores, run Meta & Google Ads, manage social media, rank you on Google, and automate workflows with AI.',
   alternates: {

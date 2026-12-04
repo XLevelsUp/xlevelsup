@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Contact XLevelsUp | Digital Marketing Agency',
-    description: 'Get in touch with XLevelsUp for your digital marketing strategy. Book a consultation with our SEO & performance marketing experts.',
+    title: 'Contact Us',
+    description: 'Get in touch with XLEVELSUP to talk about your brand, website, marketing or AI automation. Call, email, WhatsApp or visit our office in R.S. Puram, Coimbatore.',
     alternates: {
         canonical: '/contact',
     },

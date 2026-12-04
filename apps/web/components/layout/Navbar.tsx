@@ -117,7 +117,7 @@ export default function Navbar() {
         >
           <div className={`flex items-center justify-between transition-all duration-700 ${capsule ? 'h-16 pl-5 pr-2' : 'xlu-container h-20'}`} style={{ transitionTimingFunction: EASE_CSS }}>
             <Link href='/' className='flex items-center' aria-label='XLEVELSUP home'>
-              <Image src='/xlevelsup_logo_footer.svg' width={150} height={31} priority alt='XLEVELSUP logo — Websites, Marketing & AI Automation Agency India' className={`h-auto transition-all duration-700 ${capsule ? 'w-[124px]' : 'w-[150px]'}`} />
+              <Image src='/xlevelsup_logo_footer.svg' width={150} height={31} preload fetchPriority='high' loading='eager' alt='XLEVELSUP logo — Websites, Marketing & AI Automation Agency India' className={`h-auto transition-all duration-700 ${capsule ? 'w-[124px]' : 'w-[150px]'}`} />
             </Link>
 
             {/* Desktop links: a pill with a highlight that slides to the hovered link */}

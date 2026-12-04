@@ -3,14 +3,14 @@ import type { Metadata } from 'next';
 import CoimbatoreView from '@/components/coimbatore/CoimbatoreView';
 import { FAQS } from '@/components/coimbatore/coimbatore.data';
 
-const title = 'Digital Growth Partner in Coimbatore | XLEVELSUP';
+const title = 'Digital Marketing & Web Agency in Coimbatore';
 const description = 'XLEVELSUP is a digital agency in Coimbatore for branding, website development, digital marketing, SEO and AI automation. Visit our office in R.S. Puram.';
 
 export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/coimbatore-agency' },
-  openGraph: { title, description, url: '/coimbatore-agency' },
+  openGraph: { title: `${title} | XLEVELSUP`, description, url: '/coimbatore-agency' },
 };
 
 const faqSchema = {

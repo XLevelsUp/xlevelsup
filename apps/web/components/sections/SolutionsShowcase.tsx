@@ -57,7 +57,7 @@ function Card({ slide, index, active, className = '' }: { slide: ShowcaseSlide; 
             <i className='h-2.5 w-2.5 rounded-full bg-white/15' />
             <i className='h-2.5 w-2.5 rounded-full bg-white/15' />
           </span>
-          <span className='mx-auto flex max-w-[70%] items-center gap-1.5 truncate rounded-full bg-white/[0.06] px-3 py-1 text-[11px] text-white/55'>
+          <span className='mx-auto flex max-w-[70%] items-center gap-1.5 truncate rounded-full bg-white/[0.06] px-3 py-1 text-[11px] text-white/70'>
             <svg width='9' height='10' viewBox='0 0 9 10' fill='none' aria-hidden='true'><rect x='0.5' y='4' width='8' height='5.5' rx='1.2' stroke='currentColor' /><path d='M2.3 4V2.8a2.2 2.2 0 0 1 4.4 0V4' stroke='currentColor' /></svg>
             {slide.domain}
           </span>

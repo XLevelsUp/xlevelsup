@@ -31,11 +31,11 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.xlevelsup.com'),
   title: {
-    default: 'Digital Marketing, Web Design & AI Automation Agency in India | XLEVELSUP',
+    default: 'Branding, Websites, Marketing & AI Automation | XLEVELSUP',
     template: '%s | XLEVELSUP',
   },
   description:
-    'XLEVELSUP is your end-to-end growth partner in Coimbatore, India. We design logos & brand identities, build marketing and eCommerce websites, manage Meta Ads & social media, run Google Ads campaigns, grow your search rankings, and automate workflows with AI — all under one roof.',
+    'XLEVELSUP is your digital growth partner in Coimbatore, India: brand identity and logo design, websites and eCommerce, Meta and Google Ads, social media, SEO and AI automation, all under one roof.',
   authors: [{ name: 'XLEVELSUP' }],
   creator: 'XLEVELSUP',
   publisher: 'XLEVELSUP',
