@@ -29,7 +29,8 @@ type Person = { name: string; role: string };
 
 /** One word of the mission; lights up as the paragraph scrolls past. */
 function Word({ word, i, n, p }: { word: string; i: number; n: number; p: MotionValue<number> }) {
-  const opacity = useTransform(p, [i / n, (i + 1) / n], [0.2, 1]);
+  // Unlit words start at 0.6, not lower: ink at 60% on the violet still passes the 3:1 contrast needed for large text.
+  const opacity = useTransform(p, [i / n, (i + 1) / n], [0.6, 1]);
   return <motion.span className='inline-block whitespace-pre' style={{ opacity }}>{word} </motion.span>;
 }
 
@@ -66,15 +67,15 @@ export default function AboutView({ people }: { people: Person[] }) {
         <div className='xlu-container grid min-h-[100svh] items-center gap-10 pb-[clamp(4rem,10vh,7rem)] pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 lg:pb-0'>
           <div>
             <Eyebrow>About XLEVELSUP</Eyebrow>
-            <RevealTitle lines={['We level up', 'businesses.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,6vw,5.5rem)]' />
-            <motion.p {...rise(reduced, 0.25)} className='mt-6 max-w-[34ch] text-[17px] leading-relaxed text-white/60' style={HEADING}>Design, engineering and marketing under one roof, in Coimbatore.</motion.p>
-            <motion.div {...rise(reduced, 0.35)} className='mt-8 flex flex-wrap items-center gap-6'>
+            <RevealTitle instant lines={['We level up', 'businesses.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,6vw,5.5rem)]' />
+            <p className='xlu-rise-in mt-6 max-w-[34ch] text-[17px] leading-relaxed text-white/60' style={{ ...HEADING, animationDelay: '0.25s' }}>Design, engineering and marketing under one roof, in Coimbatore.</p>
+            <div className='xlu-rise-in mt-8 flex flex-wrap items-center gap-6' style={{ animationDelay: '0.35s' }}>
               <Link href='/contact' className='group inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'>
                 Work with us
                 <span className='grid h-9 w-9 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:rotate-45'>↗</span>
               </Link>
               <Link href='/work' className='text-[15px] text-white/75 underline decoration-white/30 underline-offset-[6px] hover:text-white'>See our work</Link>
-            </motion.div>
+            </div>
           </div>
           <motion.div initial={{ opacity: 0, y: reduced ? 0 : 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: EASE, delay: 0.2 }} className='grid h-[min(78svh,720px)] grid-cols-3 gap-4 max-lg:h-[420px]' style={{ maskImage: 'linear-gradient(180deg, transparent, black 12%, black 88%, transparent)', WebkitMaskImage: 'linear-gradient(180deg, transparent, black 12%, black 88%, transparent)' }}>
             <ShotColumn shots={cols[0]} dir='up' />
@@ -87,7 +88,7 @@ export default function AboutView({ people }: { people: Person[] }) {
       {/* Mission on violet, lighting up word by word */}
       <section style={{ background: VIOLET, color: INK }}>
         <div className='xlu-container py-[clamp(4rem,10vh,7rem)]'>
-          <p className='mb-6 text-[11px] font-medium uppercase tracking-[0.3em] opacity-70'>Our mission</p>
+          <p className='mb-6 text-[11px] font-medium uppercase tracking-[0.3em] opacity-80'>Our mission</p>
           <p ref={mission} className='max-w-[24ch] text-[clamp(2rem,4.6vw,4.25rem)] font-medium leading-[1.04] tracking-[-0.04em]' style={HEADING}>
             {reduced ? MISSION : words.map((w, i) => <Word key={i} word={w} i={i} n={words.length} p={read} />)}
           </p>
@@ -128,7 +129,7 @@ export default function AboutView({ people }: { people: Person[] }) {
         <motion.div {...rise(reduced)} className='flex flex-col items-start justify-between gap-8 rounded-[32px] p-8 md:flex-row md:items-end md:p-12' style={{ background: VIOLET, color: INK }}>
           <h2 className='text-[clamp(2.2rem,4.6vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em]' style={HEADING}>Let&apos;s build<br />what&apos;s next.</h2>
           <Link href='/contact' className='group inline-flex h-12 shrink-0 items-center gap-3 rounded-full bg-[#0C0C13] pl-6 pr-1.5 text-[15px] font-medium text-white transition-transform duration-300 hover:-translate-y-0.5'>
-            Start a project
+            Let’s Build Together
             <span className='grid h-9 w-9 place-items-center rounded-full bg-white text-[#0C0C13] transition-transform duration-500 group-hover:rotate-45'>↗</span>
           </Link>
         </motion.div>

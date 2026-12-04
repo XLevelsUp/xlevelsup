@@ -18,7 +18,7 @@ export default function FAQ() {
       <div className='xlu-container grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20'>
         <div className='lg:sticky lg:top-28 lg:self-start'>
           <Eyebrow>FAQ</Eyebrow>
-          <RevealTitle lines={['Questions,', 'answered.']} reduced={reduced} className='mt-5 text-[clamp(2.1rem,4.2vw,3.5rem)]' />
+          <RevealTitle lines={['Curious? We’ve Got Answers.']} reduced={reduced} className='mt-5 text-[clamp(2.1rem,4.2vw,3.5rem)]' />
           <motion.div {...rise(reduced, 0.2)} className='mt-7'>
             <button type='button' onClick={scrollToContact} className='group inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'>
               Book a free growth audit
@@ -36,7 +36,7 @@ export default function FAQ() {
                 <span aria-hidden className='absolute -top-px left-0 h-px transition-all duration-700' style={{ width: isOpen ? '100%' : '0%', background: GRADIENT }} />
                 <h3>
                   <button type='button' onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen} aria-controls={`faq-${i}`} className='group flex w-full items-center gap-5 py-5 text-left'>
-                    <span className={`w-6 shrink-0 text-[12px] tabular-nums transition-colors ${isOpen ? 'text-[#22D3EE]' : 'text-white/30'}`}>{String(i + 1).padStart(2, '0')}</span>
+                    <span className={`w-6 shrink-0 text-[12px] tabular-nums transition-colors ${isOpen ? 'text-[#22D3EE]' : 'text-white/55'}`}>{String(i + 1).padStart(2, '0')}</span>
                     <span className={`flex-1 text-[clamp(1.05rem,1.4vw,1.3rem)] font-medium tracking-[-0.02em] transition-colors ${isOpen ? 'text-white' : 'text-white/75 group-hover:text-white'}`} style={HEADING}>{f.q}</span>
                     <span aria-hidden className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-all duration-500 ${isOpen ? 'rotate-45 border-transparent bg-white text-[#07070B]' : 'border-white/15 text-white/70 group-hover:border-white/40'}`}>
                       <svg width='14' height='14' viewBox='0 0 14 14' fill='none'><path d='M7 1v12M1 7h12' stroke='currentColor' strokeWidth='1.6' strokeLinecap='round' /></svg>

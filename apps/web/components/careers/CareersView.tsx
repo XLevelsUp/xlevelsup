@@ -65,7 +65,7 @@ function RoleStack({ reduced }: { reduced: boolean }) {
           <span className='pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-40 blur-3xl' style={{ background: tr.color }} />
           <div className='relative flex items-center justify-between'>
             <span className='flex items-center gap-2 rounded-full bg-[#4ade80]/15 px-3 py-1 text-[12px] font-medium text-[#4ade80]'><span className='h-1.5 w-1.5 animate-pulse rounded-full bg-[#4ade80]' />Hiring</span>
-            <span className='text-[12px] tabular-nums text-white/40'>{String(i + 1).padStart(2, '0')} / {JOBS.length}</span>
+            <span className='text-[12px] tabular-nums text-white/55'>{String(i + 1).padStart(2, '0')} / {JOBS.length}</span>
           </div>
           <p className='relative mt-auto text-[13px] font-medium uppercase tracking-[0.2em]' style={{ color: tr.color }}>{tr.name}</p>
           <p className='relative mt-2 text-[clamp(22px,2.4vw,30px)] font-medium leading-[1.05] tracking-[-0.03em] text-white' style={HEADING}>{job.title}</p>
@@ -93,7 +93,7 @@ function TrackArt({ track, on }: { track: Track; on: boolean }) {
       <div className='flex h-full flex-col justify-center gap-3 px-6 font-mono text-[12px]'>
         {[['const', 'agent', '= build()'], ['await', 'agent', '.ship()'], ['//', 'p95', '120ms'], ['deploy', '✓', 'live']].map((l, i) => (
           <motion.div key={i} className='flex gap-2 overflow-hidden whitespace-nowrap' initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: on ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)' }} transition={{ duration: 0.7, ease: 'linear', delay: 0.15 + i * 0.35 }}>
-            <span style={{ color: c }}>{l[0]}</span><span className='text-white/85'>{l[1]}</span><span className='text-white/45'>{l[2]}</span>
+            <span style={{ color: c }}>{l[0]}</span><span className='text-white/85'>{l[1]}</span><span className='text-white/55'>{l[2]}</span>
           </motion.div>
         ))}
       </div>
@@ -124,7 +124,7 @@ function TrackTile({ track, active, count, onPick, index, reduced }: { track: (t
         <p className='mt-3 text-[14px] leading-relaxed text-white/55'>{track.blurb}</p>
         {count > 0
           ? <span className='mt-auto inline-flex pt-5 items-center gap-2 text-[14px] font-medium text-white/75 transition-colors group-hover:text-white'>{active ? 'Showing these roles' : 'See roles'} <span className='transition-transform duration-500 group-hover:translate-y-0.5'>↓</span></span>
-          : <span className='mt-auto pt-5 text-[14px] text-white/40'>No open roles right now.</span>}
+          : <span className='mt-auto pt-5 text-[14px] text-white/55'>No open roles right now.</span>}
       </div>
     </motion.button>
   );
@@ -180,15 +180,15 @@ export default function CareersView() {
       <section className='xlu-container grid items-center gap-12 pt-32 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]'>
         <div>
           <Eyebrow>Careers</Eyebrow>
-          <RevealTitle lines={['Build the', 'Machine.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,7vw,6.5rem)]' />
-          <motion.p {...rise(reduced, 0.25)} className='mt-6 max-w-[40ch] text-[17px] leading-relaxed text-white/60' style={HEADING}>We don&apos;t hire employees. We hire engineers of growth. Join the team redefining how businesses scale.</motion.p>
-          <motion.div {...rise(reduced, 0.35)} className='mt-8 flex flex-wrap items-center gap-6'>
+          <RevealTitle instant lines={['Build the', 'Machine.']} reduced={reduced} className='mt-5 text-[clamp(2.8rem,7vw,6.5rem)]' />
+          <p className='xlu-rise-in mt-6 max-w-[40ch] text-[17px] leading-relaxed text-white/60' style={{ ...HEADING, animationDelay: '0.25s' }}>We don&apos;t hire employees. We hire engineers of growth. Join the team redefining how businesses scale.</p>
+          <div className='xlu-rise-in mt-8 flex flex-wrap items-center gap-6' style={{ animationDelay: '0.35s' }}>
             <button type='button' onClick={() => board.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })} className='group inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'>
               See {WORD[JOBS.length] ?? JOBS.length} open role{JOBS.length === 1 ? '' : 's'}
               <span className='grid h-9 w-9 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:translate-y-0.5'>↓</span>
             </button>
-            <span className='text-[14px] text-white/45'>Coimbatore HQ · Hybrid &amp; Remote</span>
-          </motion.div>
+            <span className='text-[14px] text-white/55'>Coimbatore HQ · Hybrid &amp; Remote</span>
+          </div>
         </div>
         <motion.div initial={{ opacity: 0, y: reduced ? 0 : 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.2 }}>
           <RoleStack reduced={reduced} />
@@ -217,7 +217,7 @@ export default function CareersView() {
             ))}
           </div>
         </div>
-        <div className='mt-10 hidden grid-cols-[minmax(0,1fr)_200px_120px_180px_40px] gap-6 border-b border-white/[0.08] pb-3 text-[12px] uppercase tracking-[0.2em] text-white/35 md:grid'>
+        <div className='mt-10 hidden grid-cols-[minmax(0,1fr)_200px_120px_180px_40px] gap-6 border-b border-white/[0.08] pb-3 text-[12px] uppercase tracking-[0.2em] text-white/55 md:grid'>
           <span>Role</span><span>Track</span><span>Mode</span><span>Experience</span><span />
         </div>
         <ul key={filter ?? 'all'} className='max-md:mt-6 max-md:border-t max-md:border-white/[0.08]'>
@@ -232,7 +232,7 @@ export default function CareersView() {
           <div className='mt-10 border-b border-black/20'>
             {VALUES.map((v, i) => (
               <motion.div key={v.title} initial={{ opacity: 0, x: reduced ? 0 : -40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.1 }} className='group grid items-center gap-4 border-t border-black/20 py-7 md:grid-cols-[80px_minmax(0,1fr)_minmax(0,0.8fr)_56px] md:gap-8'>
-                <span className='text-[15px] font-medium opacity-50' style={HEADING}>0{i + 1}</span>
+                <span className='text-[15px] font-medium opacity-80' style={HEADING}>0{i + 1}</span>
                 <p className='text-[clamp(2rem,4.4vw,4rem)] font-medium leading-none tracking-[-0.045em] transition-transform duration-500 group-hover:translate-x-3' style={HEADING}>{v.title}</p>
                 <p className='text-[16px] opacity-75'>{v.desc}</p>
                 <motion.span initial={{ scale: reduced ? 1 : 0.4, rotate: reduced ? 0 : -30 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true, amount: 0.6 }} transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.3 + i * 0.12 }} className='hidden h-14 w-14 place-items-center rounded-2xl bg-[#0C0C13] text-white md:grid'>

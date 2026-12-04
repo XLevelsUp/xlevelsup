@@ -25,7 +25,7 @@ export const SLIDES: ShowcaseSlide[] = [
 
 export const SHOWCASE_COPY = {
   eyebrow: 'Our solutions',
-  title: ['Brand. Build.', 'Automate. Grow.'],
-  sub: 'Proven on real businesses.',
-  endTitle: 'Yours could be next.',
+  title: ['Brand. Build. Automate. Grow.'],
+  sub: 'Real Projects. Real Impact.',
+  endTitle: 'Your Success Story Starts Here.',
 };

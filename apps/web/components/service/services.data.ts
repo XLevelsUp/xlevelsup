@@ -8,12 +8,13 @@ export interface ServiceData {
   eyebrow: string;
   title: [string, string]; // second line renders in the brand gradient
   sub: string;
+  description?: string; // optional one-line intro under the hero title
   stages: { title: string; line: string }[]; // the four beats of the pinned "watch it happen" story
   stats: { value: string; label: string }[]; // real results only, shown in the moving ticker
   devices?: { domain: string; desktop: string; tablet: string; phone: string }; // real screenshots of one client on three screens
   work: string[]; // client names from the homepage showcase (solutionsShowcase.data.ts)
   cta: [string, string];
-  meta: { title: string; description: string; keywords: string[] };
+  meta: { title: string; description: string };
 }
 
 export const SERVICES: Record<ServiceId, ServiceData | undefined> = {
@@ -21,8 +22,9 @@ export const SERVICES: Record<ServiceId, ServiceData | undefined> = {
     id: 'websites',
     slug: 'websites',
     eyebrow: 'Websites & online stores',
-    title: ['Websites that', 'win customers.'],
+    title: ['Designed to Impress.', 'Built to Convert.'],
     sub: 'Scroll to watch one come to life.',
+    description: 'Create a digital experience that looks great, works smoothly and supports business growth.',
     stages: [
       { title: 'Plan', line: 'The layout, mapped out.' },
       { title: 'Design', line: 'Your brand on every page.' },
@@ -37,19 +39,19 @@ export const SERVICES: Record<ServiceId, ServiceData | undefined> = {
     ],
     devices: { domain: 'sakthichains.com', desktop: '/work/sakthi-chains.webp', tablet: '/work/sakthi-chains-tablet.webp', phone: '/work/sakthi-chains-phone.webp' },
     work: ['Wandering Kite', 'Sakthi Chains', 'Alusea', 'Nihaa Jewels', 'TagMyTaxi', 'Rajendra Glass House'],
-    cta: ["Let's build", 'your website.'],
+    cta: ["Let's Build Your", 'Digital Advantage.'],
     meta: {
       title: 'Website Development & eCommerce Stores India | XLEVELSUP',
       description: "XLEVELSUP designs and builds fast marketing websites and eCommerce stores, engineered for conversions and Lighthouse 95+ scores. Your brand's digital home, built to scale.",
-      keywords: ['Website Development Company Coimbatore', 'eCommerce Website Development India', 'Web Design Agency India', 'Next.js Website Development', 'XLEVELSUP'],
     },
   },
   brand: {
     id: 'brand',
     slug: 'brand',
     eyebrow: 'Brand identity',
-    title: ['Brands people', 'remember.'],
+    title: ['Built to Stand Out.', 'Designed to Stay.'],
     sub: 'Scroll to watch one take shape.',
+    description: 'Build a distinctive brand with thoughtful logos, visual identities and consistent design.',
     stages: [
       { title: 'Discover', line: 'Who you are, in one mood.' },
       { title: 'Mark', line: 'A logo that is yours.' },
@@ -63,18 +65,18 @@ export const SERVICES: Record<ServiceId, ServiceData | undefined> = {
       { value: 'Merch', label: 'tees, cards, posters' },
     ],
     work: [], // the brand page shows its own logo wall and gallery instead
-    cta: ["Let's build", 'your brand.'],
+    cta: ["Let's Make Your Brand", 'Unforgettable.'],
     meta: {
       title: 'Brand Identity & Logo Design Agency Coimbatore | XLEVELSUP',
       description: 'XLEVELSUP designs brand identities: logos, colour and type systems, visiting cards, stall banners, posters and merch, built to look right in print and online.',
-      keywords: ['Brand Identity Design Coimbatore', 'Logo Design Agency India', 'Visiting Card Design', 'Stall Banner Design', 'Brand Guidelines', 'XLEVELSUP'],
     },
   },
   'ai-automation': {
     id: 'ai-automation',
     slug: 'ai-automation',
     eyebrow: 'AI automation',
-    title: ['Your best salesperson', 'never sleeps.'],    sub: 'Scroll to watch it work.',
+    title: ['Your Business, Always', 'One Step Ahead.'], sub: 'Scroll to watch it work.',
+    description: 'Give your team more time to focus with connected, intelligent business automation.',
     stages: [
       { title: 'Message', line: 'A customer asks at 11:40 PM.' },
       { title: 'Reply', line: 'Answered in seconds.' },
@@ -87,11 +89,10 @@ export const SERVICES: Record<ServiceId, ServiceData | undefined> = {
       { value: 'Voice', label: '+ text, in one assistant' },
     ],
     work: [], // the live example (Sara on alusea.in) has its own spotlight section
-    cta: ['Put AI to work', 'for your business.'],
+    cta: ['Let AI Handle the Routine.', 'You Handle the Growth.'],
     meta: {
       title: 'AI Automation & AI Assistants for Business | XLEVELSUP',
       description: 'XLEVELSUP builds AI assistants and automations that answer customers 24/7, qualify leads, book visits and alert your team, in your customers’ language. See Sara, the AI advisor we built for Alusea.',
-      keywords: ['AI Automation India', 'AI Chatbot for Business', 'AI Voice Assistant', 'WhatsApp Automation', 'Custom AI Agent Workflows', 'n8n Automation Agency', 'XLEVELSUP'],
     },
   },
   marketing: undefined,

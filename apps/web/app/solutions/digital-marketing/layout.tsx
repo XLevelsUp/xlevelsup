@@ -6,16 +6,6 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/solutions/digital-marketing',
     },
-    keywords: [
-        'Social Media Management Coimbatore',
-        'Meta Ads Agency India',
-        'Instagram Marketing Agency',
-        'Content Creation Agency India',
-        'Instagram Reels Marketing',
-        'Digital Marketing Agency Coimbatore',
-        'Video Marketing Services',
-        'XLEVELSUP',
-    ],
 };
 
 export default function DigitalMarketingLayout({

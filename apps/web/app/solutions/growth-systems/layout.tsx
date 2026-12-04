@@ -6,18 +6,6 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/solutions/growth-systems',
     },
-    keywords: [
-        'SEO Agency Coimbatore',
-        'Technical SEO Company India',
-        'Google Ads Management Coimbatore',
-        'Google Ads Agency India',
-        'PPC Management India',
-        'Server-Side Conversion Tracking',
-        'Performance Marketing',
-        'ROAS Optimization',
-        'Facebook Ads Management',
-        'XLEVELSUP',
-    ],
 };
 
 export default function GrowthSystemsLayout({

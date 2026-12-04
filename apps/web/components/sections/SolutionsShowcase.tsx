@@ -74,7 +74,7 @@ function Card({ slide, index, active, className = '' }: { slide: ShowcaseSlide; 
       {/* Meta: what we did, for whom, and what it did */}
       <div className='flex items-end justify-between gap-4 px-3 pb-2 pt-4'>
         <div className='min-w-0'>
-          <p className='flex items-center gap-2 whitespace-nowrap text-[10px] uppercase tracking-[0.18em] text-white/45 sm:text-[11px] sm:tracking-[0.22em]'>
+          <p className='flex items-center gap-2 whitespace-nowrap text-[10px] uppercase tracking-[0.18em] text-white/55 sm:text-[11px] sm:tracking-[0.22em]'>
             <span className='tabular-nums'>{String(index + 1).padStart(2, '0')}</span>
             <span className='h-px w-5 bg-white/20' />
             {slide.solution}
@@ -121,7 +121,7 @@ function Header({ reduced }: { reduced: boolean }) {
 function AllWorkLink() {
   return (
     <Link href='/work' className='group inline-flex items-center gap-2 text-[15px] text-white/75 transition-colors hover:text-white'>
-      See all projects
+      See What We’ve Built
       <span className='transition-transform duration-500 group-hover:translate-x-1'>→</span>
     </Link>
   );
@@ -155,7 +155,7 @@ function DesktopTrack({ reduced }: { reduced: boolean }) {
         <div className='xlu-container flex w-full items-end justify-between gap-10 pt-[clamp(2.5rem,7vh,5rem)]'>
           <Header reduced={reduced} />
           <div className='flex shrink-0 flex-col items-end gap-4 pb-2'>
-            <p className='text-sm tabular-nums text-white/45' style={HEADING}>
+            <p className='text-sm tabular-nums text-white/55' style={HEADING}>
               <span className='text-white'>{String(Math.min(active + 1, SLIDES.length)).padStart(2, '0')}</span> / {String(SLIDES.length).padStart(2, '0')}
             </p>
             <span className='relative block h-px w-48 bg-white/10'>
@@ -172,11 +172,11 @@ function DesktopTrack({ reduced }: { reduced: boolean }) {
             ))}
             {/* End card */}
             <div className={`flex h-full w-[clamp(320px,30vw,480px)] flex-col justify-center rounded-[28px] border border-dashed border-white/15 p-10 transition-opacity duration-700 ${active === count - 1 ? 'opacity-100' : 'opacity-50'}`}>
-              <p className='text-[11px] uppercase tracking-[0.3em] text-white/45'>12+ brands shipped</p>
+              <p className='text-[11px] uppercase tracking-[0.3em] text-white/55'>12+ brands shipped</p>
               <p className='mt-4 text-[clamp(2rem,3vw,3rem)] font-medium leading-[1] tracking-[-0.04em] text-white' style={HEADING}>{SHOWCASE_COPY.endTitle}</p>
               <div className='mt-8 flex flex-col items-start gap-5'>
                 <button type='button' onClick={scrollToContact} className='group inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'>
-                  Start a project
+                  Let’s Build Together
                   <span className='grid h-9 w-9 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:rotate-45'><ArrowUpRight /></span>
                 </button>
                 <AllWorkLink />
@@ -202,7 +202,7 @@ function StackedCards({ reduced }: { reduced: boolean }) {
         ))}
       </div>
       <div className='mt-10 flex flex-wrap items-center gap-6'>
-        <button type='button' onClick={scrollToContact} className='inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-medium text-[#07070B]'>Start a project</button>
+        <button type='button' onClick={scrollToContact} className='inline-flex h-12 items-center rounded-full bg-white px-6 text-[15px] font-medium text-[#07070B]'>Let’s Build Together</button>
         <AllWorkLink />
       </div>
     </div>

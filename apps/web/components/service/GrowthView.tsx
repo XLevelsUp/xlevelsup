@@ -56,7 +56,7 @@ function SearchDemo({ reduced }: { reduced: boolean }) {
       <label className='flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-4 py-3 text-[15px] text-white transition-colors focus-within:border-[#22D3EE]/60'>
         <span className='text-white/50'><Icon d='M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4' size={18} /></span>
         <span className='sr-only'>Type what your business sells</span>
-        <input value={typed} onFocus={() => { if (!manual) { setManual(true); setTyped(''); } }} onChange={(e) => { setManual(true); setTyped(e.target.value.slice(0, 48)); }} placeholder='e.g. wedding photographer' className='w-full min-w-0 bg-transparent caret-[#22D3EE] outline-none placeholder:text-white/30' />
+        <input value={typed} onFocus={() => { if (!manual) { setManual(true); setTyped(''); } }} onChange={(e) => { setManual(true); setTyped(e.target.value.slice(0, 48)); }} placeholder='e.g. wedding photographer' className='w-full min-w-0 bg-transparent caret-[#22D3EE] outline-none placeholder:text-white/50' />
       </label>
       <div className='mt-5 min-h-[300px] space-y-3' aria-hidden>
         <AnimatePresence mode='wait'>
@@ -165,7 +165,7 @@ function Radar({ reduced }: { reduced: boolean }) {
     <section className='xlu-container' style={{ paddingTop: S }}>
       <div className='grid items-center gap-10 overflow-hidden rounded-[32px] border border-white/[0.08] bg-[#0f0f17] p-6 md:p-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]'>
         <div>
-          <RevealTitle lines={['Someone nearby', 'is searching.']} reduced={reduced} className='text-[clamp(2rem,3.6vw,3.25rem)]' />
+          <RevealTitle lines={['Be the Business', 'They Find.']} reduced={reduced} className='text-[clamp(2rem,3.6vw,3.25rem)]' />
           <motion.p {...rise(reduced, 0.2)} className='mt-5 max-w-[38ch] text-[16px] leading-relaxed text-white/60'>
             Local SEO puts you on Google Maps and in the local results, so the people searching around your shop find you first, not a competitor down the road.
           </motion.p>
@@ -220,16 +220,16 @@ export default function GrowthView() {
       <section className='xlu-container grid items-center gap-12 pt-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]'>
         <div>
           <Eyebrow>Growth systems</Eyebrow>
-          <RevealTitle lines={['Found on Google.', 'Every lead counted.']} reduced={reduced} className='mt-5 text-[clamp(2.4rem,4.4vw,4.25rem)]' />
-          <motion.p {...rise(reduced, 0.25)} className='mt-6 max-w-[40ch] text-[17px] leading-relaxed text-white/60' style={HEADING}>
-            SEO and Google Ads that put you in front of people ready to buy, with tracking that shows which rupee brought which sale.
-          </motion.p>
-          <motion.div {...rise(reduced, 0.35)} className='mt-8'>
+          <RevealTitle instant lines={['Get Discovered.', 'Turn Searches into Opportunities.']} reduced={reduced} className='mt-5 text-[clamp(2.4rem,4.4vw,4.25rem)]' />
+          <p className='xlu-rise-in mt-6 max-w-[44ch] text-[17px] leading-relaxed text-white/60' style={{ ...HEADING, animationDelay: '0.25s' }}>
+            Get discovered by the right customers with SEO, Google Ads, local search optimization and conversion tracking.
+          </p>
+          <div className='xlu-rise-in mt-8' style={{ animationDelay: '0.35s' }}>
             <Link href='/contact' className='group inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'>
               Get a free growth audit
               <span className='grid h-9 w-9 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:rotate-45'>↗</span>
             </Link>
-          </motion.div>
+          </div>
         </div>
         <motion.div initial={{ opacity: 0, y: reduced ? 0 : 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.2 }}>
           <SearchDemo reduced={reduced} />
@@ -238,7 +238,7 @@ export default function GrowthView() {
 
       {/* Three pillars */}
       <section className='xlu-container' style={{ paddingTop: S }}>
-        <RevealTitle lines={['Three parts, one system.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
+        <RevealTitle lines={['Connected Strategies.', 'Measurable Growth.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)]' />
         <div className='mt-10 grid gap-4 md:grid-cols-3'>
           {PILLARS.map((p, i) => <Pillar key={p.title} p={p} i={i} reduced={reduced} />)}
         </div>
@@ -249,7 +249,7 @@ export default function GrowthView() {
       {/* The journey, on violet */}
       <section style={{ marginTop: S, background: VIOLET, color: INK }}>
         <div className='xlu-container' style={{ paddingTop: S, paddingBottom: S }}>
-          <RevealTitle lines={['From search to sale.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)] text-[#0C0C13]' accent={{ color: INK }} />
+          <RevealTitle lines={['From First Click to Final Conversion.']} reduced={reduced} className='text-[clamp(2.2rem,4.4vw,3.75rem)] text-[#0C0C13]' accent={{ color: INK }} />
           <ol className='relative mt-10 grid gap-3 md:grid-cols-5'>
             <motion.span aria-hidden className='absolute left-[10%] right-[10%] top-7 hidden h-[2px] origin-left bg-[#0C0C13]/30 md:block' initial={{ scaleX: reduced ? 1 : 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 1.4, ease: EASE }} />
             {JOURNEY.map((j, i) => (
@@ -257,7 +257,7 @@ export default function GrowthView() {
                 <span className='grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#0C0C13] text-white'><Icon d={j.icon} /></span>
                 <span>
                   <span className='block text-[18px] font-medium' style={HEADING}>{j.title}</span>
-                  <span className='mt-1 block text-[14px] opacity-70'>{j.line}</span>
+                  <span className='mt-1 block text-[14px] opacity-80'>{j.line}</span>
                 </span>
               </motion.li>
             ))}
@@ -277,9 +277,9 @@ export default function GrowthView() {
       <section className='xlu-container' style={{ paddingTop: S, paddingBottom: S }}>
         <motion.div {...rise(reduced)} className='relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[32px] border border-white/[0.08] bg-[#111119] p-8 md:flex-row md:items-end md:p-12'>
           <span aria-hidden className='pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl' style={{ background: GRADIENT }} />
-          <h2 className='relative text-[clamp(2.2rem,4.6vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white' style={HEADING}>Get found.<br />Get counted.</h2>
+          <h2 className='relative text-[clamp(2.2rem,4.6vw,4rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white' style={HEADING}>Be Found. Be Chosen.<br />Grow Further.</h2>
           <Link href='/contact' className='group relative inline-flex h-12 items-center gap-3 rounded-full bg-white pl-6 pr-1.5 text-[15px] font-medium text-[#07070B] transition-transform duration-300 hover:-translate-y-0.5'>
-            Start a project
+            Let’s Build Together
             <span className='grid h-9 w-9 place-items-center rounded-full bg-[#07070B] text-white transition-transform duration-500 group-hover:rotate-45'>↗</span>
           </Link>
         </motion.div>

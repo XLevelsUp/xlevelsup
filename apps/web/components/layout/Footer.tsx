@@ -1,6 +1,6 @@
 'use client';
 
-// Footer: a black panel with rounded top. A short CTA + link columns, then a giant XLEVELSUP wordmark made of shifting characters, then a slim bottom bar (socials · links · made in India).
+// Footer: a black panel with rounded top. A short CTA + link columns, then a giant XLEVELSUP wordmark made of shifting characters, then a slim bottom bar (socials Â· links Â· made in India).
 import Link from 'next/link';
 import { m as motion, useReducedMotion } from 'framer-motion';
 import AsciiWordmark from './AsciiWordmark';
@@ -56,19 +56,19 @@ export default function Footer() {
         {/* CTA + link columns */}
         <div className='grid gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]'>
           <motion.div {...rise()}>
-            <p className='text-[11px] uppercase tracking-[0.3em] text-white/45'>Have an idea?</p>
+            <p className='text-[11px] uppercase tracking-[0.3em] text-white/60'>Ready to Level Up?</p>
             <a href='mailto:hello@xlevelsup.com' className='group mt-4 inline-flex items-center gap-4 text-[clamp(1.9rem,4vw,3.5rem)] font-medium leading-none tracking-[-0.04em]' style={HEADING}>
               <span className='bg-[linear-gradient(90deg,#22D3EE,#A855F7)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-700 group-hover:bg-[length:100%_2px]'>hello@xlevelsup.com</span>
-              <span className='grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 text-base transition-all duration-500 group-hover:rotate-45 group-hover:border-white group-hover:bg-white group-hover:text-black md:h-14 md:w-14'>↗</span>
+              <span className='grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/20 text-base transition-all duration-500 group-hover:rotate-45 group-hover:border-white group-hover:bg-white group-hover:text-black md:h-14 md:w-14'>â†—</span>
             </a>
-            <p className='mt-6 max-w-[34ch] text-sm leading-relaxed text-white/45'>
-              2nd floor, 178 A, Ramachandra Rd, R.S. Puram, Coimbatore 641002 · <a href='tel:+919047055888' className='whitespace-nowrap text-white/70 hover:text-white'>+91 90470 55888</a>
+            <p className='mt-6 max-w-[34ch] text-sm leading-relaxed text-white/60'>
+              2nd floor, 178 A, Ramachandra Rd, R.S. Puram, Coimbatore 641002 Â· <a href='tel:+919047055888' className='whitespace-nowrap text-white/70 hover:text-white'>+91 90470 55888</a>
             </p>
           </motion.div>
           <div className='grid grid-cols-2 gap-8'>
             {COLUMNS.map((col, i) => (
               <motion.div key={col.title} {...rise(0.08 + i * 0.06)}>
-                <p className='mb-4 text-[11px] uppercase tracking-[0.3em] text-white/40'>{col.title}</p>
+                <p className='mb-4 text-[11px] uppercase tracking-[0.3em] text-white/60'>{col.title}</p>
                 <ul className='space-y-2.5'>
                   {col.links.map((l) => (
                     <li key={l.href + l.label}>
@@ -90,7 +90,7 @@ export default function Footer() {
         </motion.div>
 
         {/* Bottom bar */}
-        <div className='mt-8 flex flex-col items-center gap-5 border-t border-white/[0.08] py-6 text-[13px] text-white/45 md:flex-row md:justify-between'>
+        <div className='mt-8 flex flex-col items-center gap-5 border-t border-white/[0.08] py-6 text-[13px] text-white/60 md:flex-row md:justify-between'>
           <div className='flex items-center gap-2'>
             {SOCIALS.map((s) => (
               <a key={s.label} href={s.href} aria-label={s.label} target='_blank' rel='noopener noreferrer' className='grid h-9 w-9 place-items-center rounded-full text-white/55 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:text-black'>
@@ -103,7 +103,7 @@ export default function Footer() {
               <Link key={l.href} href={l.href} className='transition-colors hover:text-white'>{l.label}</Link>
             ))}
           </div>
-          <p className='text-center md:text-right'>Proudly made in Coimbatore, India · © {year} XLEVELSUP</p>
+          <p className='text-center md:text-right'>Proudly made in <Link href='/coimbatore-agency' className='underline decoration-white/20 underline-offset-4 transition-colors hover:text-white'>Coimbatore</Link>, India Â· Â© {year} XLEVELSUP</p>
         </div>
       </div>
     </footer>

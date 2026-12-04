@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizeCss: true,
   },
+  // AVIF first (about 20–30% smaller than WebP at the same look), WebP for browsers without AVIF. Cached for 30 days.
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 2592000,
+  },
   // Old service URLs → new service pages. Permanent (308) so Google passes rankings to the new URL. Add each one only once its new page exists.
   async redirects() {
     return [

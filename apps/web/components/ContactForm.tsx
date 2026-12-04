@@ -38,7 +38,7 @@ function SubmitButton() {
                     Submitting...
                 </span>
             ) : (
-                'Submit'
+                'Start the Conversation'
             )}
         </Button>
     );

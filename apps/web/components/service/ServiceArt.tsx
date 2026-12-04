@@ -78,7 +78,7 @@ function WebsitesStory({ p, stage }: { p: MotionValue<number>; stage: number }) 
         <div className='flex h-9 items-center gap-3 border-b border-white/[0.06] bg-[#16161f] px-4'>
           <span className='flex gap-1.5'><i className='h-2.5 w-2.5 rounded-full bg-[#ff5f57]/70' /><i className='h-2.5 w-2.5 rounded-full bg-[#febc2e]/70' /><i className='h-2.5 w-2.5 rounded-full bg-[#28c840]/70' /></span>
           <span className='relative mx-auto h-6 w-[46%] rounded-full bg-white/[0.06] text-[11px]'>
-            <motion.span style={{ opacity: draft }} className='absolute inset-0 grid place-items-center text-white/40'>draft · your-new-site</motion.span>
+            <motion.span style={{ opacity: draft }} className='absolute inset-0 grid place-items-center text-white/55'>draft · your-new-site</motion.span>
             <motion.span style={{ opacity: live }} className='absolute inset-0 grid place-items-center font-medium text-white'>🔒 wanderingkite.in</motion.span>
           </span>
           <span className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium ${stage === 3 ? 'bg-[#4ade80]/15 text-[#4ade80]' : 'bg-white/[0.06] text-white/60'}`}>
@@ -229,7 +229,7 @@ function LeadField({ f, p }: { f: (typeof LEAD)[number]; p: MotionValue<number> 
   const off = useTransform(on, (v) => 1 - v);
   return (
     <div className='flex items-center justify-between gap-3 border-b border-white/[0.06] py-2 last:border-0'>
-      <span className='text-[12px] uppercase tracking-[0.15em] text-white/40'>{f.label}</span>
+      <span className='text-[12px] uppercase tracking-[0.15em] text-white/55'>{f.label}</span>
       <span className='relative mr-1 h-5 min-w-[120px] text-right'>
         <motion.span style={{ opacity: off }} className='absolute right-0 top-1.5 h-2 w-24 rounded-full bg-white/10' />
         <motion.span style={{ opacity: on }} className='absolute right-0 whitespace-nowrap text-[13px] font-medium text-white'>{f.value}</motion.span>
@@ -244,11 +244,11 @@ function LeadCard({ p }: { p: MotionValue<number> }) {
     <div className='hidden rounded-2xl border border-white/10 bg-[#111119]/95 p-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] md:block'>
       <div className='flex items-center justify-between'>
         <span className='flex items-center gap-2 text-[13px] font-medium text-white'><span className='grid h-6 w-6 place-items-center rounded-full text-[11px] text-[#07070B]' style={{ background: GRADIENT }}>✦</span>Lead, built by AI</span>
-        <span className='text-[11px] text-white/40'>live</span>
+        <span className='text-[11px] text-white/55'>live</span>
       </div>
       <div className='mt-2'>{LEAD.map((f) => <LeadField key={f.label} f={f} p={p} />)}</div>
       <div className='mt-3'>
-        <div className='flex justify-between text-[11px] text-white/45'><span>Lead temperature</span><span>🔥</span></div>
+        <div className='flex justify-between text-[11px] text-white/55'><span>Lead temperature</span><span>🔥</span></div>
         <div className='mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10'>
           <motion.span className='block h-full origin-left rounded-full' style={{ scaleX: heat, background: 'linear-gradient(90deg, #22D3EE, #A855F7, #F43F5E)' }} />
         </div>
@@ -402,18 +402,18 @@ export function SaraSpotlight({ reduced }: { reduced: boolean }) {
         <Image src='/work/alusea-sara.webp' alt='Sara, the AI showroom advisor XLEVELSUP built for Alusea, open on alusea.in' width={1800} height={1125} sizes='(min-width: 1024px) 60vw, 92vw' className='block h-auto w-full transition-transform duration-700 group-hover:scale-[1.02]' />
       </motion.a>
       <div>
-        <motion.p {...fadeUp(reduced, 0.1)} className='flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.3em] opacity-70'>
+        <motion.p {...fadeUp(reduced, 0.1)} className='flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.3em] opacity-80'>
           <span className='h-1.5 w-1.5 rounded-full bg-[#15803d]' />Live on alusea.in
         </motion.p>
         <motion.h2 {...fadeUp(reduced, 0.15)} className='mt-4 text-[clamp(2rem,3.2vw,2.75rem)] font-medium leading-[0.98] tracking-[-0.045em]' style={HEADING}>
-          Meet Sara.<br /><span className='text-white'>Alusea’s AI advisor.</span>
+          Meet Sara.<br /><span className='text-white'>Your AI Assistant.</span>
         </motion.h2>
         {/* Greeting cycling through her five languages */}
         <motion.div {...fadeUp(reduced, 0.2)} className='relative mt-5 h-[2.8rem]'>
           {GREETINGS.map((g, i) => (
             <span key={g.lang} className='svc-cycle absolute inset-0 flex items-baseline gap-3' style={{ animationDelay: `${i * 2}s` }}>
               <span className='text-[clamp(1.7rem,2.6vw,2.25rem)] font-medium'>{g.word}</span>
-              <span className='text-[13px] opacity-60'>{g.lang}</span>
+              <span className='text-[13px] opacity-80'>{g.lang}</span>
             </span>
           ))}
         </motion.div>
@@ -434,7 +434,7 @@ export function AiFlow({ reduced }: { reduced: boolean }) {
   return (
     <section className='xlu-container pt-[clamp(4rem,10vh,7rem)]'>
       <motion.h2 {...fadeUp(reduced)} className='text-[clamp(2.2rem,4.4vw,3.75rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white' style={HEADING}>
-        From question<br /><span className='text-transparent' style={{ backgroundImage: GRADIENT, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>to booked.</span>
+        From Conversation<br /><span className='text-transparent' style={{ backgroundImage: GRADIENT, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>to Conversion.</span>
       </motion.h2>
       <motion.div {...fadeUp(reduced, 0.15)} className='mt-10 flex flex-col items-center rounded-[28px] border border-white/[0.08] bg-[#111119] p-6 md:flex-row md:p-10'>
         {FLOW.map((n, i) => (
@@ -453,7 +453,7 @@ export function AiFlow({ reduced }: { reduced: boolean }) {
         ))}
       </motion.div>
       {/* We also automate: highlighted tiles */}
-      <motion.p {...fadeUp(reduced, 0.2)} className='mt-12 text-[12px] uppercase tracking-[0.3em] text-white/50'>We also automate</motion.p>
+      <motion.p {...fadeUp(reduced, 0.2)} className='mt-12 text-[12px] uppercase tracking-[0.3em] text-white/50'>More Ways to Work Smarter</motion.p>
       <div className='mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'>
         {AUTOMATE.map((a, i) => (
           <motion.div key={a.label} {...fadeUp(reduced, 0.25 + i * 0.06)} className='group relative overflow-hidden rounded-[20px] p-px transition-transform duration-500 hover:-translate-y-1' style={{ background: 'linear-gradient(135deg, rgba(34,211,238,0.55), rgba(168,85,247,0.55) 50%, rgba(255,255,255,0.06))' }}>
@@ -488,7 +488,7 @@ export function SaasShowcase({ reduced }: { reduced: boolean }) {
           <span className='h-1.5 w-1.5 rounded-full bg-[#22D3EE]' style={{ boxShadow: '0 0 10px #22D3EE' }} />Beyond websites
         </motion.p>
         <motion.h2 {...fadeUp(reduced, 0.08)} className='mt-4 text-[clamp(2.2rem,4vw,3.5rem)] font-medium leading-[0.98] tracking-[-0.045em] text-white' style={HEADING}>
-          Web apps<br /><span className='text-transparent' style={{ backgroundImage: GRADIENT, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>&amp; SaaS, too.</span>
+          Beyond Websites.<br /><span className='text-transparent' style={{ backgroundImage: GRADIENT, WebkitBackgroundClip: 'text', backgroundClip: 'text' }}>Built for Business.</span>
         </motion.h2>
         <motion.p {...fadeUp(reduced, 0.14)} className='mt-4 max-w-[32ch] text-[16px] text-white/55'>The tools your team and customers log in to.</motion.p>
         <motion.ul {...fadeUp(reduced, 0.2)} className='mt-6 flex flex-wrap gap-2'>
@@ -507,7 +507,7 @@ export function SaasShowcase({ reduced }: { reduced: boolean }) {
           <div className='hidden w-[22%] shrink-0 flex-col gap-2 border-r border-white/[0.06] p-4 sm:flex'>
             <span className='mb-3 h-6 w-16 rounded-md' style={{ background: GRADIENT }} />
             {['Overview', 'Bookings', 'Clients', 'Invoices', 'Reports'].map((n, i) => (
-              <span key={n} className={`rounded-lg px-2.5 py-1.5 text-[12px] ${i === 0 ? 'bg-white/[0.08] text-white' : 'text-white/45'}`}>{n}</span>
+              <span key={n} className={`rounded-lg px-2.5 py-1.5 text-[12px] ${i === 0 ? 'bg-white/[0.08] text-white' : 'text-white/55'}`}>{n}</span>
             ))}
           </div>
           {/* Main */}
@@ -519,7 +519,7 @@ export function SaasShowcase({ reduced }: { reduced: boolean }) {
             <div className='mt-3 grid grid-cols-3 gap-2.5'>
               {[['Bookings', '128', '+18%'], ['Revenue', '₹4.2L', '+24%'], ['Clients', '36', '+9%']].map(([k, v, d]) => (
                 <div key={k} className='rounded-xl border border-white/[0.06] bg-white/[0.03] p-3'>
-                  <span className='block text-[10px] text-white/45'>{k}</span>
+                  <span className='block text-[10px] text-white/55'>{k}</span>
                   <span className='mt-1 block text-[clamp(15px,1.6vw,20px)] font-semibold text-white' style={HEADING}>{v}</span>
                   <span className='text-[10px] text-[#4ade80]'>{d}</span>
                 </div>
@@ -536,7 +536,7 @@ export function SaasShowcase({ reduced }: { reduced: boolean }) {
               {ROWS.map((r) => (
                 <div key={r.name} className='flex items-center justify-between gap-3 px-3 py-2 text-[12px]'>
                   <span className='truncate text-white/85'>{r.name}</span>
-                  <span className='hidden text-white/45 sm:inline'>{r.when}</span>
+                  <span className='hidden text-white/55 sm:inline'>{r.when}</span>
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${r.status === 'Confirmed' ? 'bg-[#4ade80]/15 text-[#4ade80]' : 'bg-[#febc2e]/15 text-[#febc2e]'}`}>{r.status}</span>
                 </div>
               ))}

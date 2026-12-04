@@ -405,6 +405,19 @@ body {
   border-radius: 4px;
 }
 
+/* --- Above-the-fold entrances ----------------------------------------------
+   Hero titles and intro copy animate in CSS, not Framer, so they start at first
+   paint instead of waiting for the page's JavaScript (keeps LCP fast on phones).
+   Same curve and distances as the Framer versions they replace. */
+@keyframes xlu-line-in { from { transform: translate3d(0, var(--xlu-line-from, 105%), 0); } to { transform: none; } }
+@keyframes xlu-rise-in { from { opacity: 0; transform: translate3d(0, var(--xlu-rise-from, 24px), 0); } to { opacity: 1; transform: none; } }
+.xlu-line-in { animation: xlu-line-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.xlu-rise-in { animation: xlu-rise-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .xlu-line-in { animation: none; }
+  .xlu-rise-in { animation: xlu-rise-in 0.4s linear both; --xlu-rise-from: 0px; }
+}
+
 /* --- Accessibility (§14) -------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .xlu *,
