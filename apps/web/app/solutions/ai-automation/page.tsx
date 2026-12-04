@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: data.meta.title,
   description: data.meta.description,
   alternates: { canonical: `/solutions/${data.slug}` },
-  openGraph: { title: data.meta.title, description: data.meta.description, url: `/solutions/${data.slug}` },
+  openGraph: { title: `${data.meta.title} | XLEVELSUP`, description: data.meta.description, url: `/solutions/${data.slug}` },
 };
 
 export default function AiAutomationPage() {

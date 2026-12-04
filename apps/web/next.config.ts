@@ -16,6 +16,8 @@ for (const file of ['.env.local', '.env']) {
 const nextConfig: NextConfig = {
   experimental: {
     optimizeCss: true,
+    // Put the (small, Tailwind) CSS straight into the HTML so the first paint doesn't wait on separate stylesheet requests.
+    inlineCss: true,
   },
   // AVIF first (about 20–30% smaller than WebP at the same look), WebP for browsers without AVIF. Cached for 30 days.
   images: {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'SEO, Google Ads & Growth Systems | XLEVELSUP',
+    title: 'SEO Services, Local SEO & Google Ads',
     description: 'XLEVELSUP runs SEO and Google Ads campaigns, implements server-side conversion tracking, and builds data-driven growth systems so you are found on search and every lead is measured.',
     alternates: {
         canonical: '/solutions/growth-systems',

@@ -3,7 +3,7 @@ import { getTeamMembers, type TeamMember } from '@/lib/team';
 import TeamView from '@/components/team/TeamView';
 
 export const metadata: Metadata = {
-  title: 'Meet the Team | XLEVELSUP — The People Behind the Growth',
+  title: 'Meet the Team',
   description:
     'Meet the engineers, marketers, designers, and strategists at XLEVELSUP who build growth systems that scale your business X times more. Based in Coimbatore, India.',
   alternates: {

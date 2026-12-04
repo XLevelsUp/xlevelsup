@@ -3,11 +3,11 @@ import type { Metadata } from 'next';
 import SupportView from '@/components/support/SupportView';
 
 export const metadata: Metadata = {
-  title: 'Support — Get Help from XLEVELSUP',
+  title: 'Client Support',
   description: 'Reach the XLEVELSUP team in Coimbatore. Phone, email and WhatsApp support for existing clients, with published response times and office hours.',
   alternates: { canonical: '/support' },
   openGraph: {
-    title: 'Support — Get Help from XLEVELSUP',
+    title: 'Client Support | XLEVELSUP',
     description: 'Phone, email and WhatsApp support with published response times. Monday to Friday, 9:00 AM - 6:00 PM IST.',
     url: '/support',
   },

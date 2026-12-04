@@ -41,7 +41,7 @@ export const SERVICES: Record<ServiceId, ServiceData | undefined> = {
     work: ['Wandering Kite', 'Sakthi Chains', 'Alusea', 'Nihaa Jewels', 'TagMyTaxi', 'Rajendra Glass House'],
     cta: ["Let's Build Your", 'Digital Advantage.'],
     meta: {
-      title: 'Website Development & eCommerce Stores India | XLEVELSUP',
+      title: 'Website Development & eCommerce Stores',
       description: "XLEVELSUP designs and builds fast marketing websites and eCommerce stores, engineered for conversions and Lighthouse 95+ scores. Your brand's digital home, built to scale.",
     },
   },
@@ -67,7 +67,7 @@ export const SERVICES: Record<ServiceId, ServiceData | undefined> = {
     work: [], // the brand page shows its own logo wall and gallery instead
     cta: ["Let's Make Your Brand", 'Unforgettable.'],
     meta: {
-      title: 'Brand Identity & Logo Design Agency Coimbatore | XLEVELSUP',
+      title: 'Brand Identity & Logo Design',
       description: 'XLEVELSUP designs brand identities: logos, colour and type systems, visiting cards, stall banners, posters and merch, built to look right in print and online.',
     },
   },
@@ -91,7 +91,7 @@ export const SERVICES: Record<ServiceId, ServiceData | undefined> = {
     work: [], // the live example (Sara on alusea.in) has its own spotlight section
     cta: ['Let AI Handle the Routine.', 'You Handle the Growth.'],
     meta: {
-      title: 'AI Automation & AI Assistants for Business | XLEVELSUP',
+      title: 'AI Automation & Chatbot Development',
       description: 'XLEVELSUP builds AI assistants and automations that answer customers 24/7, qualify leads, book visits and alert your team, in your customers’ language. See Sara, the AI advisor we built for Alusea.',
     },
   },
