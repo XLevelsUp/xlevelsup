@@ -30,6 +30,7 @@ export const ART_CSS = `
 .svc-flow { animation: svc-flow-y 2.2s linear infinite; }
 @media (min-width: 768px) { .svc-flow { animation-name: svc-flow-x; } }
 @media (prefers-reduced-motion: reduce) { .svc-float, .svc-pan, .svc-draw, .svc-ticker, .svc-flow, .svc-cursor { animation: none; } .svc-cycle { animation: none; } .svc-cycle:first-child { opacity: 1; } }
+html.xlu-paused .svc-cycle { animation: none !important; } html.xlu-paused .svc-cycle:first-child { opacity: 1; }
 `;
 
 /* -- Websites story: a browser that builds itself as you scroll (plan → design → build → launch) -- */

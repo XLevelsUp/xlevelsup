@@ -418,6 +418,19 @@ body {
   .xlu-rise-in { animation: xlu-rise-in 0.4s linear both; --xlu-rise-from: 0px; }
 }
 
+/* --- Pause animations (WCAG 2.2.2) ------------------------------------------
+   The site-wide pause button (components/motion/MotionToggle) adds .xlu-paused
+   to <html>. CSS animations then behave exactly as under prefers-reduced-motion
+   (jump to their finished state, no looping), so one-off entrances never get
+   stuck invisible. JS loops check the same flag through useMotionPaused(). */
+html.xlu-paused *,
+html.xlu-paused *::before,
+html.xlu-paused *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+}
+
 /* --- Accessibility (§14) -------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .xlu *,

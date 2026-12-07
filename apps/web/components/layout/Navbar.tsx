@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { scrollToContact } from '@/components/marketing/scroll';
+import MotionToggle from '@/components/motion/MotionToggle';
 
 const SERVICES = [
   { name: 'Brand Identity', desc: 'Logos, cards, banners and merch', href: '/solutions/brand' },
@@ -154,6 +155,8 @@ export default function Navbar() {
             </div>
 
             <div className='flex items-center gap-3'>
+              {/* Site-wide pause for looping animations (WCAG 2.2.2) */}
+              <MotionToggle />
               <button
                 type='button'
                 onClick={startProject}

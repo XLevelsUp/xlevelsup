@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, animate, m as motion, useInView, useReducedMotion } from 'framer-motion';
+import { useMotionPaused } from '@/components/motion/motionPause';
 import type { TeamMember } from '@/lib/team';
 import { EASE, Eyebrow, GRADIENT, HEADING, rise } from '@/components/sections/landing';
 import RevealTitle from '@/components/sections/RevealTitle';
@@ -129,11 +130,12 @@ function Showcase({ members, reduced }: { members: TeamMember[]; reduced: boolea
   const cur = list[at];
 
   // Plays through the crew while on screen, until the visitor takes over.
+  const paused = useMotionPaused();
   useEffect(() => {
-    if (!auto || !live || reduced || len < 2) return;
+    if (!auto || !live || reduced || paused || len < 2) return;
     const t = setInterval(() => setI((n) => (n + 1) % len), 3800);
     return () => clearInterval(t);
-  }, [auto, live, reduced, len]);
+  }, [auto, live, reduced, paused, len]);
 
   const go = (d: number) => { setAuto(false); setI((n) => (Math.min(n, len - 1) + d + len) % len); };
   const pick = (j: number) => { setAuto(false); setI(j); };

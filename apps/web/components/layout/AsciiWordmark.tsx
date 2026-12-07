@@ -85,7 +85,8 @@ export default function AsciiWordmark({ className = '' }: { className?: string }
 
     const step = (t: number) => {
       raf = requestAnimationFrame(step);
-      if (!visible || t - last < TICK_MS) return;
+      // Holds still while the site-wide pause button is on (WCAG 2.2.2); picks up again when it's turned off.
+      if (!visible || t - last < TICK_MS || document.documentElement.classList.contains('xlu-paused')) return;
       last = t;
       time = t;
       for (const c of cells) {

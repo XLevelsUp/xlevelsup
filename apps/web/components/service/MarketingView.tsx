@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, animate, m as motion, useInView, useReducedMotion } from 'framer-motion';
+import { useMotionPaused } from '@/components/motion/motionPause';
 import { EASE, Eyebrow, GRADIENT, GRADIENT_TEXT, HEADING, rise } from '@/components/sections/landing';
 import RevealTitle from '@/components/sections/RevealTitle';
 
@@ -66,11 +67,12 @@ const CSS = `
 /** Notification toasts cycling next to the phones. */
 function Toasts({ reduced }: { reduced: boolean }) {
   const [i, setI] = useState(0);
+  const paused = useMotionPaused();
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || paused) return;
     const t = setInterval(() => setI((n) => (n + 1) % NOTES.length), 2200);
     return () => clearInterval(t);
-  }, [reduced]);
+  }, [reduced, paused]);
   const n = NOTES[i];
   return (
     <div className='absolute right-0 top-[12%] z-20 h-12 w-[min(60%,250px)] max-sm:right-2' aria-hidden>
@@ -124,12 +126,13 @@ function Phone({ slug, className = '', sound = false, reduced }: { slug: string;
   const ref = useRef<HTMLVideoElement>(null);
   const seen = useInView(ref, { amount: 0.4 });
   const [muted, setMuted] = useState(true);
+  const paused = useMotionPaused(); // site-wide pause button stops every reel
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (seen && !reduced) v.play().catch(() => { });
+    if (seen && !reduced && !paused) v.play().catch(() => { });
     else v.pause();
-  }, [seen, reduced]);
+  }, [seen, reduced, paused]);
   return (
     <div className={`relative overflow-hidden rounded-[30px] border-[6px] border-[#1c1c26] bg-black shadow-[0_40px_80px_-30px_rgba(0,0,0,0.95)] ${className}`}>
       <span aria-hidden className='absolute left-1/2 top-2 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-black' />
