@@ -1,6 +1,6 @@
 'use client';
 
-// What we do: a bento grid of five tiles with almost no text. Each tile plays a live demo of its service on a loop (replays on hover); the name sits underneath and the whole tile links to the service.
+// What we do: a bento grid of five tiles with almost no text. Each tile plays a live demo of its service once as it scrolls in (replays on hover); the name sits underneath and the whole tile links to the service.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { m as motion, useInView, useReducedMotion } from 'framer-motion';
@@ -9,6 +9,7 @@ import ServiceIcon from '@/components/hero/ServiceIcon';
 import { POPUP_CSS, StationDemo } from '@/components/hero/StationPopups';
 import { EASE, Eyebrow, GRADIENT, HEADING } from './landing';
 import RevealTitle from './RevealTitle';
+import { useMotionPaused } from '@/components/motion/motionPause';
 
 const HREF: Record<string, string> = {
   brand: '/solutions/brand',
@@ -20,28 +21,24 @@ const HREF: Record<string, string> = {
 
 // Bento spans on a 6-column desktop grid: two wide tiles on top, three below.
 const SPAN = ['lg:col-span-3', 'lg:col-span-3', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-2'];
-const LOOP_MS = 5200; // how often each demo replays while on screen
 
 function Tile({ s, i, reduced }: { s: (typeof STATIONS)[number]; i: number; reduced: boolean }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const inView = useInView(ref, { amount: 0.5 });
   const [run, setRun] = useState(0); // bump to remount (replay) the demo
+  const paused = useMotionPaused();
+  const still = reduced || paused;
 
-  // Replay when it comes into view (staggered so tiles don't restart together). Desktop keeps looping; phones play once per visit to save battery and keep scrolling smooth.
+  // Each demo plays once as it comes into view (staggered so tiles don't start together) and replays on hover. No auto-loop, so nothing moves for longer than a few seconds on its own (WCAG 2.2.2).
   useEffect(() => {
-    if (!inView || reduced) return;
+    if (!inView || still) return;
     const start = setTimeout(() => setRun((r) => r + 1), i * 350);
-    if (!window.matchMedia('(hover: hover) and (min-width: 1024px)').matches) return () => clearTimeout(start);
-    const loop = setInterval(() => setRun((r) => r + 1), LOOP_MS);
-    return () => {
-      clearTimeout(start);
-      clearInterval(loop);
-    };
-  }, [inView, reduced, i]);
+    return () => clearTimeout(start);
+  }, [inView, still, i]);
 
   return (
     <motion.div className={SPAN[i]} initial={{ opacity: 0, y: reduced ? 0 : 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.9, ease: EASE, delay: i * 0.08 }}>
-      <Link ref={ref} href={HREF[s.id]} onMouseEnter={() => setRun((r) => r + 1)} className='group relative flex h-[340px] flex-col overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#111119] p-5 transition-all duration-500 hover:-translate-y-1 hover:border-white/20 md:h-[360px] md:p-6'>
+      <Link ref={ref} href={HREF[s.id]} onMouseEnter={() => { if (!still) setRun((r) => r + 1); }} className='group relative flex h-[340px] flex-col overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#111119] p-5 transition-all duration-500 hover:-translate-y-1 hover:border-white/20 md:h-[360px] md:p-6'>
         {/* Glow that brightens on hover */}
         <span aria-hidden className='pointer-events-none absolute left-1/2 top-[42%] h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30 transition-opacity duration-500 group-hover:opacity-70' style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.8), rgba(34,211,238,0.35) 60%, transparent 75%)' }} />
 

@@ -3,7 +3,8 @@
 // Instagram: heading column + a staggered row of reel cards that drift at different speeds on scroll. The active card widens and plays inline (hover on desktop, tap on phones); reels Instagram won't stream open on Instagram.
 import { useEffect, useRef, useState } from 'react';
 import { m as motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
-import { Play, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { setMotionPaused, useMotionPaused } from '@/components/motion/motionPause';
 
 interface Reel {
   id: string;
@@ -19,7 +20,9 @@ const PROFILE = 'https://www.instagram.com/xlevelsup';
 const HEADING = { fontFamily: 'var(--font-space-grotesk), var(--font-inter), sans-serif' };
 const GRADIENT = 'linear-gradient(90deg, #22D3EE, #A855F7)';
 const EASE = [0.16, 1, 0.3, 1] as const;
-const DRIFT = [60, -30, 40, -50, 20]; // px each card drifts across the section's scroll (staggered parallax)
+const DRIFT = [16, -8, 12, -14, 6]; // px each card drifts across the section's scroll (a gentle staggered parallax)
+// Every card is 500px tall, like an accordion: the active one is 282px wide (a true 9:16 reel), the rest are narrow panels showing a crop of their cover.
+// Inactive xl panels (104px) and the xl gap (8px) are sized so the row fits its column at 1280px.
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -38,25 +41,30 @@ function timeAgo(timestamp: string): string {
   return hours >= 1 ? `${hours}h ago` : 'just now';
 }
 
-function ReelCard({ reel, i, active, latest, muted, onActivate, onToggleMute, progress, reduced }: { reel: Reel; i: number; active: boolean; latest: boolean; muted: boolean; onActivate: () => void; onToggleMute: () => void; progress: MotionValue<number>; reduced: boolean }) {
-  const d = reduced ? 0 : DRIFT[i % DRIFT.length];
+function ReelCard({ reel, i, active, latest, muted, halted, onActivate, onToggleMute, onToggleHalt, progress, reduced }: { reel: Reel; i: number; active: boolean; latest: boolean; muted: boolean; halted: boolean; onActivate: () => void; onToggleMute: () => void; onToggleHalt: () => void; progress: MotionValue<number>; reduced: boolean }) {
+  const paused = useMotionPaused();
+  const d = reduced || paused ? 0 : DRIFT[i % DRIFT.length];
   const y = useTransform(progress, [0, 1], [d, -d]);
   const video = useRef<HTMLVideoElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const near = useInView(box, { margin: '200px' }); // the video only exists near the screen, so it never downloads or decodes off screen
   const playing = active && reel.playable && near;
+  // halted: the reel's own pause button, or the site-wide pause button (WCAG 2.2.2)
   useEffect(() => {
-    if (playing) video.current?.play().catch(() => {}); // autoplay may be blocked until the visitor interacts
-  }, [playing]);
+    const v = video.current;
+    if (!v) return;
+    if (playing && !halted) v.play().catch(() => {}); // autoplay may be blocked until the visitor interacts
+    else v.pause();
+  }, [playing, halted]);
 
   return (
-    <motion.div ref={box} style={{ y }} className={`relative shrink-0 snap-center transition-[width] duration-700 ease-[cubic-bezier(.16,1,.3,1)] ${active ? 'w-[68vw] sm:w-[250px] lg:w-[260px] xl:w-[224px]' : 'w-[52vw] sm:w-[190px] lg:w-[150px] xl:w-[124px]'}`} onMouseEnter={onActivate}>
-      <div className={`relative aspect-[9/16] overflow-hidden rounded-[22px] border transition-colors duration-500 ${active ? 'border-white/25' : 'border-white/10'}`} style={active ? { boxShadow: '0 30px 80px -30px rgba(168,85,247,0.7)' } : undefined}>
+    <motion.div ref={box} style={{ y }} className={`relative shrink-0 snap-center ${active ? 'w-[max(68vw,282px)] sm:w-[282px]' : 'w-[52vw] sm:w-[190px] lg:w-[150px] xl:w-[104px]'}`} onMouseEnter={onActivate}>
+      <div className={`relative h-[500px] overflow-hidden rounded-[22px] border transition-colors duration-500 ${active ? 'border-white/25' : 'border-white/10'}`} style={active ? { boxShadow: '0 30px 80px -30px rgba(168,85,247,0.7)' } : undefined}>
         {playing ? (
-          <video ref={video} src={`/api/instagram/reels/video/${reel.id}`} poster={reel.thumbnailUrl || undefined} className='h-full w-full object-cover' autoPlay muted={muted} loop playsInline preload='metadata' />
+          <video ref={video} src={`/api/instagram/reels/video/${reel.id}`} poster={reel.thumbnailUrl || undefined} className='h-full w-full object-cover' muted={muted} loop playsInline preload='metadata' />
         ) : reel.thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={reel.thumbnailUrl} alt={reel.caption ? reel.caption.slice(0, 80) : 'Instagram reel'} loading='lazy' className={`h-full w-full object-cover transition-all duration-700 ${active ? 'brightness-100' : 'brightness-[0.55] grayscale-[30%]'}`} />
+          <img src={reel.thumbnailUrl} alt={reel.caption ? reel.caption.slice(0, 80) : 'Instagram reel'} loading='lazy' className={`h-full w-full object-cover transition-[filter] duration-[400ms] ${active ? 'brightness-100' : 'brightness-[0.55] grayscale-[30%]'}`} />
         ) : (
           <span className='absolute inset-0 bg-[#16161f]' />
         )}
@@ -91,9 +99,14 @@ function ReelCard({ reel, i, active, latest, muted, onActivate, onToggleMute, pr
             )}
           </span>
           {active && reel.playable && (
-            <button type='button' onClick={onToggleMute} aria-label={muted ? 'Unmute reel' : 'Mute reel'} className='pointer-events-auto grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-sm'>
-              {muted ? <VolumeX className='h-3.5 w-3.5' /> : <Volume2 className='h-3.5 w-3.5' />}
-            </button>
+            <span className='flex gap-1.5'>
+              <button type='button' onClick={onToggleHalt} aria-label={halted ? 'Play reel' : 'Pause reel'} className='pointer-events-auto grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-sm'>
+                {halted ? <Play className='h-3.5 w-3.5 translate-x-px fill-white' /> : <Pause className='h-3.5 w-3.5 fill-white' />}
+              </button>
+              <button type='button' onClick={onToggleMute} aria-label={muted ? 'Unmute reel' : 'Mute reel'} className='pointer-events-auto grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-black/50 text-white backdrop-blur-sm'>
+                {muted ? <VolumeX className='h-3.5 w-3.5' /> : <Volume2 className='h-3.5 w-3.5' />}
+              </button>
+            </span>
           )}
         </div>
 
@@ -135,6 +148,9 @@ function ReelsSection({ reels }: { reels: Reel[] }) {
   const reduced = useReducedMotion() ?? false;
   const [activeId, setActiveId] = useState(reels[0].id); // the API puts a playable reel first
   const [muted, setMuted] = useState(true);
+  const [stopped, setStopped] = useState(false); // the reel's own pause button
+  const sitePaused = useMotionPaused(); // the site-wide pause button
+  const halted = stopped || sitePaused;
   const section = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: section, offset: ['start end', 'end start'] });
   // "Latest" comes from timestamps, since the API may promote an older playable reel to the front.
@@ -145,7 +161,7 @@ function ReelsSection({ reels }: { reels: Reel[] }) {
       <span aria-hidden className='pointer-events-none absolute right-[10%] top-1/4 h-[28rem] w-[28rem] rounded-full opacity-25' style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.7), transparent 70%)' }} />
       <div className='xlu-container grid items-center gap-8 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] xl:gap-16'>
         {/* Heading column */}
-        <motion.div initial={{ opacity: 0, y: reduced ? 0 : 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.9, ease: EASE }}>
+        <motion.div initial={{ opacity: 0, y: reduced ? 0 : 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }} transition={{ duration: 0.6, ease: EASE }}>
           <p className='flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-white/50'>
             <span className='h-1.5 w-1.5 rounded-full bg-[#22D3EE]' style={{ boxShadow: '0 0 10px #22D3EE' }} />
             @xlevelsup on Instagram
@@ -161,9 +177,9 @@ function ReelsSection({ reels }: { reels: Reel[] }) {
         </motion.div>
 
         {/* Reel row: swipeable on phones, staggered + parallax on desktop */}
-        <div className='-mx-[var(--xlu-gutter)] flex snap-x snap-mandatory items-center gap-4 overflow-x-auto px-[var(--xlu-gutter)] py-10 [scrollbar-width:none] lg:mx-0 lg:snap-none lg:justify-center lg:gap-3 lg:overflow-visible lg:px-0 xl:justify-end [&::-webkit-scrollbar]:hidden'>
+        <div className='-mx-[var(--xlu-gutter)] flex snap-x snap-mandatory items-center gap-4 overflow-x-auto px-[var(--xlu-gutter)] py-10 [scrollbar-width:none] lg:mx-0 lg:snap-none lg:justify-center lg:gap-3 xl:gap-2 lg:overflow-visible lg:px-0 xl:justify-end [&::-webkit-scrollbar]:hidden'>
           {reels.map((r, i) => (
-            <ReelCard key={r.id} reel={r} i={i} active={r.id === activeId} latest={r.id === latestId} muted={muted} onActivate={() => setActiveId(r.id)} onToggleMute={() => setMuted((m) => !m)} progress={scrollYProgress} reduced={reduced} />
+            <ReelCard key={r.id} reel={r} i={i} active={r.id === activeId} latest={r.id === latestId} muted={muted} halted={halted} onActivate={() => setActiveId(r.id)} onToggleMute={() => setMuted((m) => !m)} onToggleHalt={() => { if (sitePaused) setMotionPaused(false); setStopped(!halted); }} progress={scrollYProgress} reduced={reduced} />
           ))}
         </div>
       </div>

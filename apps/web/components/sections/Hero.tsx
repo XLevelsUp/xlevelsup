@@ -11,6 +11,7 @@ import ServiceIcon from '@/components/hero/ServiceIcon';
 import { POPUP_CSS, StationPopup } from '@/components/hero/StationPopups';
 import { scrollToContact, scrollToId } from '@/components/marketing/scroll';
 import { useSmoothScroll } from '@/components/marketing/useSmoothScroll';
+import { useMotionPaused } from '@/components/motion/motionPause';
 
 // The 3D chunk is only requested on desktop-width screens.
 const GrowthLine = dynamic<GrowthLineProps>(() => import('@/components/hero/GrowthLine'), { ssr: false });
@@ -88,12 +89,13 @@ function MobilePipeline({ reduced }: { reduced: boolean }) {
   // The demo sheet renders into <body> (outside the hero's stacking context) once the page is on the client.
   const mounted = useSyncExternalStore(() => () => { }, () => true, () => false);
 
-  // Auto-advance (paused while a demo is open, off under reduced motion).
+  // Auto-advance (paused while a demo is open or animations are paused, off under reduced motion).
+  const paused = useMotionPaused();
   useEffect(() => {
-    if (reduced || open !== null) return;
+    if (reduced || paused || open !== null) return;
     const t = setInterval(() => setActive((a) => (a + 1) % (STATIONS.length + 1)), 2200);
     return () => clearInterval(t);
-  }, [reduced, open]);
+  }, [reduced, paused, open]);
 
   const done = active >= STATIONS.length;
   return (
@@ -180,6 +182,7 @@ export default function Hero() {
   useSmoothScroll(!reduced);
 
   const loaded = useAfterLoad();
+  const motionPaused = useMotionPaused(); // site-wide pause button: freezes the 3D render
   // Copy fades up in CSS (globals.css .xlu-rise-in), starting at first paint.
   const fade = (delay: number) => ({ style: { animationDelay: `${delay}s`, ['--xlu-rise-from' as string]: '14px' } as React.CSSProperties });
 
@@ -207,7 +210,7 @@ export default function Hero() {
         {/* Desktop: the 3D studio fills the hero */}
         {desktop && loaded && (
           <div className='absolute inset-0 -z-10'>
-            <GrowthLine container={section} reduced={reduced} covered={covered} />
+            <GrowthLine container={section} reduced={reduced} covered={covered || motionPaused} />
           </div>
         )}
         {/* Phones: a quiet brand glow instead of 3D */}

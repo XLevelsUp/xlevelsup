@@ -58,6 +58,19 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
   }
 }
 
+// People not in the ERP roster yet. Each is shown only while the ERP has nobody with the same name, so adding them there
+// takes over automatically (no duplicate). Remove an entry once the ERP has them. Used by /team and /about.
+const NOT_IN_ERP_YET: TeamMember[] = [
+  { id: -1, employee_id: 'TEMP', name: 'Ajay Vinayak', role: 'Team Lead', department: 'Leadership', employment_type: 'Full-time', joining_date: '', hierarchy_level: 1, exec_order: 3, specialty: null },
+];
+
+/** The ERP roster plus anyone in NOT_IN_ERP_YET the ERP doesn't have yet. What every public page should show. */
+export async function getTeamRoster(): Promise<TeamMember[]> {
+  const roster = await getTeamMembers();
+  const known = new Set(roster.map((m) => m.name.trim().toLowerCase()));
+  return [...roster, ...NOT_IN_ERP_YET.filter((m) => !known.has(m.name.trim().toLowerCase()))];
+}
+
 /** Unique department list, preserving the display order of the sorted roster. */
 export function getUniqueDepartments(members: TeamMember[]): string[] {
   const seen = new Set<string>();

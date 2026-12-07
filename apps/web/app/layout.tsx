@@ -5,6 +5,7 @@ import ConditionalLayout from '@/components/layout/ConditionalLayout';
 import Script from 'next/script';
 import ToastProvider from '@/components/ToastProvider';
 import AnimationProvider from '@/components/AnimationProvider';
+import { MOTION_PAUSE_SCRIPT } from '@/components/motion/motionPauseScript';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -101,8 +102,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en-IN'>
+    // suppressHydrationWarning: the inline script below may add the "animations paused" class before React loads.
+    <html lang='en-IN' suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_PAUSE_SCRIPT }} />
         {/* dns-prefetch only, deliberately NOT preconnect. GTM loads with
             strategy='lazyOnload', so it is fetched long after LCP. A preconnect
             spends a TLS handshake during the critical window to accelerate a

@@ -1,11 +1,15 @@
 'use client';
 
-import { m as motion } from 'framer-motion';
+import { m as motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useMotionPaused } from '@/components/motion/motionPause';
 
 export default function NotFound() {
     const router = useRouter();
+    const reduced = useReducedMotion() ?? false;
+    const paused = useMotionPaused();
+    const still = reduced || paused;
 
     return (
         <main className="min-h-screen flex items-center justify-center px-4 py-24">
@@ -23,15 +27,9 @@ export default function NotFound() {
                         </h1>
                         <motion.div
                             className="absolute top-0 left-40 w-16 h-16 rounded-full bg-gradient-to-r from-cyan to-purple blur-xl"
-                            animate={{
-                                scale: [1, 1.2, 1],
-                                opacity: [0.5, 0.8, 0.5],
-                            }}
-                            transition={{
-                                duration: 3,
-                                repeat: Infinity,
-                                ease: "easeInOut",
-                            }}
+                            // Glow breathes on a loop; it holds still for "reduce motion" or the site-wide pause button (WCAG 2.2.2).
+                            animate={still ? { scale: 1, opacity: 0.6 } : { scale: [1, 1.2, 1], opacity: [0.5, 0.8, 0.5] }}
+                            transition={still ? { duration: 0 } : { duration: 3, repeat: Infinity, ease: "easeInOut" }}
                         />
                     </div>
                 </motion.div>

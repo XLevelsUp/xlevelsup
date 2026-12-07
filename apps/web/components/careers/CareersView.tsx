@@ -3,6 +3,7 @@
 // /careers: open roles rotating in the hero, three picture tracks that filter the board, the board as expandable rows, values on violet, and an open-application close. Job and track copy is verbatim. One section gap everywhere (S).
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m as motion, useInView, useReducedMotion } from 'framer-motion';
+import { useMotionPaused } from '@/components/motion/motionPause';
 import { EASE, Eyebrow, GRADIENT, HEADING, rise } from '@/components/sections/landing';
 import RevealTitle from '@/components/sections/RevealTitle';
 
@@ -42,11 +43,12 @@ const trackOf =(k: Track) => TRACKS.find((t) => t.key === k)!;
 /** Hero visual: a stack of role tickets, the front one cycling through every open role. */
 function RoleStack({ reduced }: { reduced: boolean }) {
   const [i, setI] = useState(0);
+  const paused = useMotionPaused();
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || paused) return;
     const t = setInterval(() => setI((n) => (n + 1) % JOBS.length), 2600);
     return () => clearInterval(t);
-  }, [reduced]);
+  }, [reduced, paused]);
   const job = JOBS[i];
   const tr = trackOf(job.category);
   return (

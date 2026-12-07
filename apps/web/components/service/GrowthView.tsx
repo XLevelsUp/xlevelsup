@@ -157,6 +157,7 @@ const CSS = `
 @keyframes gr-ring { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
 .gr-ring { animation: gr-ring 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gr-flow, .gr-sweep, .gr-ring { animation: none; } .gr-ping { animation: none; opacity: 1; transform: translate(-50%,-50%); } }
+html.xlu-paused .gr-ping { animation: none !important; opacity: 1; transform: translate(-50%,-50%); }
 `;
 
 /** Local SEO: a radar over your city, with searches popping up around your shop. */
