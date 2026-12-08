@@ -53,7 +53,6 @@ const SMALL_BUTTON =
 
 export default function OfficeLocationsPanel({ offices, tableMissing }: Props) {
   const router = useRouter();
-  const [open, setOpen] = useState(offices.length === 0);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [locating, setLocating] = useState(false);
   const [lastAccuracy, setLastAccuracy] = useState<number | null>(null);
@@ -152,170 +151,162 @@ export default function OfficeLocationsPanel({ offices, tableMissing }: Props) {
   };
 
   return (
+    // Always open: the office, and the button to update it, stay in view
+    // rather than behind a toggle.
     <div className='glass rounded-lg'>
-      <button
-        type='button'
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className='w-full flex items-center justify-between gap-4 px-4 py-3 text-left'
-      >
-        <div>
-          <div className='font-semibold text-white'>🏢 Office location (geofence)</div>
-          <div className='text-xs text-gray-400 mt-0.5'>
-            {offices.length === 0
-              ? 'Not set yet. Until it is, sessions show as "No office set".'
-              : `Clock-ins inside ${offices.length === 1 ? 'this area count' : 'any of these areas count'} as office; anywhere else is WFH. Employees never see this.`}
-          </div>
+      <div className='px-4 py-3'>
+        <div className='font-semibold text-white'>🏢 Office location (geofence)</div>
+        <div className='text-xs text-gray-400 mt-0.5'>
+          {offices.length === 0
+            ? 'Not set yet. Until it is, sessions show as "No office set".'
+            : `Clock-ins inside ${offices.length === 1 ? 'this area count' : 'any of these areas count'} as office; anywhere else is WFH. Employees never see this.`}
         </div>
-        <span className='text-xs font-semibold text-cyan shrink-0'>{open ? 'Hide ▲' : 'Manage ▼'}</span>
-      </button>
+      </div>
 
-      {open && (
-        <div className='border-t border-gray-800 px-4 py-4 space-y-4'>
-          {offices.length > 0 && (
-            <ul className='space-y-2'>
-              {offices.map((office) => (
-                <li
-                  key={office.id}
-                  className='flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-dark-800/60 border border-gray-800 rounded-lg px-3 py-2 text-sm'
-                >
-                  <div>
-                    <div className='font-medium text-white'>{office.name}</div>
-                    <div className='text-xs text-gray-400'>
-                      <a
-                        href={getGoogleMapsLink(office.latitude, office.longitude)}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        className='hover:text-cyan hover:underline'
-                      >
-                        {office.latitude.toFixed(6)}, {office.longitude.toFixed(6)}
-                      </a>{' '}
-                      · within {formatDistance(office.radius_meters)}
-                    </div>
-                  </div>
-                  <div className='flex gap-2'>
-                    <button
-                      type='button'
-                      onClick={() => startEditing(office)}
-                      disabled={isSaving}
-                      className={`${SMALL_BUTTON} bg-gray-800 text-gray-200 hover:bg-gray-700`}
+      <div className='border-t border-gray-800 px-4 py-4 space-y-4'>
+        {offices.length > 0 && (
+          <ul className='space-y-2'>
+            {offices.map((office) => (
+              <li
+                key={office.id}
+                className='flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-dark-800/60 border border-gray-800 rounded-lg px-3 py-2 text-sm'
+              >
+                <div>
+                  <div className='font-medium text-white'>{office.name}</div>
+                  <div className='text-xs text-gray-400'>
+                    <a
+                      href={getGoogleMapsLink(office.latitude, office.longitude)}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='hover:text-cyan hover:underline'
                     >
-                      Edit
-                    </button>
-                    <button
-                      type='button'
-                      onClick={() => remove(office)}
-                      disabled={isSaving}
-                      className={`${SMALL_BUTTON} bg-red-600/20 text-red-300 hover:bg-red-600/30`}
-                    >
-                      Remove
-                    </button>
+                      {office.latitude.toFixed(6)}, {office.longitude.toFixed(6)}
+                    </a>{' '}
+                    · within {formatDistance(office.radius_meters)}
                   </div>
-                </li>
-              ))}
-            </ul>
-          )}
+                </div>
+                <div className='flex gap-2'>
+                  <button
+                    type='button'
+                    onClick={() => startEditing(office)}
+                    disabled={isSaving}
+                    className={`${SMALL_BUTTON} bg-cyan/10 text-cyan border border-cyan/30 hover:bg-cyan/20`}
+                  >
+                    Update location
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => remove(office)}
+                    disabled={isSaving}
+                    className={`${SMALL_BUTTON} bg-red-600/20 text-red-300 hover:bg-red-600/30`}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
 
-          {draft ? (
-            <div className='bg-dark-800/40 border border-gray-800 rounded-lg p-3 space-y-3'>
-              <div className='grid grid-cols-1 md:grid-cols-3 gap-3'>
-                <div>
-                  <label htmlFor='office-name' className='block text-xs font-medium text-gray-300 mb-1'>
-                    Name
-                  </label>
-                  <input
-                    id='office-name'
-                    value={draft.name}
-                    onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                    placeholder='e.g. Main office'
-                    maxLength={100}
-                    className={INPUT}
-                  />
-                </div>
-                <div>
-                  <label htmlFor='office-coordinates' className='block text-xs font-medium text-gray-300 mb-1'>
-                    Coordinates (latitude, longitude)
-                  </label>
-                  <input
-                    id='office-coordinates'
-                    value={draft.coordinates}
-                    onChange={(e) => {
-                      setDraft({ ...draft, coordinates: e.target.value });
-                      setLastAccuracy(null);
-                    }}
-                    placeholder='12.971600, 77.594600'
-                    className={INPUT}
-                  />
-                </div>
-                <div>
-                  <label htmlFor='office-radius' className='block text-xs font-medium text-gray-300 mb-1'>
-                    Counts as office within (metres)
-                  </label>
-                  <input
-                    id='office-radius'
-                    type='number'
-                    min={MIN_RADIUS_METERS}
-                    max={MAX_RADIUS_METERS}
-                    step={25}
-                    value={draft.radius}
-                    onChange={(e) => setDraft({ ...draft, radius: e.target.value })}
-                    className={INPUT}
-                  />
-                </div>
+        {draft ? (
+          <div className='bg-dark-800/40 border border-gray-800 rounded-lg p-3 space-y-3'>
+            <div className='grid grid-cols-1 md:grid-cols-3 gap-3'>
+              <div>
+                <label htmlFor='office-name' className='block text-xs font-medium text-gray-300 mb-1'>
+                  Name
+                </label>
+                <input
+                  id='office-name'
+                  value={draft.name}
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                  placeholder='e.g. Main office'
+                  maxLength={100}
+                  className={INPUT}
+                />
               </div>
-
-              <div className='flex flex-wrap items-center gap-2'>
-                <button
-                  type='button'
-                  onClick={useCurrentLocation}
-                  disabled={locating || isSaving}
-                  className={`${SMALL_BUTTON} bg-cyan/10 text-cyan border border-cyan/30 hover:bg-cyan/20`}
-                >
-                  {locating ? 'Getting your location…' : '📍 Use my current location'}
-                </button>
-                {lastAccuracy !== null && (
-                  <span className={`text-xs ${lastAccuracy > 100 ? 'text-yellow-300' : 'text-gray-400'}`}>
-                    Accurate to about {formatDistance(lastAccuracy)}
-                    {lastAccuracy > 100 && '. That\'s rough; try again on a phone, or paste the point from Google Maps.'}
-                  </span>
-                )}
+              <div>
+                <label htmlFor='office-coordinates' className='block text-xs font-medium text-gray-300 mb-1'>
+                  Coordinates (latitude, longitude)
+                </label>
+                <input
+                  id='office-coordinates'
+                  value={draft.coordinates}
+                  onChange={(e) => {
+                    setDraft({ ...draft, coordinates: e.target.value });
+                    setLastAccuracy(null);
+                  }}
+                  placeholder='12.971600, 77.594600'
+                  className={INPUT}
+                />
               </div>
-
-              <p className='text-xs text-gray-500'>
-                Indoor readings drift, especially from laptops, so a radius of 150–300 m suits a
-                single building. Too small and people at their desks show as WFH.
-              </p>
-
-              <div className='flex gap-2'>
-                <button
-                  type='button'
-                  onClick={save}
-                  disabled={isSaving || locating}
-                  className={`${SMALL_BUTTON} bg-gradient-to-r from-cyan to-purple text-white`}
-                >
-                  {isSaving ? 'Saving…' : draft.id ? 'Save changes' : 'Add office'}
-                </button>
-                <button
-                  type='button'
-                  onClick={() => setDraft(null)}
-                  disabled={isSaving}
-                  className={`${SMALL_BUTTON} bg-gray-800 text-gray-300 hover:bg-gray-700`}
-                >
-                  Cancel
-                </button>
+              <div>
+                <label htmlFor='office-radius' className='block text-xs font-medium text-gray-300 mb-1'>
+                  Counts as office within (metres)
+                </label>
+                <input
+                  id='office-radius'
+                  type='number'
+                  min={MIN_RADIUS_METERS}
+                  max={MAX_RADIUS_METERS}
+                  step={25}
+                  value={draft.radius}
+                  onChange={(e) => setDraft({ ...draft, radius: e.target.value })}
+                  className={INPUT}
+                />
               </div>
             </div>
-          ) : (
-            <button
-              type='button'
-              onClick={() => startEditing()}
-              className={`${SMALL_BUTTON} bg-cyan/10 text-cyan border border-cyan/30 hover:bg-cyan/20`}
-            >
-              {offices.length === 0 ? '+ Set the office location' : '+ Add another office'}
-            </button>
-          )}
-        </div>
-      )}
+
+            <div className='flex flex-wrap items-center gap-2'>
+              <button
+                type='button'
+                onClick={useCurrentLocation}
+                disabled={locating || isSaving}
+                className={`${SMALL_BUTTON} bg-cyan/10 text-cyan border border-cyan/30 hover:bg-cyan/20`}
+              >
+                {locating ? 'Getting your location…' : '📍 Use my current location'}
+              </button>
+              {lastAccuracy !== null && (
+                <span className={`text-xs ${lastAccuracy > 100 ? 'text-yellow-300' : 'text-gray-400'}`}>
+                  Accurate to about {formatDistance(lastAccuracy)}
+                  {lastAccuracy > 100 && '. That\'s rough; try again on a phone, or paste the point from Google Maps.'}
+                </span>
+              )}
+            </div>
+
+            <p className='text-xs text-gray-500'>
+              Indoor readings drift, especially from laptops, so a radius of 150–300 m suits a
+              single building. Too small and people at their desks show as WFH.
+            </p>
+
+            <div className='flex gap-2'>
+              <button
+                type='button'
+                onClick={save}
+                disabled={isSaving || locating}
+                className={`${SMALL_BUTTON} bg-gradient-to-r from-cyan to-purple text-white`}
+              >
+                {isSaving ? 'Saving…' : draft.id ? 'Save changes' : 'Add office'}
+              </button>
+              <button
+                type='button'
+                onClick={() => setDraft(null)}
+                disabled={isSaving}
+                className={`${SMALL_BUTTON} bg-gray-800 text-gray-300 hover:bg-gray-700`}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type='button'
+            onClick={() => startEditing()}
+            className={`${SMALL_BUTTON} bg-cyan/10 text-cyan border border-cyan/30 hover:bg-cyan/20`}
+          >
+            {offices.length === 0 ? '+ Set the office location' : '+ Add another office'}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
