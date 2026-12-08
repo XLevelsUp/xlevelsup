@@ -498,19 +498,9 @@ export default function AttendanceRecordsTable({
                           </div>
                           <div className='text-gray-300'>
                             <strong>Clock In:</strong> {formatTime(session.clock_in_time)}
-                            {session.clock_in_latitude != null && session.clock_in_longitude != null && (
-                              <span className='text-gray-500 ml-1.5'>
-                                📍 ({session.clock_in_latitude.toFixed(4)}, {session.clock_in_longitude.toFixed(4)})
-                              </span>
-                            )}
                           </div>
                           <div className='text-gray-300'>
                             <strong>Clock Out:</strong> {session.clock_out_time ? formatTime(session.clock_out_time) : <span className='text-green-400 font-medium'>In Progress</span>}
-                            {session.clock_out_latitude != null && session.clock_out_longitude != null && (
-                              <span className='text-gray-500 ml-1.5'>
-                                📍 ({session.clock_out_latitude.toFixed(4)}, {session.clock_out_longitude.toFixed(4)})
-                              </span>
-                            )}
                           </div>
                         </div>
                         <div className='text-left sm:text-right border-t sm:border-t-0 border-gray-800/40 pt-2 sm:pt-0'>
@@ -763,19 +753,9 @@ export default function AttendanceRecordsTable({
                                         </div>
                                         <div className='text-gray-300 mt-1'>
                                           <strong>Clock In:</strong> {formatTime(session.clock_in_time)}
-                                          {session.clock_in_latitude != null && session.clock_in_longitude != null && (
-                                            <span className='text-gray-500 ml-1.5'>
-                                              📍 ({session.clock_in_latitude.toFixed(4)}, {session.clock_in_longitude.toFixed(4)})
-                                            </span>
-                                          )}
                                         </div>
                                         <div className='text-gray-300'>
                                           <strong>Clock Out:</strong> {session.clock_out_time ? formatTime(session.clock_out_time) : <span className='text-green-400 font-medium'>In Progress</span>}
-                                          {session.clock_out_latitude != null && session.clock_out_longitude != null && (
-                                            <span className='text-gray-500 ml-1.5'>
-                                              📍 ({session.clock_out_latitude.toFixed(4)}, {session.clock_out_longitude.toFixed(4)})
-                                            </span>
-                                          )}
                                         </div>
                                       </div>
                                       <div className='text-left sm:text-right border-t sm:border-t-0 border-gray-800/40 pt-2 sm:pt-0'>
