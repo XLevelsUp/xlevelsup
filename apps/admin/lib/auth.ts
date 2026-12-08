@@ -47,14 +47,34 @@ export async function createSession(
 }
 
 /**
- * Verify and decode session token
+ * Verify and decode an ERP session token.
+ *
+ * Employee-portal tokens are signed with the same JWT_SECRET, so a valid
+ * signature alone doesn't make a token an ERP session. A portal token carries
+ * `type: 'employee'`, a numeric `id` instead of `userId`, and the person's job
+ * title in `role` — so without these checks a portal token pasted into the
+ * erp-session cookie would pass middleware, and one whose job title happened
+ * to be "admin" would pass requireRole(['admin']).
+ *
+ * The role itself is deliberately NOT checked against a list: the live
+ * database's users_role_check allows 'human_resources', not the 'hr' in
+ * UserRole, and rejecting unknown roles here would sign those users out.
+ * Each page and action still decides what a role may do.
  */
 export async function verifySession(
   token: string,
 ): Promise<SessionPayload | null> {
   try {
-    const verified = await jwtVerify(token, SECRET_KEY);
-    return verified.payload as SessionPayload;
+    const { payload } = await jwtVerify(token, SECRET_KEY);
+    if (
+      'type' in payload ||
+      typeof payload.userId !== 'number' ||
+      typeof payload.email !== 'string' ||
+      typeof payload.role !== 'string'
+    ) {
+      return null;
+    }
+    return payload as SessionPayload;
   } catch {
     return null;
   }

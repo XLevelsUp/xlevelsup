@@ -8,6 +8,7 @@ import { SensitiveDataProvider } from './SensitiveDataContext';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'framer-motion';
+import { STAR_LOG_NAV_ITEM } from './starNav';
 
 interface ERPLayoutWrapperProps {
   children: React.ReactNode;
@@ -132,6 +133,8 @@ export default function ERPLayoutWrapper({
           },
         ]
       : []),
+    // Admin only: givers and reasons are confidential (see app/erp/stars).
+    ...(userRole === 'admin' ? [STAR_LOG_NAV_ITEM] : []),
   ];
 
   // Accountants get Billing plus the (read-only) Finances group. Filtering the
@@ -177,6 +180,8 @@ export default function ERPLayoutWrapper({
           { href: '/employee/attendance', label: 'My Attendance' },
           { href: '/employee/leave', label: 'My Leave Requests' },
           { href: '/employee/holidays', label: 'Holiday Calendar' },
+          { href: '/employee/stars', label: 'My Stars' },
+          { href: '/employee/leaderboard', label: 'Leaderboard' },
         ];
 
   const isActivePath = (href: string) => {

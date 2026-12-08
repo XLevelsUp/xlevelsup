@@ -304,14 +304,24 @@ export async function updateOwnEmployeeBasicDetails(
 /**
  * Delete employee
  */
+/**
+ * Records kept permanently (star history, Employee of the Month) reference the
+ * employee with ON DELETE RESTRICT, so deleting such an employee fails with a
+ * foreign-key error. They are deactivated instead.
+ */
+export const EMPLOYEE_HAS_HISTORY_ERROR =
+  'This employee has records that are kept permanently (such as stars). Set them to Inactive instead of deleting them.';
+
 export async function deleteEmployee(id: number): Promise<void> {
   try {
     const { error } = await supabase.from('employees').delete().eq('id', id);
 
     if (error) {
+      if (error.code === '23503') throw new Error(EMPLOYEE_HAS_HISTORY_ERROR);
       throw handleDatabaseError(error, 'delete employee');
     }
   } catch (error) {
+    if (error instanceof Error && error.message === EMPLOYEE_HAS_HISTORY_ERROR) throw error;
     throw handleDatabaseError(error, 'delete employee');
   }
 }
