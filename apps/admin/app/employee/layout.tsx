@@ -10,6 +10,7 @@ import { getTodaysBirthdays, getTodaysWorkAnniversaries } from '@/lib/erp/employ
 import { getTodaysFestival } from '@/lib/erp/holidays';
 import { getTodayIST } from '@/lib/erp/utils';
 import CelebrationBanners from '@/components/employee/CelebrationBanners';
+import GiveStarButton from '@/components/erp/stars/GiveStarButton';
 
 function AdminViewBanner() {
   return (
@@ -65,6 +66,9 @@ export default async function EmployeeLayout({
         currentEmployeeId={session.id}
       />
       {children}
+      {/* Freelancers (attendance-only) and anyone mid-password-change have
+          already returned above, so this is everyone who can give stars. */}
+      <GiveStarButton variant='floating' />
     </>
   );
 }

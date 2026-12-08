@@ -16,6 +16,8 @@ import { clockInAction, clockOutAction } from '@/actions/erp/time-logs';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import PushReminderToggle from '@/components/erp/employee/PushReminderToggle';
+import GiveStarModal from '@/components/erp/stars/GiveStarModal';
+import { getStarAllowanceAction } from '@/actions/erp/stars';
 import { toast } from '@/lib/toast';
 import type { TimeLogSummary } from '@/types/erp';
 import { getCurrentPosition } from '@/lib/utils/geolocation';
@@ -43,7 +45,19 @@ export default function ClockInOut({
   // its own, so say so rather than a generic "Processing...".
   const [step, setStep] = useState<'locating' | 'saving'>('locating');
   const [showWarningModal, setShowWarningModal] = useState(false);
+  const [showStarModal, setShowStarModal] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+
+  // After a successful clock-out, offer a star if any are left today. Not
+  // awaited by the clock-out and fully caught: the clock-out has already been
+  // saved, and nothing here can undo or delay it.
+  const offerStarAfterClockOut = () => {
+    getStarAllowanceAction()
+      .then((allowance) => {
+        if (allowance && allowance.remaining > 0) setShowStarModal(true);
+      })
+      .catch((error) => console.warn('Star offer skipped:', error));
+  };
 
   // Set mounted state to avoid hydration mismatch
   useEffect(() => {
@@ -220,6 +234,7 @@ export default function ClockInOut({
 
         if (result.success) {
           toast.success('Clocked out successfully!');
+          offerStarAfterClockOut();
         } else {
           toast.error(result.error || 'Failed to clock out');
         }
@@ -434,6 +449,12 @@ export default function ClockInOut({
           </div>
         </div>
       </Modal>
+
+      <GiveStarModal
+        isOpen={showStarModal}
+        onClose={() => setShowStarModal(false)}
+        context='clock-out'
+      />
     </>
   );
 }

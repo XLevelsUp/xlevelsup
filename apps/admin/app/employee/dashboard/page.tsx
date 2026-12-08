@@ -172,7 +172,7 @@ export default async function EmployeeDashboardPage() {
         {/* Quick Actions */}
         <div className='bg-[#1a1a1a] border border-gray-800 rounded-lg p-6'>
           <h2 className='text-xl font-bold text-white mb-4'>Quick Actions</h2>
-          <div className='grid grid-cols-1 md:grid-cols-5 gap-4'>
+          <div className='grid grid-cols-1 md:grid-cols-3 2xl:grid-cols-6 gap-4'>
             <Link
               href='/employee/profile'
               className='block p-4 bg-orange-500/10 border border-orange-500/30 rounded-lg hover:bg-orange-500/20 transition-colors'
@@ -220,6 +220,15 @@ export default async function EmployeeDashboardPage() {
               <h3 className='font-semibold text-white mb-1'>💰 Payslips</h3>
               <p className='text-sm text-gray-400'>
                 View and download your monthly payslips
+              </p>
+            </Link>
+            <Link
+              href='/employee/stars'
+              className='block p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg hover:bg-amber-500/20 transition-colors'
+            >
+              <h3 className='font-semibold text-white mb-1'>⭐ Stars</h3>
+              <p className='text-sm text-gray-400'>
+                Your stars and the monthly leaderboard
               </p>
             </Link>
           </div>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
+import { STAR_LOG_NAV_ITEM, STAR_WORKSPACE_ITEMS } from './starNav';
 
 interface ERPSidebarProps {
   userRole: string;
@@ -130,6 +131,8 @@ export default function ERPSidebar({
           },
         ]
       : []),
+    // Admin only: givers and reasons are confidential (see app/erp/stars).
+    ...(userRole === 'admin' ? [STAR_LOG_NAV_ITEM] : []),
   ];
 
   // Helper for sub-tab checks
@@ -235,6 +238,7 @@ export default function ERPSidebar({
               </svg>
             ),
           },
+          ...STAR_WORKSPACE_ITEMS,
         ];
 
   return (

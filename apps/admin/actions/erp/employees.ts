@@ -10,6 +10,7 @@ import {
   updateEmployee,
   updateOwnEmployeeBasicDetails,
   deleteEmployee,
+  EMPLOYEE_HAS_HISTORY_ERROR,
 } from '@/lib/erp/employees';
 import { getEmployeeSession } from '@/lib/erp/employee-portal-auth';
 import { revalidatePath } from 'next/cache';
@@ -222,6 +223,9 @@ export async function deleteEmployeeAction(
     return { success: true };
   } catch (error) {
     console.error('Delete employee error:', error);
+    if (error instanceof Error && error.message === EMPLOYEE_HAS_HISTORY_ERROR) {
+      return { success: false, error: error.message };
+    }
     return { success: false, error: 'Failed to delete employee' };
   }
 }
