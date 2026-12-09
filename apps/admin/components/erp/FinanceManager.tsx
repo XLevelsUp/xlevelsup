@@ -65,6 +65,9 @@ interface FinanceManagerProps {
   /** The actual account balance across all of history — deliberately not
    * affected by the period filter. See app/erp/finances/page.tsx. */
   trueNetBalance: number;
+  /** financial_ledger id → invoice number for every row that already has an
+   * invoice. Those rows offer "View Invoice" instead of "Generate Invoice". */
+  invoicedTransactions?: Record<number, string>;
 }
 
 // Company Accounts tab is hidden for everyone; the code is kept intact.
@@ -82,6 +85,7 @@ export default function FinanceManager({
   defaultMonth,
   defaultYear,
   trueNetBalance,
+  invoicedTransactions = {},
 }: FinanceManagerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -329,8 +333,10 @@ export default function FinanceManager({
     }
   };
 
-  // Generates a proper tax invoice for a Client Income entry (or reprints
-  // the one already generated for it — see getOrCreateInvoiceForTransactionAction).
+  // Generates a proper tax invoice for a Client Income entry, or reprints
+  // the one already generated for it (see getOrCreateInvoiceForTransactionAction).
+  // An invoice is generated only once per entry: later clicks reprint it with
+  // its original number and date.
   const handleGenerateInvoice = async (entryId: number) => {
     setGeneratingInvoiceId(entryId);
     try {
@@ -713,10 +719,16 @@ export default function FinanceManager({
           type='button'
           onClick={() => handleGenerateInvoice(entry.id)}
           disabled={generatingInvoiceId === entry.id}
-          title='Generate tax invoice for this income'
+          title={
+            invoicedTransactions[entry.id]
+              ? `View invoice ${invoicedTransactions[entry.id]}`
+              : 'Generate tax invoice for this income'
+          }
           className='px-2 py-1 rounded text-[10px] font-bold uppercase whitespace-nowrap bg-[var(--purple)]/10 text-purple border border-[var(--purple)]/30 hover:bg-[var(--purple)]/20 transition-colors disabled:opacity-50'
         >
-          {generatingInvoiceId === entry.id ? 'Generating…' : '🧾 Invoice'}
+          {generatingInvoiceId === entry.id
+            ? invoicedTransactions[entry.id] ? 'Loading…' : 'Generating…'
+            : invoicedTransactions[entry.id] ? '🧾 View Invoice' : '🧾 Invoice'}
         </button>
       )}
       {userRole === 'admin' && (
@@ -1368,7 +1380,11 @@ export default function FinanceManager({
               />
               <DetailField label='Payment Mode' value={detailsEntry.payment_mode} />
               <DetailField label='Reference ID' value={detailsEntry.reference_number} mono />
-              <DetailField label='Invoice Number' value={detailsEntry.invoice_number} mono />
+              <DetailField
+                label='Invoice Number'
+                value={detailsEntry.invoice_number || invoicedTransactions[detailsEntry.id]}
+                mono
+              />
               <DetailField
                 label='GST Applicable'
                 value={detailsEntry.transaction_type === 'expense' ? (detailsEntry.gst_applicable ? 'Yes' : 'No') : undefined}
@@ -1410,7 +1426,9 @@ export default function FinanceManager({
                 onClick={() => handleGenerateInvoice(detailsEntry.id)}
                 disabled={generatingInvoiceId === detailsEntry.id}
               >
-                {generatingInvoiceId === detailsEntry.id ? 'Generating…' : '🧾 Generate Invoice'}
+                {generatingInvoiceId === detailsEntry.id
+                  ? invoicedTransactions[detailsEntry.id] ? 'Loading…' : 'Generating…'
+                  : invoicedTransactions[detailsEntry.id] ? '🧾 View Invoice' : '🧾 Generate Invoice'}
               </Button>
             )}
 
