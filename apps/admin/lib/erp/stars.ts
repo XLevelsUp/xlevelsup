@@ -312,6 +312,66 @@ export async function getStarLogForExport(filters: StarLogFilters): Promise<Star
   }
 }
 
+/** ADMIN ONLY — a finished month tied for 1st, waiting for a tie-break star. */
+export interface PendingTiebreak {
+  /** YYYY-MM */
+  month: string;
+  contenders: { employeeId: number; name: string; employeeCode: string; totalStars: number; uniqueGivers: number }[];
+}
+
+/** ADMIN ONLY — finished months tied for 1st, oldest first. */
+export async function getPendingTiebreaks(): Promise<PendingTiebreak[]> {
+  const { data, error } = await supabase.rpc('star_months_awaiting_tiebreak');
+  if (error) throw error;
+
+  type Row = {
+    month: string;
+    employee_id: number;
+    employee_name: string;
+    employee_code: string;
+    total_stars: number;
+    unique_givers: number;
+  };
+  const byMonth = new Map<string, PendingTiebreak>();
+  for (const row of (data || []) as Row[]) {
+    const month = String(row.month).substring(0, 7);
+    if (!byMonth.has(month)) byMonth.set(month, { month, contenders: [] });
+    byMonth.get(month)!.contenders.push({
+      employeeId: row.employee_id,
+      name: row.employee_name,
+      employeeCode: row.employee_code,
+      totalStars: row.total_stars,
+      uniqueGivers: row.unique_givers,
+    });
+  }
+  return [...byMonth.values()];
+}
+
+/**
+ * ADMIN ONLY — give `receiverId` the tie-break star for `monthKey` (YYYY-MM),
+ * which makes them that month's Employee of the Month. `adminEmployeeId`
+ * must come from the verified session. The database checks every rule; a
+ * refusal comes back as a StarRuleError.
+ */
+export async function awardTiebreakStar(
+  adminEmployeeId: number,
+  monthKey: string,
+  receiverId: number,
+  reason: string,
+): Promise<void> {
+  const { error } = await supabase.rpc('award_tiebreak_star', {
+    p_month: `${monthKey}-01`,
+    p_receiver: receiverId,
+    p_admin: adminEmployeeId,
+    p_reason: reason,
+  });
+  if (error) {
+    const message = starErrorMessage(error.code);
+    if (message) throw new StarRuleError(message);
+    throw error;
+  }
+}
+
 /** Everyone who appears in the Star Log filters: all employees, by name. */
 export async function getStarLogPeople(): Promise<StarLogPerson[]> {
   const { data, error } = await supabase

@@ -24,6 +24,10 @@ export const giveStarSchema = z.object({
   reason: starReasonSchema,
 });
 
+export const tiebreakStarSchema = giveStarSchema.extend({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Choose a month.'),
+});
+
 /** Messages for the SQLSTATE codes the star functions raise. */
 const STAR_ERROR_MESSAGES: Record<string, string> = {
   XS001: "Your account can't give stars.",
@@ -32,6 +36,10 @@ const STAR_ERROR_MESSAGES: Record<string, string> = {
   XS004: `The reason must be ${STAR_REASON_MIN} to ${STAR_REASON_MAX} characters.`,
   XS005: 'You have no stars left today. You get new ones tomorrow.',
   XS006: "You've already given this person a star today.",
+  // Tie-break star (award_tiebreak_star).
+  XS010: "That month isn't waiting for a tie-break any more. Refresh to see the result.",
+  XS011: "That person isn't tied for 1st in that month.",
+  XS012: 'Only an admin can give the tie-break star.',
   // A unique-constraint race the per-giver lock should prevent; same meaning.
   '23505': 'That star was already given. Refresh to see your stars for today.',
 };

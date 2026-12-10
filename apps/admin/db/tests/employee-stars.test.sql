@@ -1,7 +1,8 @@
 -- Database tests: Employee stars
 --
 -- Checks every rule the database owns. Run the whole file in the Supabase SQL
--- Editor after create-employee-stars.sql. Everything happens in one
+-- Editor after create-employee-stars.sql and add-employee-of-month-tiebreak.sql.
+-- Everything happens in one
 -- transaction that never commits, so it leaves no data behind.
 --
 -- READING THE RESULT: the script always ends with an ERROR on purpose — that
@@ -192,7 +193,10 @@ DECLARE
     'SELECT 1 FROM star_received_by_date(1)',
     'SELECT 1 FROM star_allowance_today(1)',
     'SELECT 1 FROM give_star(1, 2, ''anon trying to give a star'')',
-    'SELECT 1 FROM finalise_employee_of_month()'
+    'SELECT 1 FROM finalise_employee_of_month()',
+    'SELECT reason, awarded_by_employee_id FROM star_month_tiebreaks',
+    'SELECT 1 FROM star_months_awaiting_tiebreak()',
+    'SELECT 1 FROM award_tiebreak_star(current_date, 1, 2, ''anon trying to pick a winner'')'
   ];
   probe TEXT;
 BEGIN
@@ -227,34 +231,65 @@ SELECT pg_temp.check(current_setting('xlu.star_test_access') = '',
 SELECT pg_temp.check(
   NOT EXISTS (SELECT 1 FROM pg_publication_tables
               WHERE pubname = 'supabase_realtime'
-                AND tablename IN ('employee_stars', 'employee_of_the_month', 'star_month_finalisations')),
+                AND tablename IN ('employee_stars', 'employee_of_the_month', 'star_month_finalisations',
+                                  'star_month_tiebreaks')),
   'no star table is published to realtime');
 
+
 -- ─── Employee of the Month ───────────────────────────────────────────────────
--- December: Bala has 2 stars from 2 givers (admin, Deepa); Chitra 2 from 2
--- (Bala, admin); Deepa 1. Bala and Chitra tie on stars AND unique givers, so
--- they are joint winners.
+-- December: Bala has 2 stars (admin, Deepa); Chitra 2 (Bala, admin); Deepa 1.
+-- Bala and Chitra tie for 1st, so December waits for an admin's tie-break
+-- star; there are never joint winners.
+CREATE OR REPLACE FUNCTION pg_temp.award_sql(month TEXT, receiver INTEGER, admin INTEGER, reason TEXT) RETURNS TEXT
+LANGUAGE sql AS $$ SELECT format('SELECT award_tiebreak_star(%L, %s, %s, %L)', month, receiver, admin, reason) $$;
+
 SET LOCAL xlu.star_clock = '2026-12-31 18:29:00+00';  -- still December
 SELECT pg_temp.check(NOT EXISTS (SELECT 1 FROM finalise_employee_of_month()), 'December not finalised while it is December');
+SELECT pg_temp.expect_error(pg_temp.award_sql('2026-12-01', b, a, 'Settling the December tie'), 'XS010', 'no tie-break before the month ends') FROM t;
+SELECT pg_temp.check(NOT EXISTS (SELECT 1 FROM star_months_awaiting_tiebreak()), 'the current month never awaits a tie-break');
 
 SET LOCAL xlu.star_clock = '2027-01-01 00:00:00+00';  -- 05:30 IST, 1 Jan
-SELECT pg_temp.check((SELECT winners FROM finalise_employee_of_month() WHERE finalised_month = '2026-12-01') = 2, 'joint winners');
+SELECT pg_temp.check(NOT EXISTS (SELECT 1 FROM finalise_employee_of_month()), 'a tie for 1st is not finalised');
+SELECT pg_temp.check(NOT EXISTS (SELECT 1 FROM star_month_finalisations WHERE month = '2026-12-01'), 'December waits');
 SELECT pg_temp.check(
-  (SELECT array_agg(employee_code ORDER BY employee_code) FROM employee_of_the_month WHERE month = '2026-12-01') = ARRAY['STAR-B', 'STAR-C'],
-  'joint winners are Bala and Chitra');
+  (SELECT array_agg(employee_code ORDER BY employee_code) FROM star_months_awaiting_tiebreak() WHERE month = '2026-12-01') = ARRAY['STAR-B', 'STAR-C'],
+  'December awaits a tie-break between Bala and Chitra');
+
+-- Who may give it, to whom, and why.
+SELECT pg_temp.expect_error(pg_temp.award_sql('2026-12-01', b, h, 'Settling the December tie'), 'XS012', 'non-admin tie-break') FROM t;
+SELECT pg_temp.expect_error(pg_temp.award_sql('2026-12-01', a, a, 'Settling the December tie'), 'XS003', 'tie-break to self') FROM t;
+SELECT pg_temp.expect_error(pg_temp.award_sql('2026-12-01', d, a, 'Settling the December tie'), 'XS011', 'tie-break to someone not tied') FROM t;
+SELECT pg_temp.expect_error(pg_temp.award_sql('2026-12-01', b, a, 'too short'), 'XS004', 'tie-break reason too short') FROM t;
+
 SELECT pg_temp.check(
-  (SELECT bool_and(is_joint) FROM employee_of_the_month WHERE month = '2026-12-01'),
-  'marked joint');
+  (SELECT winner_employee_id FROM award_tiebreak_star('2026-12-01', b, a, '  Led the December release  ')) = b,
+  'tie-break makes Bala the winner') FROM t;
+SELECT pg_temp.check(
+  (SELECT array_agg(employee_code) FROM employee_of_the_month WHERE month = '2026-12-01') = ARRAY['STAR-B'],
+  'December has exactly one winner');
+SELECT pg_temp.check(
+  (SELECT total_stars = 3 AND NOT is_joint FROM employee_of_the_month WHERE month = '2026-12-01'),
+  'winner total includes the tie-break star, not joint');
+SELECT pg_temp.check(
+  (SELECT reason FROM star_month_tiebreaks WHERE month = '2026-12-01') = 'Led the December release',
+  'tie-break reason stored trimmed');
+SELECT pg_temp.check(
+  (SELECT stars FROM star_received_by_date(b) WHERE star_date = '2026-12-31') = 1,
+  'tie-break star shows on the last day of the month') FROM t;
+SELECT pg_temp.check(NOT EXISTS (SELECT 1 FROM star_months_awaiting_tiebreak()), 'nothing awaits after the tie-break');
+SELECT pg_temp.expect_error(pg_temp.award_sql('2026-12-01', c, a, 'A second tie-break star'), 'XS010', 'only one tie-break a month') FROM t;
 
 -- Rerun: nothing changes.
 SELECT pg_temp.check(NOT EXISTS (SELECT 1 FROM finalise_employee_of_month()), 'rerun finalises nothing');
-SELECT pg_temp.check((SELECT count(*) FROM employee_of_the_month WHERE month = '2026-12-01') = 2, 'rerun adds no rows');
+SELECT pg_temp.check((SELECT count(*) FROM employee_of_the_month WHERE month = '2026-12-01') = 1, 'rerun adds no rows');
 SELECT pg_temp.expect_error('UPDATE employee_of_the_month SET total_stars = 99', 'XS009', 'winners immutable');
 SELECT pg_temp.expect_error('DELETE FROM star_month_finalisations', 'XS009', 'finalisations immutable');
+SELECT pg_temp.expect_error('UPDATE star_month_tiebreaks SET reason = ''Changed my mind later''', 'XS009', 'tie-break immutable');
+SELECT pg_temp.expect_error('DELETE FROM star_month_tiebreaks', 'XS009', 'tie-break cannot be deleted');
 
--- Tie broken by unique givers: in January Deepa gets 2 stars from 2 people,
--- Bala 2 stars from... admin twice isn't allowed on one day, so admin gives
--- Bala one on each of two days (2 stars, 1 unique giver).
+-- Unique givers no longer decide: in January Deepa gets 2 stars from 2
+-- people and Bala 2 from the admin alone (one on each of two days). That is
+-- still a tie for 1st.
 SET LOCAL xlu.star_clock = '2027-01-05 04:30:00+00';
 SELECT give_star(a, b, 'January day one star') FROM t;
 SELECT give_star(c, d, 'January help from Chitra') FROM t;
@@ -262,16 +297,23 @@ SET LOCAL xlu.star_clock = '2027-01-06 04:30:00+00';
 SELECT give_star(a, b, 'January day two star') FROM t;
 SELECT give_star(h, d, 'January help noticed by HR') FROM t;
 
--- February: no stars at all → no winner. March: finalise Jan and Feb together.
+-- February: no stars at all → no winner. March: a waiting January doesn't
+-- hold February back.
 SET LOCAL xlu.star_clock = '2027-03-01 00:00:00+00';
-SELECT pg_temp.check((SELECT count(*) FROM finalise_employee_of_month()) = 2, 'Jan and Feb finalised (catch-up)');
 SELECT pg_temp.check(
-  (SELECT array_agg(employee_code) FROM employee_of_the_month WHERE month = '2027-01-01') = ARRAY['STAR-D'],
-  'January: tie on stars broken by unique givers');
+  (SELECT array_agg(finalised_month) FROM finalise_employee_of_month()) = ARRAY['2027-02-01'::date],
+  'February finalised, January waits (catch-up past a tie)');
 SELECT pg_temp.check(
   (SELECT winner_count FROM star_month_finalisations WHERE month = '2027-02-01') = 0
   AND NOT EXISTS (SELECT 1 FROM employee_of_the_month WHERE month = '2027-02-01'),
   'February: no stars, no winner');
+SELECT pg_temp.check(
+  (SELECT array_agg(employee_code ORDER BY employee_code) FROM star_months_awaiting_tiebreak() WHERE month = '2027-01-01') = ARRAY['STAR-B', 'STAR-D'],
+  'January: a tie on stars waits even when unique givers differ');
+SELECT award_tiebreak_star('2027-01-01', d, a, 'Covered support for the whole team') FROM t;
+SELECT pg_temp.check(
+  (SELECT array_agg(employee_code) FROM employee_of_the_month WHERE month = '2027-01-01') = ARRAY['STAR-D'],
+  'January: decided by the tie-break star');
 
 -- Deactivated people leave the board but keep their history.
 UPDATE employees SET status = 'inactive' WHERE employee_id = 'STAR-D';
@@ -279,7 +321,7 @@ SET LOCAL xlu.star_clock = '2027-01-20 04:30:00+00';
 SELECT pg_temp.check(
   NOT EXISTS (SELECT 1 FROM star_leaderboard('2027-01-01') WHERE employee_code = 'STAR-D'),
   'deactivated employee leaves the leaderboard');
-SELECT pg_temp.check((SELECT sum(stars) FROM star_received_by_date(d)) = 3, 'deactivated employee keeps history') FROM t;
+SELECT pg_temp.check((SELECT sum(stars) FROM star_received_by_date(d)) = 4, 'deactivated employee keeps history (tie-break star included)') FROM t;
 
 -- Employees with stars can't be deleted.
 SELECT pg_temp.expect_error(format('DELETE FROM employees WHERE id = %s', b), '23503', 'employee with stars cannot be deleted') FROM t;

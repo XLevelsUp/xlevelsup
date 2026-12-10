@@ -26,6 +26,10 @@ const initials = (name: string) =>
     .map((p) => p[0]!.toUpperCase())
     .join('');
 
+/** "A", "A & B", "A, B & C" — every name is shown, however many share a step. */
+const joinNames = (names: string[]) =>
+  names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
+
 export default async function LeaderboardPage() {
   const session = await requireFullPortalAccess();
   const currentMonth = istMonthKey();
@@ -36,8 +40,14 @@ export default async function LeaderboardPage() {
   const lastMonthResult = results.find((r) => r.month === lastMonth);
   const pastResults = results.filter((r) => r.month !== lastMonth);
 
-  // Podium: the first row at each of ranks 1–3 (ties share a rank).
-  const atRank = (rank: number) => rows.filter((r) => r.rank === rank);
+  // Podium: the top three distinct star totals, so a tie never leaves a step
+  // empty (4, 3, 3, 2 puts the 2-star group on 3rd). The list below keeps
+  // competition ranks; only the podium steps by group.
+  const podiumTotals = [...new Set(rows.map((r) => r.totalStars))].slice(0, PODIUM.length);
+  const atPlace = (place: number) => {
+    const total = podiumTotals[place - 1];
+    return total === undefined ? [] : rows.filter((r) => r.totalStars === total);
+  };
 
   return (
     <div className='space-y-4 lg:space-y-6'>
@@ -59,7 +69,8 @@ export default async function LeaderboardPage() {
         </p>
         {!lastMonthResult ? (
           <p className='relative mt-2 text-white/70'>
-            {formatMonthLabel(lastMonth)} hasn&apos;t been finalised yet. The winner is announced shortly after midnight on the 1st.
+            {formatMonthLabel(lastMonth)} hasn&apos;t been finalised yet. The winner is announced shortly after midnight on the 1st, or, if people
+            are tied for 1st, once an admin has given one of them the tie-break star.
           </p>
         ) : lastMonthResult.winners.length === 0 ? (
           <p className='relative mt-2 text-white/70'>No stars were given in {formatMonthLabel(lastMonth)}, so there&apos;s no winner.</p>
@@ -90,7 +101,7 @@ export default async function LeaderboardPage() {
             {/* Podium */}
             <div className='mb-6 grid grid-cols-3 items-end gap-2 sm:gap-4'>
               {PODIUM.map((p) => {
-                const people = atRank(p.place);
+                const people = atPlace(p.place);
                 const first = people[0];
                 return (
                   <div key={p.place} className='flex flex-col items-center text-center'>
@@ -99,8 +110,8 @@ export default async function LeaderboardPage() {
                         <span className={`grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br ${p.ring} text-sm font-bold text-black sm:h-14 sm:w-14`}>
                           {initials(first.name)}
                         </span>
-                        <p className='mt-2 line-clamp-2 text-xs font-medium text-white sm:text-sm'>
-                          {people.map((x) => x.name.split(' ')[0]).join(' & ')}
+                        <p className='mt-2 text-xs font-medium text-white sm:text-sm'>
+                          {joinNames(people.map((x) => x.name.split(' ')[0]))}
                         </p>
                         <p className='mb-2 inline-flex items-center gap-1 text-xs font-semibold text-amber-300'>
                           <Icon name='star' className='h-3 w-3' strokeWidth={2.4} />
@@ -144,7 +155,8 @@ export default async function LeaderboardPage() {
           </>
         )}
         <p className='mt-4 text-xs text-white/40'>
-          Equal totals share a rank. The month&apos;s winner is decided by stars, then by how many different people gave them.
+          Equal totals share a rank. There is one Employee of the Month: if people are tied for 1st when the month ends, an admin gives
+          one of them an extra star to decide.
         </p>
       </Card>
 

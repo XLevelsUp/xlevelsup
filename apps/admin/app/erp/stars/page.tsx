@@ -1,7 +1,8 @@
 /**
  * Star Log — every star with who gave it, to whom, why and when; filters,
- * pages and CSV export. Plus the month's ranking with unique givers, and
- * finalised Employee of the Month results.
+ * pages and CSV export. Plus the month's ranking with unique givers,
+ * finalised Employee of the Month results, and the tie-break star for any
+ * finished month tied for 1st.
  *
  * Visible only to the admin login linked to STAR_LOG_VIEWER_EMPLOYEE_ID
  * (config/approvals.config.ts). Other admins, HR and accountants are sent
@@ -11,10 +12,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession, erpPageRedirect } from '@/lib/auth';
-import { isStarLogViewer } from '@/lib/erp/approver';
+import { getLinkedEmployeeId, isStarLogViewer } from '@/lib/erp/approver';
 import {
   getLeaderboard,
   getMonthResults,
+  getPendingTiebreaks,
   getStarLog,
   getStarLogPeople,
 } from '@/lib/erp/stars';
@@ -22,6 +24,7 @@ import { formatMonthLabel, istMonthKey } from '@/lib/erp/stars-rules';
 import { parsePage, parseStarLogFilters } from '@/lib/erp/star-log-params';
 import ERPLayoutWrapper from '@/components/erp/ERPLayoutWrapper';
 import StarLogFilters from '@/components/erp/stars/StarLogFilters';
+import TiebreakPanel from '@/components/erp/stars/TiebreakPanel';
 
 const PAGE_SIZE = 25;
 
@@ -41,11 +44,13 @@ export default async function StarLogPage({
   const page = parsePage(params.page);
   const boardMonth = filters.month ?? istMonthKey();
 
-  const [{ entries, total }, people, board, results] = await Promise.all([
+  const [{ entries, total }, people, board, results, pendingTiebreaks, viewerEmployeeId] = await Promise.all([
     getStarLog(filters, page, PAGE_SIZE),
     getStarLogPeople(),
     getLeaderboard(boardMonth),
     getMonthResults(12),
+    getPendingTiebreaks(),
+    getLinkedEmployeeId(session),
   ]);
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -79,6 +84,8 @@ export default async function StarLogPage({
             ⬇ Export CSV
           </a>
         </div>
+
+        <TiebreakPanel pending={pendingTiebreaks} viewerEmployeeId={viewerEmployeeId} />
 
         <section className='bg-[#1a1a1a] border border-gray-800 rounded-lg p-4 sm:p-6 space-y-4'>
           <StarLogFilters people={people} />
@@ -150,7 +157,7 @@ export default async function StarLogPage({
         <div className='grid grid-cols-1 lg:grid-cols-2 gap-6'>
           <section className='bg-[#1a1a1a] border border-gray-800 rounded-lg p-4 sm:p-6'>
             <h2 className='text-lg font-bold text-white mb-1'>Ranking · {formatMonthLabel(boardMonth)}</h2>
-            <p className='text-xs text-gray-500 mb-4'>Active participants only. Ties on stars are broken by unique givers.</p>
+            <p className='text-xs text-gray-500 mb-4'>Active participants only. A tie for 1st at month end is settled by your tie-break star; unique givers are for reference only.</p>
             {board.length === 0 ? (
               <p className='text-gray-400 text-sm'>No stars this month.</p>
             ) : (
@@ -182,7 +189,7 @@ export default async function StarLogPage({
           <section className='bg-[#1a1a1a] border border-gray-800 rounded-lg p-4 sm:p-6'>
             <h2 className='text-lg font-bold text-white mb-1'>Employee of the Month</h2>
             <p className='text-xs text-gray-500 mb-4'>
-              Finalised automatically shortly after midnight IST on the 1st. Results can&apos;t be changed.
+              Finalised automatically shortly after midnight IST on the 1st, unless people are tied for 1st: then it waits for your tie-break star. Results can&apos;t be changed.
             </p>
             {results.length === 0 ? (
               <p className='text-gray-400 text-sm'>No months finalised yet.</p>

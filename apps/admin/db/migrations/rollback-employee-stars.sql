@@ -1,6 +1,7 @@
 -- Rollback: Employee stars, leaderboard and Employee of the Month
 --
--- Undoes create-employee-stars.sql and schedule-employee-of-month.sql.
+-- Undoes create-employee-stars.sql, schedule-employee-of-month.sql and
+-- add-employee-of-month-tiebreak.sql.
 -- ⚠️ DESTRUCTIVE: drops every star and every Employee of the Month record.
 -- Export the Star Log (CSV) first if the history should be kept.
 --
@@ -19,10 +20,13 @@ $$;
 
 -- Dropping the tables removes their triggers and indexes with them; the
 -- append-only triggers block DELETE and TRUNCATE, not DROP.
+DROP TABLE IF EXISTS star_month_tiebreaks;
 DROP TABLE IF EXISTS employee_of_the_month;
 DROP TABLE IF EXISTS star_month_finalisations;
 DROP TABLE IF EXISTS employee_stars;
 
+DROP FUNCTION IF EXISTS award_tiebreak_star(DATE, INTEGER, INTEGER, TEXT);
+DROP FUNCTION IF EXISTS star_months_awaiting_tiebreak();
 DROP FUNCTION IF EXISTS finalise_employee_of_month();
 DROP FUNCTION IF EXISTS star_leaderboard(DATE);
 DROP FUNCTION IF EXISTS star_received_by_date(INTEGER);
