@@ -1,13 +1,15 @@
 /**
  * GET /api/erp/stars/export?month=YYYY-MM&giver=<id>&receiver=<id>
  *
- * The Star Log as CSV — admin only. It contains givers and reasons, so it
- * checks the admin role itself: this path is outside middleware.ts's /erp
- * matcher, so this check is its only gate.
+ * The Star Log as CSV — only for the admin login linked to
+ * STAR_LOG_VIEWER_EMPLOYEE_ID. It contains givers and reasons, so it checks
+ * that itself: this path is outside middleware.ts's /erp matcher, so this
+ * check is its only gate.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
+import { isStarLogViewer } from '@/lib/erp/approver';
 import { getStarLogForExport } from '@/lib/erp/stars';
 import { toCsv } from '@/lib/erp/stars-rules';
 import { parseStarLogFilters } from '@/lib/erp/star-log-params';
@@ -17,7 +19,13 @@ export async function GET(request: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (session.role !== 'admin') {
+  let allowed: boolean;
+  try {
+    allowed = await isStarLogViewer(session);
+  } catch {
+    return NextResponse.json({ error: 'Could not check access' }, { status: 500 });
+  }
+  if (!allowed) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 

@@ -10,3 +10,12 @@
  * included.
  */
 export const APPROVER_EMPLOYEE_ID = 'XLU001';
+
+/**
+ * The only person who may see the Star Log (/erp/stars and its CSV export):
+ * who gave each star and why. Other admins are refused, like HR and
+ * accountants. Identified the same way as the approver — the admin login
+ * linked via employees.user_id. Kept separate from APPROVER_EMPLOYEE_ID so
+ * the two can change independently.
+ */
+export const STAR_LOG_VIEWER_EMPLOYEE_ID = 'XLU001';

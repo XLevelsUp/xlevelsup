@@ -21,7 +21,7 @@ function TrophyIcon({ className }: { className: string }) {
   );
 }
 
-/** Admin-only Star Log entry in the main nav. */
+/** Star Log entry in the main nav — shown only to the Star Log viewer. */
 export const STAR_LOG_NAV_ITEM = {
   href: '/erp/stars',
   label: 'Star Log',

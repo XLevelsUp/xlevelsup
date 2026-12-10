@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import { STAR_LOG_NAV_ITEM, STAR_WORKSPACE_ITEMS } from './starNav';
+import { useCanViewStarLog } from './StarLogAccessContext';
 
 interface ERPSidebarProps {
   userRole: string;
@@ -19,6 +20,7 @@ export default function ERPSidebar({
 }: ERPSidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const canViewStarLog = useCanViewStarLog();
   const isFinancesActive = pathname?.startsWith('/erp/finances');
   const [isFinancesOpen, setIsFinancesOpen] = useState(isFinancesActive);
   const isMyWorkspaceActive = pathname?.startsWith('/employee');
@@ -131,8 +133,8 @@ export default function ERPSidebar({
           },
         ]
       : []),
-    // Admin only: givers and reasons are confidential (see app/erp/stars).
-    ...(userRole === 'admin' ? [STAR_LOG_NAV_ITEM] : []),
+    // Star Log viewer only: givers and reasons are confidential (see app/erp/stars).
+    ...(canViewStarLog ? [STAR_LOG_NAV_ITEM] : []),
   ];
 
   // Helper for sub-tab checks

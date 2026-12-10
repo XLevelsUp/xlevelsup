@@ -1,15 +1,17 @@
 /**
- * Star Log (admin only) — every star with who gave it, to whom, why and when;
- * filters, pages and CSV export. Plus the month's ranking with unique givers,
- * and finalised Employee of the Month results.
+ * Star Log — every star with who gave it, to whom, why and when; filters,
+ * pages and CSV export. Plus the month's ranking with unique givers, and
+ * finalised Employee of the Month results.
  *
- * Admin means users.role = 'admin'. HR and accountants are sent away: the
- * giver and reason are the confidential part of this feature.
+ * Visible only to the admin login linked to STAR_LOG_VIEWER_EMPLOYEE_ID
+ * (config/approvals.config.ts). Other admins, HR and accountants are sent
+ * away: the giver and reason are the confidential part of this feature.
  */
 
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession, erpPageRedirect } from '@/lib/auth';
+import { isStarLogViewer } from '@/lib/erp/approver';
 import {
   getLeaderboard,
   getMonthResults,
@@ -32,7 +34,7 @@ export default async function StarLogPage({
   if (!session) redirect('/erp/login');
   const denied = erpPageRedirect(session);
   if (denied) redirect(denied);
-  if (session.role !== 'admin') redirect('/erp/dashboard');
+  if (!(await isStarLogViewer(session))) redirect('/erp/dashboard');
 
   const params = await searchParams;
   const filters = parseStarLogFilters(params);
@@ -67,7 +69,7 @@ export default async function StarLogPage({
           <div>
             <h1 className='text-2xl font-bold text-white'>⭐ Star Log</h1>
             <p className='text-sm text-gray-400 mt-1'>
-              Admin only. Givers and reasons are confidential — employees see their totals only.
+              Only you can see this page. Givers and reasons are confidential — employees see their totals only.
             </p>
           </div>
           <a

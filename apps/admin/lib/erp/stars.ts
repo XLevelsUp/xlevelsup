@@ -5,8 +5,8 @@
  * an employee page can reach returns types with no giver and no reason — they
  * read through the recipient-safe database functions (star_received_by_date,
  * star_leaderboard), which never select either column. Only getStarLog and
- * getStarLogForExport read them, and their callers must check for an admin
- * session first (app/erp/stars, app/api/erp/stars/export).
+ * getStarLogForExport read them, and their callers must check isStarLogViewer
+ * (lib/erp/approver.ts) first (app/erp/stars, app/api/erp/stars/export).
  *
  * Never log a star's reason or giver.
  */

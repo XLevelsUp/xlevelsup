@@ -20,7 +20,7 @@
 import { supabaseServer as supabase } from '@/lib/supabase-server';
 import { requireAuth, requireRole, type SessionPayload } from '@/lib/auth';
 import type { UserRole } from '@/types/erp';
-import { APPROVER_EMPLOYEE_ID } from '@/config/approvals.config';
+import { APPROVER_EMPLOYEE_ID, STAR_LOG_VIEWER_EMPLOYEE_ID } from '@/config/approvals.config';
 
 export const APPROVER_ONLY_ERROR = `Only the designated approver (${APPROVER_EMPLOYEE_ID}) can do this.`;
 
@@ -101,15 +101,33 @@ export async function assertNotOwn(
   }
 }
 
-/** The `users.id` of the approver's admin login, or null if not linked. */
-async function getApproverUserId(): Promise<number | null> {
+/** The `users.id` of the admin login linked to an employee ID, or null if not linked. */
+async function getLinkedUserId(employeeCode: string): Promise<number | null> {
   const { data, error } = await supabase
     .from('employees')
     .select('user_id')
-    .eq('employee_id', APPROVER_EMPLOYEE_ID)
+    .eq('employee_id', employeeCode)
     .maybeSingle();
   if (error) throw error;
   return data?.user_id ?? null;
+}
+
+/** The `users.id` of the approver's admin login, or null if not linked. */
+function getApproverUserId(): Promise<number | null> {
+  return getLinkedUserId(APPROVER_EMPLOYEE_ID);
+}
+
+/**
+ * Whether this ERP session may see the Star Log (who gave each star and why):
+ * an admin login linked to STAR_LOG_VIEWER_EMPLOYEE_ID. Every other admin is
+ * refused.
+ */
+export async function isStarLogViewer(
+  session: Pick<SessionPayload, 'userId' | 'role'> | null,
+): Promise<boolean> {
+  if (!session || session.role !== 'admin') return false;
+  const viewerUserId = await getLinkedUserId(STAR_LOG_VIEWER_EMPLOYEE_ID);
+  return viewerUserId !== null && viewerUserId === session.userId;
 }
 
 /** Whether this ERP session belongs to the sole approver (single-day attendance writes). */

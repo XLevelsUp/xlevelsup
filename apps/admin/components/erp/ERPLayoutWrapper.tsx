@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { STAR_LOG_NAV_ITEM } from './starNav';
+import { useCanViewStarLog } from './StarLogAccessContext';
 
 interface ERPLayoutWrapperProps {
   children: React.ReactNode;
@@ -27,6 +28,7 @@ export default function ERPLayoutWrapper({
   const [isMobileMyWorkspaceOpen, setIsMobileMyWorkspaceOpen] = useState(false);
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const canViewStarLog = useCanViewStarLog();
 
   // Close mobile menu on page change
   useEffect(() => {
@@ -133,8 +135,8 @@ export default function ERPLayoutWrapper({
           },
         ]
       : []),
-    // Admin only: givers and reasons are confidential (see app/erp/stars).
-    ...(userRole === 'admin' ? [STAR_LOG_NAV_ITEM] : []),
+    // Star Log viewer only: givers and reasons are confidential (see app/erp/stars).
+    ...(canViewStarLog ? [STAR_LOG_NAV_ITEM] : []),
   ];
 
   // Accountants get Billing plus the (read-only) Finances group. Filtering the
