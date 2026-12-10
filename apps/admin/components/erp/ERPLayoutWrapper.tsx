@@ -5,6 +5,7 @@ import ERPSidebar from './ERPSidebar';
 import ERPHeader from './ERPHeader';
 import QuickActionFAB from './QuickActionFAB';
 import { SensitiveDataProvider } from './SensitiveDataContext';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'framer-motion';
@@ -254,9 +255,7 @@ export default function ERPLayoutWrapper({
               {/* Header */}
               <div className="flex items-center justify-between">
                 <Link href="/erp/dashboard" className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan to-purple flex items-center justify-center font-bold text-white text-lg">
-                    X
-                  </div>
+                  <Image src="/xlu_logo_mark.svg" alt="" width={32} height={32} className="w-8 h-8" />
                   <span className="font-bold text-lg text-white tracking-wider bg-gradient-to-r from-cyan to-purple bg-clip-text text-transparent">
                     XLEVELSUP
                   </span>

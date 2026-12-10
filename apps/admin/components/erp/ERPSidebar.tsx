@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'framer-motion';
@@ -252,9 +253,7 @@ export default function ERPSidebar({
       {/* Brand Section */}
       <div className="flex items-center justify-between h-16 px-4 border-b border-gray-800/80">
         <Link href="/erp/dashboard" className="flex items-center gap-3">
-          <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan to-purple flex items-center justify-center font-bold text-white text-lg">
-            X
-          </div>
+          <Image src="/xlu_logo_mark.svg" alt="" width={32} height={32} className="flex-shrink-0 w-8 h-8" priority />
           <AnimatePresence initial={false}>
             {!isCollapsed && (
               <motion.span
