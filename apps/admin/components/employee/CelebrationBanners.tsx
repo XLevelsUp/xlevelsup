@@ -132,7 +132,7 @@ export default function CelebrationBanners({
     .join(' · ');
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 pt-4 sm:px-6 lg:px-8">
+    <div className="mb-6 flex flex-col gap-3 empty:hidden">
       {festival && (
         <Banner
           id={`celebration-dismissed-festival-${dateKey}`}

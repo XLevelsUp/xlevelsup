@@ -1,68 +1,65 @@
 /**
- * Employee Leave Requests Page
+ * Employee Leave page: balances, long-weekend tips, the request form and the
+ * employee's requests with where each one is.
  */
 
 import { requireFullPortalAccess } from '@/lib/erp/employee-portal-auth';
-import {
-  getEmployeeLeaveRequests,
-  getEmployeeLeaveBalance,
-} from '@/lib/erp/leave-requests';
+import { getEmployeeLeaveRequests, getEmployeeLeaveBalance } from '@/lib/erp/leave-requests';
+import { getUpcomingHolidays } from '@/lib/erp/holidays';
 import LeaveRequestForm from '@/components/erp/employee/LeaveRequestForm';
 import LeaveRequestList from '@/components/erp/employee/LeaveRequestList';
-import LeaveBalanceChart from '@/components/erp/employee/LeaveBalanceChart';
-import Link from 'next/link';
+import LeaveBalanceRings from '@/components/employee/LeaveBalanceRings';
+import LongWeekendTips from '@/components/employee/LongWeekendTips';
+import { Card, CardTitle, PageHeader } from '@/components/employee/ui';
+
+export const metadata = { title: 'Leave' };
 
 export default async function EmployeeLeavePage() {
   const session = await requireFullPortalAccess();
-  const [leaveRequests, leaveBalances] = await Promise.all([
+  const [leaveRequests, leaveBalances, upcoming] = await Promise.all([
     getEmployeeLeaveRequests(session.id),
     getEmployeeLeaveBalance(session.id),
+    getUpcomingHolidays(120).catch(() => []),
   ]);
 
   return (
-    <div className='min-h-screen bg-gradient-to-br from-[#0a0a0a] to-[#1a1a1a]'>
-      {/* Header */}
-      <header className='bg-[#1a1a1a] border-b border-gray-800'>
-        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4'>
-          <div className='flex items-center justify-between'>
+    <div>
+      <PageHeader
+        eyebrow='Leave'
+        title='Time off'
+        subtitle='Check what you have left, plan around holidays and track your requests'
+        actions={
+          <a
+            href='#apply'
+            className='inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-[#0a0a0f] transition-colors hover:bg-white/90 lg:hidden'
+          >
+            Apply for leave
+          </a>
+        }
+      />
+
+      <div className='space-y-4 lg:space-y-6'>
+        <Card>
+          <CardTitle icon='leave'>Leave left this year</CardTitle>
+          <LeaveBalanceRings balances={leaveBalances} />
+          <p className='mt-4 text-xs text-white/40'>
+            Casual leave builds up at 1.5 days a month. The form below shows exactly what you can take now.
+          </p>
+        </Card>
+
+        <LongWeekendTips holidays={upcoming} />
+
+        <div className='grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6'>
+          <div id='apply' className='scroll-mt-20 lg:col-span-1'>
             <div>
-              <Link
-                href='/employee/dashboard'
-                className='text-gray-400 hover:text-white text-sm mb-2 inline-block'
-              >
-                ← Back to Dashboard
-              </Link>
-              <h1 className='text-2xl font-bold text-white'>Leave Requests</h1>
+              <LeaveRequestForm employeeId={session.id} leaveBalances={leaveBalances} />
             </div>
           </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
-        {/* Leave Balance Chart */}
-        <div className='mb-6'>
-          <LeaveBalanceChart leaveBalances={leaveBalances} />
-        </div>
-
-        <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
-          {/* Leave Request Form */}
-          <div className='lg:col-span-1'>
-            <LeaveRequestForm
-              employeeId={session.id}
-              leaveBalances={leaveBalances}
-            />
-          </div>
-
-          {/* Leave Request List */}
-          <div className='lg:col-span-2'>
-            <LeaveRequestList
-              requests={leaveRequests}
-              employeeId={session.id}
-            />
+          <div className='min-w-0 lg:col-span-2'>
+            <LeaveRequestList requests={leaveRequests} employeeId={session.id} />
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

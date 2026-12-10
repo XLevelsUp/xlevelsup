@@ -118,14 +118,14 @@ export default function PushReminderToggle() {
           : 'Get reminded to clock in at 10:30 AM and clock out at 6 PM.';
 
   return (
-    <div className='mt-3 flex items-center justify-between gap-3 text-xs text-gray-400'>
-      <p className='min-w-0'>🔔 {hint}</p>
+    <div className='relative mt-4 flex items-center justify-between gap-3 border-t border-white/[0.06] pt-4 text-xs text-white/45'>
+      <p className='min-w-0'>{hint}</p>
       {(state === 'on' || state === 'off') && (
         <button
           type='button'
           onClick={state === 'on' ? turnOff : turnOn}
           disabled={isBusy}
-          className='inline-flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-md border border-gray-700 text-gray-200 hover:border-[var(--cyan)] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+          className='inline-flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-full border border-white/10 text-white/80 hover:border-[var(--cyan)] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
         >
           {isBusy && <Spinner className='h-3 w-3' />}
           {state === 'on' ? 'Turn off' : 'Turn on'}

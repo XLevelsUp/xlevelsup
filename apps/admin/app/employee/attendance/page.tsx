@@ -18,10 +18,9 @@ import AttendanceChangeRequestsList from '@/components/erp/employee/AttendanceCh
 import RegularisationRequestForm from '@/components/erp/employee/RegularisationRequestForm';
 import { getTimeLogsByRange, getTimeLogSummary } from '@/lib/erp/time-logs';
 import { getAllHolidays } from '@/lib/erp/holidays';
-import { employeeLogoutAction } from '@/actions/erp/employee-auth';
 import ClockInOut from '@/components/erp/employee/ClockInOut';
 import Link from 'next/link';
-import SubmitButton from '@/components/ui/SubmitButton';
+import { PageHeader } from '@/components/employee/ui';
 import LinkPendingSpinner from '@/components/ui/LinkPendingSpinner';
 
 export default async function EmployeeAttendancePage({
@@ -57,41 +56,23 @@ export default async function EmployeeAttendancePage({
   const activeTab = params?.tab === 'status' ? 'status' : 'regularisation';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a0a0a] to-[#1a1a1a] text-white">
-      {/* Header */}
-      <div className="border-b border-gray-800 bg-[#0a0a0a]/50 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-[var(--cyan)] to-[var(--purple)] bg-clip-text text-transparent">
-                My Attendance
-              </h1>
-              <p className="text-sm text-gray-400 mt-1">
-                View records and raise regularisation requests
-              </p>
-            </div>
-            {session.employment_type === 'freelancer' ? (
-              <form action={employeeLogoutAction}>
-                <SubmitButton
-                  pendingText="Logging out…"
-                  className="px-4 py-2 text-sm bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
-                >
-                  Logout
-                </SubmitButton>
-              </form>
-            ) : (
-              <Link
-                href="/employee/dashboard"
-                className="px-4 py-2 text-sm bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
-              >
-                ← Back to Dashboard
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <div>
+      <PageHeader
+        eyebrow={session.employment_type === 'freelancer' ? undefined : 'Attendance'}
+        title='My attendance'
+        subtitle='Your clock-ins, the last three months of records, and corrections'
+        actions={
+          isFeatureAvailable ? (
+            <a
+              href='#request'
+              className='inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-[#0a0a0f] transition-colors hover:bg-white/90 lg:hidden'
+            >
+              Request a correction
+            </a>
+          ) : undefined
+        }
+      />
+      <div>
         {!isFeatureAvailable && (
           <div className="mb-6 bg-yellow-900/20 border border-yellow-700/30 rounded-lg p-6">
             <div className="flex items-start gap-3">
@@ -112,15 +93,15 @@ export default async function EmployeeAttendancePage({
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
           {/* Left — Clock In/Out + Attendance Records + Requests History */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="min-w-0 space-y-4 lg:col-span-2 lg:space-y-6">
             {/* Clock In / Clock Out */}
             <ClockInOut employeeId={session.id} initialSummary={timeLogSummary} />
 
             {/* Attendance Calendar / Table */}
-            <div className="bg-[#1a1a1a] border border-gray-800 rounded-lg p-6">
-              <h2 className="text-xl font-bold mb-4">Attendance Records (Last 3 Months)</h2>
+            <div className="rounded-2xl border border-white/[0.07] bg-[#111118] p-4 md:p-6">
+              <h2 className="mb-4 text-[15px] font-semibold">Records · last 3 months</h2>
               <AttendanceRecordsTable
                 records={attendanceRecords}
                 employeeId={session.id}
@@ -131,8 +112,8 @@ export default async function EmployeeAttendancePage({
 
             {/* Change Requests List */}
             {isFeatureAvailable && (
-              <div className="bg-[#1a1a1a] border border-gray-800 rounded-lg p-6">
-                <h2 className="text-xl font-bold mb-4">My Regularisation Requests</h2>
+              <div className="rounded-2xl border border-white/[0.07] bg-[#111118] p-4 md:p-6">
+                <h2 className="mb-4 text-[15px] font-semibold">My correction requests</h2>
                 <AttendanceChangeRequestsList requests={changeRequests} />
               </div>
             )}
@@ -140,34 +121,34 @@ export default async function EmployeeAttendancePage({
 
           {/* Right — Request Forms */}
           {isFeatureAvailable && (
-            <div className="lg:col-span-1">
-              <div className="bg-[#1a1a1a] border border-gray-800 rounded-lg p-6 sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto overscroll-contain">
+            <div id="request" className="scroll-mt-20 lg:col-span-1">
+              <div className="rounded-2xl border border-white/[0.07] bg-[#111118] p-4 md:p-6 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto overscroll-contain">
                 {/* Tab switcher */}
                 {/* Soft navigations (was a full page reload per tab click),
                     with a spinner while the other form renders server-side. */}
-                <div className="flex gap-1 mb-5 bg-[#0a0a0a] p-1 rounded-lg">
+                <div className="flex gap-1 mb-5 bg-black/40 p-1 rounded-xl">
                   <Link
                     href="?tab=regularisation"
                     scroll={false}
-                    className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs py-2 rounded-md transition-colors font-medium ${
+                    className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs py-2 rounded-lg transition-colors font-medium ${
                       activeTab === 'regularisation'
                         ? 'bg-[var(--cyan)] text-black'
                         : 'text-gray-400 hover:text-gray-200'
                     }`}
                   >
-                    🕒 Time Regularisation
+                    Fix clock times
                     <LinkPendingSpinner />
                   </Link>
                   <Link
                     href="?tab=status"
                     scroll={false}
-                    className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs py-2 rounded-md transition-colors font-medium ${
+                    className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs py-2 rounded-lg transition-colors font-medium ${
                       activeTab === 'status'
                         ? 'bg-[var(--cyan)] text-black'
                         : 'text-gray-400 hover:text-gray-200'
                     }`}
                   >
-                    📋 Status Change
+                    Change status
                     <LinkPendingSpinner />
                   </Link>
                 </div>

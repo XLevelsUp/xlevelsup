@@ -15,7 +15,7 @@ export default function GiveStarButton({ variant = 'inline' }: { variant?: 'inli
   const className =
     variant === 'floating'
       ? 'fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-yellow-500 hover:bg-yellow-400 text-black font-semibold shadow-lg shadow-yellow-500/20 transition-colors'
-      : 'inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-black font-semibold transition-colors';
+      : 'inline-flex h-10 items-center gap-2 rounded-full bg-amber-400 px-4 text-sm font-semibold text-black transition-colors hover:bg-amber-300';
 
   return (
     <>

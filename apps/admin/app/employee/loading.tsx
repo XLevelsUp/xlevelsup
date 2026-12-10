@@ -1,22 +1,25 @@
 /**
- * Shown the moment someone navigates between employee-portal pages
- * (dashboard quick actions, "Back to Dashboard", post-login redirect) while
- * the next page's server data loads. Without it the old page sat frozen until
- * the new one was fully rendered, so clicks looked like they did nothing.
- *
- * The employee layout (celebration banners) stays mounted above this.
+ * Shown the instant someone moves between employee-portal pages, while the
+ * next page's data loads. The portal frame (sidebar / bottom tabs) stays put
+ * around it, so only the content area shows this placeholder.
  */
-import Spinner from '@/components/ui/Spinner';
-
 export default function EmployeePortalLoading() {
   return (
-    <div
-      role='status'
-      aria-live='polite'
-      className='min-h-screen bg-gradient-to-br from-[#0a0a0a] to-[#1a1a1a] flex flex-col items-center justify-center gap-3 text-[var(--cyan)]'
-    >
-      <Spinner className='h-8 w-8' />
-      <p className='text-sm text-gray-400'>Loading…</p>
+    <div role='status' aria-live='polite' aria-label='Loading' className='space-y-6'>
+      <div className='space-y-3'>
+        <div className='skeleton h-3 w-24' />
+        <div className='skeleton h-8 w-64 max-w-full' />
+      </div>
+      <div className='grid gap-4 lg:grid-cols-3'>
+        <div className='skeleton h-64 lg:col-span-1' />
+        <div className='skeleton h-64 lg:col-span-2' />
+      </div>
+      <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className='skeleton h-24' />
+        ))}
+      </div>
+      <span className='sr-only'>Loading…</span>
     </div>
   );
 }

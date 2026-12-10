@@ -178,7 +178,7 @@ export default function AttendanceChangeRequestForm({
             setRequestedStatus(e.target.value);
             if (e.target.value !== 'half-day') setHalfDayPeriod('');
           }}
-          className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
+          className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
         >
           <option value=''>Select status</option>
           <option value='present'>Present</option>
@@ -202,7 +202,7 @@ export default function AttendanceChangeRequestForm({
             required
             value={halfDayPeriod}
             onChange={(e) => setHalfDayPeriod(e.target.value)}
-            className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
+            className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
           >
             <option value=''>Select half</option>
             <option value='first_half'>First Half (Morning)</option>
@@ -224,7 +224,7 @@ export default function AttendanceChangeRequestForm({
             id='leave_type'
             name='leave_type'
             required
-            className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
+            className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
           >
             <option value=''>Select leave type</option>
             <option value='sick'>Sick Leave</option>
@@ -259,7 +259,7 @@ export default function AttendanceChangeRequestForm({
               id='requested_clock_in_time'
               value={clockInTime}
               onChange={(e) => setClockInTime(e.target.value)}
-              className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white [color-scheme:dark]'
+              className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white [color-scheme:dark]'
             />
             <p className='text-xs text-gray-500 mt-1'>
               Fill this in if you missed clocking in, or need to correct the time, for this day
@@ -279,7 +279,7 @@ export default function AttendanceChangeRequestForm({
               id='requested_clock_out_time'
               value={clockOutTime}
               onChange={(e) => setClockOutTime(e.target.value)}
-              className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white [color-scheme:dark]'
+              className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white [color-scheme:dark]'
             />
             <p className='text-xs text-gray-500 mt-1'>
               Fill this in if you missed clocking out, or need to correct the time, for this day
@@ -300,7 +300,7 @@ export default function AttendanceChangeRequestForm({
           minLength={5}
           rows={4}
           placeholder='Explain why you need this change (min 5 characters)'
-          className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white placeholder-gray-500 resize-none'
+          className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white placeholder-gray-500 resize-none'
         />
         <p className='text-xs text-gray-500 mt-1'>
           Be specific about why this change is needed

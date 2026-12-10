@@ -43,8 +43,8 @@ export default function ChangePasswordCard() {
   };
 
   return (
-    <div className='bg-[#1a1a1a] border border-gray-800 rounded-lg p-6'>
-      <h2 className='text-xl font-bold text-white mb-1'>Change Password</h2>
+    <div className='rounded-2xl border border-white/[0.07] bg-[#111118] p-6'>
+      <h2 className='text-[15px] font-semibold text-white mb-1'>Change Password</h2>
       <p className='text-sm text-gray-400 mb-4'>
         Update the password you use to log in to the employee portal.
       </p>

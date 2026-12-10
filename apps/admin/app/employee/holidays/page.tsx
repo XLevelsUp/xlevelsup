@@ -3,45 +3,39 @@
  */
 
 import { requireFullPortalAccess } from '@/lib/erp/employee-portal-auth';
-import { getHolidaysForYear } from '@/lib/erp/holidays';
+import { getHolidaysForYear, getUpcomingHolidays } from '@/lib/erp/holidays';
 import EmployeeHolidayCalendar from '@/components/erp/employee/EmployeeHolidayCalendar';
-import Link from 'next/link';
+import AddToCalendarButton from '@/components/employee/AddToCalendarButton';
+import LongWeekendTips from '@/components/employee/LongWeekendTips';
+import { PageHeader } from '@/components/employee/ui';
 
-export default async function EmployeeHolidaysPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ year?: string }>;
-}) {
+export const metadata = { title: 'Holidays' };
+
+export default async function EmployeeHolidaysPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   await requireFullPortalAccess();
 
   const params = await searchParams;
   const year = params.year ? parseInt(params.year) : new Date().getFullYear();
 
-  const holidays = await getHolidaysForYear(year);
+  const [holidays, upcoming] = await Promise.all([getHolidaysForYear(year), getUpcomingHolidays(120).catch(() => [])]);
+  const next = upcoming[0];
 
   return (
-    <div className='min-h-screen bg-gradient-to-br from-[#0a0a0a] to-[#1a1a1a]'>
-      {/* Header */}
-      <header className='bg-[#1a1a1a] border-b border-gray-800'>
-        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4'>
-          <div className='flex items-center justify-between'>
-            <div>
-              <Link
-                href='/employee/dashboard'
-                className='text-gray-400 hover:text-white text-sm mb-2 inline-block'
-              >
-                ← Back to Dashboard
-              </Link>
-              <h1 className='text-2xl font-bold text-white'>Holiday Calendar</h1>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
+    <div>
+      <PageHeader
+        eyebrow='Holidays'
+        title='Holiday calendar'
+        subtitle={
+          next
+            ? `Next: ${next.name} — ${next.daysUntil === 0 ? 'today' : next.daysUntil === 1 ? 'tomorrow' : `in ${next.daysUntil} days`}`
+            : 'Mandatory, floater and company holidays'
+        }
+        actions={<AddToCalendarButton holidays={holidays} year={year} />}
+      />
+      <div className='space-y-4 lg:space-y-6'>
+        <LongWeekendTips holidays={upcoming} />
         <EmployeeHolidayCalendar holidays={holidays} initialYear={year} />
-      </main>
+      </div>
     </div>
   );
 }

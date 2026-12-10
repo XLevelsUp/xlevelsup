@@ -58,8 +58,8 @@ export default function EmployeeProfileForm({ employee }: EmployeeProfileFormPro
   })();
 
   return (
-    <div className='bg-[#1a1a1a] border border-gray-800 rounded-lg p-6'>
-      <h2 className='text-xl font-bold text-white mb-4'>Edit Profile</h2>
+    <div className='rounded-2xl border border-white/[0.07] bg-[#111118] p-6'>
+      <h2 className='text-[15px] font-semibold text-white mb-4'>Edit Profile</h2>
 
       <form ref={formRef} action={formAction} className='space-y-4'>
         {/* Name */}
@@ -75,7 +75,7 @@ export default function EmployeeProfileForm({ employee }: EmployeeProfileFormPro
             minLength={2}
             defaultValue={employee.name}
             disabled={isPending}
-            className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
+            className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
           />
         </div>
 
@@ -92,7 +92,7 @@ export default function EmployeeProfileForm({ employee }: EmployeeProfileFormPro
             minLength={10}
             defaultValue={employee.phone}
             disabled={isPending}
-            className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
+            className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
           />
         </div>
 

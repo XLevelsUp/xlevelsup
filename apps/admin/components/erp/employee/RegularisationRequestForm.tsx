@@ -295,7 +295,7 @@ export default function RegularisationRequestForm({
             value={clockInTime}
             onChange={(e) => setClockInTime(e.target.value)}
             required={needsClockIn}
-            className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white [color-scheme:dark]"
+            className="w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white [color-scheme:dark]"
           />
           <p className="text-xs text-gray-500 mt-1">
             {requestType === 'clock_in_correction'
@@ -317,7 +317,7 @@ export default function RegularisationRequestForm({
             value={clockOutTime}
             onChange={(e) => setClockOutTime(e.target.value)}
             required={needsClockOut}
-            className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white [color-scheme:dark]"
+            className="w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white [color-scheme:dark]"
           />
           <p className="text-xs text-gray-500 mt-1">
             {requestType === 'clock_out_correction'
@@ -341,7 +341,7 @@ export default function RegularisationRequestForm({
               minLength={5}
               rows={3}
               placeholder="Briefly explain why regularisation is needed (min 5 characters)"
-              className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white placeholder-gray-500 resize-none"
+              className="w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white placeholder-gray-500 resize-none"
             />
           </div>
 
@@ -355,7 +355,7 @@ export default function RegularisationRequestForm({
               name="employee_note"
               rows={2}
               placeholder="Any additional context for HR/Admin"
-              className="w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white placeholder-gray-500 resize-none"
+              className="w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white placeholder-gray-500 resize-none"
             />
           </div>
         </>

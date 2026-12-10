@@ -21,6 +21,16 @@ export default function LeaveRequestList({
   employeeId,
 }: LeaveRequestListProps) {
   const [cancelling, setCancelling] = useState<number | null>(null);
+  const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'closed'>('all');
+  const counts = {
+    all: requests.length,
+    pending: requests.filter((r) => r.status === 'pending').length,
+    approved: requests.filter((r) => r.status === 'approved').length,
+    closed: requests.filter((r) => r.status === 'rejected' || r.status === 'cancelled').length,
+  };
+  const visible = requests.filter((r) =>
+    filter === 'all' ? true : filter === 'closed' ? r.status === 'rejected' || r.status === 'cancelled' : r.status === filter,
+  );
   // Pending until the action and the refreshed list/balances it returns (it
   // revalidates /employee/leave) have both landed — no page reload needed.
   const [isPending, startTransition] = useTransition();
@@ -89,7 +99,7 @@ export default function LeaveRequestList({
 
   if (requests.length === 0) {
     return (
-      <div className='bg-[#1a1a1a] border border-gray-800 rounded-lg p-8 text-center'>
+      <div className='rounded-2xl border border-white/[0.07] bg-[#111118] p-8 text-center'>
         <p className='text-gray-400'>No leave requests yet</p>
         <p className='text-sm text-gray-500 mt-2'>
           Submit your first leave request using the form
@@ -99,32 +109,44 @@ export default function LeaveRequestList({
   }
 
   return (
-    <div className='bg-[#1a1a1a] border border-gray-800 rounded-lg'>
-      <div className='p-6 border-b border-gray-800'>
-        <h2 className='text-xl font-bold text-white'>Your Leave Requests</h2>
-        <p className='text-sm text-gray-400 mt-1'>
-          Total: {requests.length} request{requests.length !== 1 ? 's' : ''}
-        </p>
+    <div className='rounded-2xl border border-white/[0.07] bg-[#111118]'>
+      <div className='flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] p-4 md:p-6'>
+        <h2 className='text-[15px] font-semibold text-white'>Your requests</h2>
+        <div className='-mx-1 flex gap-1 overflow-x-auto rounded-xl bg-black/40 p-1 text-xs [scrollbar-width:none]' role='tablist' aria-label='Filter requests'>
+          {(['all', 'pending', 'approved', 'closed'] as const).map((f) => (
+            <button
+              key={f}
+              type='button'
+              role='tab'
+              aria-selected={filter === f}
+              onClick={() => setFilter(f)}
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-medium capitalize transition-colors ${filter === f ? 'bg-white text-[#0a0a0f]' : 'text-white/55 hover:text-white'}`}
+            >
+              {f} <span className='opacity-60'>{counts[f]}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className='divide-y divide-gray-800'>
-        {requests.map((request) => (
+      {visible.length === 0 && <p className='p-6 text-center text-sm text-white/45'>Nothing here.</p>}
+      <div className='divide-y divide-white/[0.06]'>
+        {visible.map((request) => (
           <div
             key={request.id}
-            className='p-6 hover:bg-gray-900/30 transition-colors'
+            className='p-4 md:p-6'
           >
-            <div className='flex items-start justify-between mb-3'>
+            <div className='mb-3 flex items-start justify-between gap-3'>
               <div>
                 <div className='flex items-center gap-3 mb-2'>
                   <h3 className='font-semibold text-white'>
                     {getLeaveTypeLabel(request.leave_type)}
                   </h3>
                   <span
-                    className={`px-2 py-1 text-xs font-medium rounded border ${getStatusBadge(
+                    className={`px-2 py-0.5 text-[11px] font-medium capitalize rounded-full border ${getStatusBadge(
                       request.status,
                     )}`}
                   >
-                    {request.status.toUpperCase()}
+                    {request.status}
                   </span>
                 </div>
                 <p className='text-sm text-gray-400'>
@@ -146,7 +168,7 @@ export default function LeaveRequestList({
                   onClick={() => handleCancel(request.id)}
                   disabled={isPending}
                   aria-busy={(isPending && cancelling === request.id) || undefined}
-                  className='inline-flex items-center gap-1.5 px-3 py-1 text-sm bg-red-600/20 hover:bg-red-600/30 text-red-400 rounded border border-red-600/30 disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
+                  className='inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 rounded-full border border-rose-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-colors'
                 >
                   {isPending && cancelling === request.id ? (
                     <>
@@ -178,10 +200,25 @@ export default function LeaveRequestList({
               </div>
             )}
 
-            {/* Request Date */}
-            <p className='text-xs text-gray-500 mt-3'>
-              Requested on {formatDate(request.created_at)}
-            </p>
+            {/* Where the request is: submitted → with manager → decided */}
+            <ol className='mt-4 flex items-center gap-2 text-[11px]' aria-label='Request progress'>
+              {[
+                { label: `Submitted ${formatDate(request.created_at)}`, done: true, tone: 'bg-white/60' },
+                { label: 'With manager', done: request.status !== 'pending', tone: request.status === 'pending' ? 'bg-amber-300 animate-pulse' : 'bg-white/60', current: request.status === 'pending' },
+                {
+                  label:
+                    request.status === 'approved' ? 'Approved' : request.status === 'rejected' ? 'Rejected' : request.status === 'cancelled' ? 'Cancelled' : 'Decision',
+                  done: request.status !== 'pending',
+                  tone: request.status === 'approved' ? 'bg-emerald-400' : request.status === 'rejected' ? 'bg-rose-400' : request.status === 'cancelled' ? 'bg-white/40' : 'bg-white/15',
+                },
+              ].map((step, i) => (
+                <li key={i} className='flex min-w-0 items-center gap-2'>
+                  {i > 0 && <span aria-hidden className={`h-px w-4 shrink-0 sm:w-8 ${step.done || step.current ? 'bg-white/30' : 'bg-white/10'}`} />}
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${step.tone}`} aria-hidden />
+                  <span className={`truncate ${step.done || step.current ? 'text-white/70' : 'text-white/35'}`}>{step.label}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         ))}
       </div>

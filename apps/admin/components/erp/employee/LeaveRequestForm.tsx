@@ -152,8 +152,8 @@ export default function LeaveRequestForm({
   };
 
   return (
-    <div className='bg-[#1a1a1a] border border-gray-800 rounded-lg p-6'>
-      <h2 className='text-xl font-bold text-white mb-4'>New Leave Request</h2>
+    <div className='rounded-2xl border border-white/[0.07] bg-[#111118] p-6'>
+      <h2 className='text-[15px] font-semibold text-white mb-4'>New Leave Request</h2>
 
       <form ref={formRef} action={formAction} className='space-y-4'>
         {/* Leave Type */}
@@ -187,7 +187,7 @@ export default function LeaveRequestForm({
                 setEndDate('');
               }
             }}
-            className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
+            className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
           >
             <option value=''>Select leave type</option>
             {isSameDayRequest ? (
@@ -417,7 +417,7 @@ export default function LeaveRequestForm({
               disabled={isPending}
               value={halfDayPeriod}
               onChange={(e) => setHalfDayPeriod(e.target.value as 'first_half' | 'second_half')}
-              className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
+              className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white'
             >
               <option value=''>Select half</option>
               <option value='first_half'>First Half (Morning)</option>
@@ -464,7 +464,7 @@ export default function LeaveRequestForm({
             rows={4}
             placeholder='Please provide a reason for your leave request (minimum 10 characters)'
             disabled={isPending}
-            className='w-full px-4 py-2 bg-[#0a0a0a] border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white placeholder-gray-500 resize-none'
+            className='w-full px-4 py-2 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--cyan)] text-white placeholder-gray-500 resize-none'
           />
         </div>
 
