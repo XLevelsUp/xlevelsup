@@ -12,6 +12,10 @@
 -- Deploy app code without the tie-break panel first, or the Star Log page
 -- will error.
 
+-- star_reasons_received (add-star-reasons-for-receivers.sql) reads the
+-- tie-break table, so it is dropped too: employees stop seeing reasons until
+-- the app is rolled back as well.
+DROP FUNCTION IF EXISTS star_reasons_received(INTEGER);
 DROP FUNCTION IF EXISTS award_tiebreak_star(DATE, INTEGER, INTEGER, TEXT);
 DROP FUNCTION IF EXISTS star_months_awaiting_tiebreak();
 

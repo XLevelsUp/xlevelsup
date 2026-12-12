@@ -1,7 +1,8 @@
 -- Database tests: Employee stars
 --
 -- Checks every rule the database owns. Run the whole file in the Supabase SQL
--- Editor after create-employee-stars.sql and add-employee-of-month-tiebreak.sql.
+-- Editor after create-employee-stars.sql, add-employee-of-month-tiebreak.sql
+-- and add-star-reasons-for-receivers.sql.
 -- Everything happens in one
 -- transaction that never commits, so it leaves no data behind.
 --
@@ -176,6 +177,18 @@ SELECT pg_temp.check(
   'star_received_by_date returns only date and count');
 SELECT pg_temp.check((SELECT sum(stars) FROM star_received_by_date(c)) = 2, 'Chitra received 2') FROM t;
 
+-- Reasons are shown to the receiver: date and reason only, never the giver
+-- or the time, sorted by text within a day (not by who gave first).
+SELECT pg_temp.check(
+  (SELECT array_agg(column_name::text ORDER BY column_name::text) FROM (
+     SELECT unnest(proargnames[2:]) AS column_name FROM pg_proc WHERE proname = 'star_reasons_received'
+   ) cols) = ARRAY['is_tiebreak', 'reason', 'star_date'],
+  'star_reasons_received returns only date, reason and the tie-break flag');
+SELECT pg_temp.check(
+  (SELECT array_agg(reason) FROM star_reasons_received(c)) = ARRAY['Fixed the build for everyone', 'Picked up extra tickets'],
+  'Chitra sees both reasons, sorted by text') FROM t;
+SELECT pg_temp.check(NOT EXISTS (SELECT 1 FROM star_reasons_received(f)), 'no stars, no reasons') FROM t;
+
 -- ─── Public roles can't read or call anything ───────────────────────────────
 -- Plain DO blocks rather than the pg_temp helpers: they run as the switched
 -- role, which can't write this session's temp table, so a failure is noted
@@ -196,6 +209,7 @@ DECLARE
     'SELECT 1 FROM finalise_employee_of_month()',
     'SELECT reason, awarded_by_employee_id FROM star_month_tiebreaks',
     'SELECT 1 FROM star_months_awaiting_tiebreak()',
+    'SELECT 1 FROM star_reasons_received(1)',
     'SELECT 1 FROM award_tiebreak_star(current_date, 1, 2, ''anon trying to pick a winner'')'
   ];
   probe TEXT;
@@ -276,6 +290,9 @@ SELECT pg_temp.check(
 SELECT pg_temp.check(
   (SELECT stars FROM star_received_by_date(b) WHERE star_date = '2026-12-31') = 1,
   'tie-break star shows on the last day of the month') FROM t;
+SELECT pg_temp.check(
+  (SELECT is_tiebreak AND reason IS NULL FROM star_reasons_received(b) WHERE star_date = '2026-12-31'),
+  'tie-break star shows to its receiver without the admin''s reason') FROM t;
 SELECT pg_temp.check(NOT EXISTS (SELECT 1 FROM star_months_awaiting_tiebreak()), 'nothing awaits after the tie-break');
 SELECT pg_temp.expect_error(pg_temp.award_sql('2026-12-01', c, a, 'A second tie-break star'), 'XS010', 'only one tie-break a month') FROM t;
 

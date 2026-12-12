@@ -134,7 +134,7 @@ export default function ERPSidebar({
           },
         ]
       : []),
-    // Star Log viewer only: givers and reasons are confidential (see app/erp/stars).
+    // Star Log viewer only: givers are confidential (see app/erp/stars).
     ...(canViewStarLog ? [STAR_LOG_NAV_ITEM] : []),
   ];
 
@@ -261,9 +261,9 @@ export default function ERPSidebar({
                 animate={{ opacity: 1, width: 'auto' }}
                 exit={{ opacity: 0, width: 0 }}
                 transition={{ duration: 0.2 }}
-                className="font-bold text-lg text-white tracking-wider whitespace-nowrap bg-gradient-to-r from-cyan to-purple bg-clip-text text-transparent"
+                className="block overflow-hidden whitespace-nowrap"
               >
-                XLEVELSUP
+                <Image src="/xlevelsup_logo_footer.svg" alt="XLEVELSUP" width={116} height={18} className="h-[18px] w-auto max-w-none" />
               </motion.span>
             )}
           </AnimatePresence>

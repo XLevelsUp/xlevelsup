@@ -1,12 +1,14 @@
 /**
  * Stars: database access (server only — uses the service-role client).
  *
- * ANONYMITY: who gave a star and why are admin-only. Every function here that
- * an employee page can reach returns types with no giver and no reason — they
- * read through the recipient-safe database functions (star_received_by_date,
- * star_leaderboard), which never select either column. Only getStarLog and
- * getStarLogForExport read them, and their callers must check isStarLogViewer
- * (lib/erp/approver.ts) first (app/erp/stars, app/api/erp/stars/export).
+ * ANONYMITY: who gave a star is admin-only. The reason is shown to the person
+ * who received the star, and to no other employee. Every function here that
+ * an employee page can reach returns types with no giver — they read through
+ * the recipient-safe database functions (star_received_by_date,
+ * star_reasons_received, star_leaderboard), which never select the giver or
+ * the time of day. Only getStarLog and getStarLogForExport read the giver,
+ * and their callers must check isStarLogViewer (lib/erp/approver.ts) first
+ * (app/erp/stars, app/api/erp/stars/export).
  *
  * Never log a star's reason or giver.
  */
@@ -32,9 +34,13 @@ export interface StarDayCount {
   /** IST date, YYYY-MM-DD */
   date: string;
   stars: number;
+  /** The reasons for that day's stars, sorted by text (not by who gave first). */
+  reasons: string[];
+  /** Whether one of that day's stars is a tie-break star (it has no reason). */
+  tiebreak: boolean;
 }
 
-/** What an employee sees about stars they received. No giver, no reason. */
+/** What an employee sees about stars they received: counts and reasons, never the giver. */
 export interface StarsReceived {
   total: number;
   thisMonth: number;
@@ -155,15 +161,25 @@ export async function getStarRecipients(excludeEmployeeId: number): Promise<Star
 
 // ─── Employee-safe reads ──────────────────────────────────────────────────────
 
-/** Stars this employee received: totals and a count per date. */
+/** Stars this employee received: totals, and a count and the reasons per date. */
 export async function getStarsReceived(employeeId: number): Promise<StarsReceived> {
-  const { data, error } = await supabase.rpc('star_received_by_date', { p_employee: employeeId });
+  const { data, error } = await supabase.rpc('star_reasons_received', { p_employee: employeeId });
   if (error) throw error;
 
-  const byDate = ((data || []) as { star_date: string; stars: number }[]).map((row) => ({
-    date: String(row.star_date).substring(0, 10),
-    stars: row.stars,
-  }));
+  // Rows arrive newest date first; group them by date, keeping that order.
+  const days = new Map<string, StarDayCount>();
+  for (const row of (data || []) as { star_date: string; reason: string | null; is_tiebreak: boolean }[]) {
+    const date = String(row.star_date).substring(0, 10);
+    let day = days.get(date);
+    if (!day) {
+      day = { date, stars: 0, reasons: [], tiebreak: false };
+      days.set(date, day);
+    }
+    day.stars += 1;
+    if (row.is_tiebreak) day.tiebreak = true;
+    else if (row.reason) day.reasons.push(row.reason);
+  }
+  const byDate = [...days.values()];
   const { start, endExclusive } = monthBounds(istMonthKey());
 
   return {

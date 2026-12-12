@@ -128,7 +128,7 @@ export default function GiveStarModal({ isOpen, onClose, context = 'manual' }: G
             <strong className='text-yellow-400'>
               {remaining} star{remaining === 1 ? '' : 's'}
             </strong>{' '}
-            left today. Your name and reason are visible to admins only.
+            left today. They&apos;ll see your reason, but not your name.
           </p>
 
           <div>

@@ -136,7 +136,7 @@ export default function ERPLayoutWrapper({
           },
         ]
       : []),
-    // Star Log viewer only: givers and reasons are confidential (see app/erp/stars).
+    // Star Log viewer only: givers are confidential (see app/erp/stars).
     ...(canViewStarLog ? [STAR_LOG_NAV_ITEM] : []),
   ];
 
@@ -256,9 +256,7 @@ export default function ERPLayoutWrapper({
               <div className="flex items-center justify-between">
                 <Link href="/erp/dashboard" className="flex items-center gap-3">
                   <Image src="/xlu_logo_mark.svg" alt="" width={32} height={32} className="w-8 h-8" />
-                  <span className="font-bold text-lg text-white tracking-wider bg-gradient-to-r from-cyan to-purple bg-clip-text text-transparent">
-                    XLEVELSUP
-                  </span>
+                  <Image src="/xlevelsup_logo_footer.svg" alt="XLEVELSUP" width={116} height={18} className="h-[18px] w-auto" />
                 </Link>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}

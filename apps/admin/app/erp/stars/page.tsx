@@ -6,7 +6,8 @@
  *
  * Visible only to the admin login linked to STAR_LOG_VIEWER_EMPLOYEE_ID
  * (config/approvals.config.ts). Other admins, HR and accountants are sent
- * away: the giver and reason are the confidential part of this feature.
+ * away: who gave each star is the confidential part of this feature (each
+ * employee sees the reasons for their own stars, never the giver).
  */
 
 import Link from 'next/link';
@@ -74,7 +75,7 @@ export default async function StarLogPage({
           <div>
             <h1 className='text-2xl font-bold text-white'>⭐ Star Log</h1>
             <p className='text-sm text-gray-400 mt-1'>
-              Only you can see this page. Givers and reasons are confidential — employees see their totals only.
+              Only you can see this page. Givers are confidential: employees see the reasons for their own stars, never who gave them.
             </p>
           </div>
           <a

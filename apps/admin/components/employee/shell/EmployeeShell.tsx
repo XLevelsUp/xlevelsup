@@ -135,7 +135,7 @@ export default function EmployeeShell({
       <aside className='fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-white/[0.06] bg-[#0c0c12] lg:flex'>
         <Link href={to(user.freelancer ? '/employee/attendance' : '/employee/dashboard')} className='flex h-16 items-center gap-2.5 px-5'>
           <Image src='/xlu_logo_mark.svg' alt='' width={32} height={32} className='h-8 w-8' priority />
-          <span className='text-[15px] font-bold tracking-[0.12em]'>XLEVELSUP</span>
+          <Image src='/xlevelsup_logo_footer.svg' alt='XLEVELSUP' width={116} height={18} className='h-[18px] w-auto' priority />
         </Link>
 
         <button
@@ -203,7 +203,7 @@ export default function EmployeeShell({
       <header className='sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/[0.06] bg-[#0a0a0f]/85 px-4 backdrop-blur-md lg:hidden'>
         <Link href={to(user.freelancer ? '/employee/attendance' : '/employee/dashboard')} className='flex items-center gap-2'>
           <Image src='/xlu_logo_mark.svg' alt='' width={28} height={28} className='h-7 w-7' priority />
-          <span className='text-sm font-bold tracking-[0.12em]'>XLEVELSUP</span>
+          <Image src='/xlevelsup_logo_footer.svg' alt='XLEVELSUP' width={104} height={16} className='h-4 w-auto' priority />
         </Link>
         <div className='ml-auto flex items-center gap-1'>
           {!user.freelancer && (
