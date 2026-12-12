@@ -19,7 +19,7 @@
 
 import { supabaseServer as supabase } from '@/lib/supabase-server';
 import { requireAuth, requireRole, type SessionPayload } from '@/lib/auth';
-import type { UserRole } from '@/types/erp';
+import type { EmployeeSession, UserRole } from '@/types/erp';
 import { APPROVER_EMPLOYEE_ID, STAR_LOG_VIEWER_EMPLOYEE_ID } from '@/config/approvals.config';
 
 export const APPROVER_ONLY_ERROR = `Only the designated approver (${APPROVER_EMPLOYEE_ID}) can do this.`;
@@ -128,6 +128,18 @@ export async function isStarLogViewer(
   if (!session || session.role !== 'admin') return false;
   const viewerUserId = await getLinkedUserId(STAR_LOG_VIEWER_EMPLOYEE_ID);
   return viewerUserId !== null && viewerUserId === session.userId;
+}
+
+/**
+ * Whether this employee-portal session may see the stars leaderboard: only
+ * the Star Log viewer, signed in through their admin login (bridged to their
+ * employee record, which only that login is linked to). Employees and every
+ * other admin see only their own stars.
+ */
+export function canViewLeaderboard(
+  session: Pick<EmployeeSession, 'employee_id' | 'viaAdminSession'> | null,
+): boolean {
+  return !!session?.viaAdminSession && session.employee_id === STAR_LOG_VIEWER_EMPLOYEE_ID;
 }
 
 /** Whether this ERP session belongs to the sole approver (single-day attendance writes). */

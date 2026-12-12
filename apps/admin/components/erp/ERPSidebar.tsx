@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
-import { STAR_LOG_NAV_ITEM, STAR_WORKSPACE_ITEMS } from './starNav';
+import { LEADERBOARD_WORKSPACE_ITEM, STAR_LOG_NAV_ITEM, STAR_WORKSPACE_ITEMS } from './starNav';
 import { useCanViewStarLog } from './StarLogAccessContext';
 
 interface ERPSidebarProps {
@@ -242,6 +242,7 @@ export default function ERPSidebar({
             ),
           },
           ...STAR_WORKSPACE_ITEMS,
+          ...(canViewStarLog ? [LEADERBOARD_WORKSPACE_ITEM] : []),
         ];
 
   return (

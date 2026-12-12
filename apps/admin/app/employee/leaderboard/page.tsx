@@ -2,9 +2,16 @@
  * Leaderboard — this month's ranking (names and totals only), the current
  * Employee of the Month (last month's winner) and past winners. Figures are as
  * of when the page loads.
+ *
+ * Visible only to the Star Log viewer (STAR_LOG_VIEWER_EMPLOYEE_ID), signed in
+ * through their admin login. Employees and every other admin are sent to My
+ * stars: a ranking discouraged people with few or no stars, so each employee
+ * sees only their own stars and their reasons.
  */
 
+import { redirect } from 'next/navigation';
 import { requireFullPortalAccess } from '@/lib/erp/employee-portal-auth';
+import { canViewLeaderboard } from '@/lib/erp/approver';
 import { getLeaderboard, getMonthResults, toEmployeeLeaderboard } from '@/lib/erp/stars';
 import { formatMonthLabel, istMonthKey, previousMonthKey } from '@/lib/erp/stars-rules';
 import { ButtonLink, Card, CardTitle, EmptyState, PageHeader } from '@/components/employee/ui';
@@ -32,6 +39,7 @@ const joinNames = (names: string[]) =>
 
 export default async function LeaderboardPage() {
   const session = await requireFullPortalAccess();
+  if (!canViewLeaderboard(session)) redirect('/employee/stars');
   const currentMonth = istMonthKey();
   const lastMonth = previousMonthKey(currentMonth);
 

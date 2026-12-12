@@ -159,7 +159,7 @@ export default function DashboardView({
               label='Stars left to give today'
               value={starAllowance ? `${starAllowance.remaining}/${starAllowance.allowance}` : '—'}
               hint='Recognise a teammate'
-              href='/employee/leaderboard'
+              href='/employee/stars'
             />
           </div>
         </div>

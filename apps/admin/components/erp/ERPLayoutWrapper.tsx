@@ -184,7 +184,8 @@ export default function ERPLayoutWrapper({
           { href: '/employee/leave', label: 'My Leave Requests' },
           { href: '/employee/holidays', label: 'Holiday Calendar' },
           { href: '/employee/stars', label: 'My Stars' },
-          { href: '/employee/leaderboard', label: 'Leaderboard' },
+          // Star Log viewer only (see app/employee/leaderboard).
+          ...(canViewStarLog ? [{ href: '/employee/leaderboard', label: 'Leaderboard' }] : []),
         ];
 
   const isActivePath = (href: string) => {

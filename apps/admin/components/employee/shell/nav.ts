@@ -16,7 +16,7 @@ export const NAV: NavItem[] = [
   { href: '/employee/leave', label: 'Leave', icon: 'leave' },
   { href: '/employee/holidays', label: 'Holidays', icon: 'holiday' },
   { href: '/employee/payslips', label: 'Payslips', icon: 'wallet' },
-  { href: '/employee/stars', label: 'Stars', icon: 'star', match: ['/employee/leaderboard'] },
+  { href: '/employee/stars', label: 'Stars', icon: 'star' },
   { href: '/employee/profile', label: 'Profile', icon: 'user' },
 ];
 

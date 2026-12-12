@@ -50,7 +50,6 @@ export default function CommandPalette({
       { id: 'regularise', label: 'Fix a missed clock-in or clock-out', hint: 'Action', icon: 'edit', keywords: 'regularise regularisation correction attendance', run: go('/employee/attendance#request') },
       { id: 'give-star', label: 'Give a star', hint: 'Action', icon: 'star', keywords: 'kudos thanks recognise', run: onGiveStar },
       { id: 'latest-payslip', label: 'Latest payslip', hint: 'Action', icon: 'download', keywords: 'salary pay slip', run: go('/employee/payslips') },
-      { id: 'leaderboard', label: 'Leaderboard', hint: 'Go to page', icon: 'trophy', keywords: 'employee of the month stars ranking', run: go('/employee/leaderboard') },
       ...pages,
     ];
   }, [freelancer, router, onGiveStar]);

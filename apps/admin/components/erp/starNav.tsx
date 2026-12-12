@@ -31,5 +31,11 @@ export const STAR_LOG_NAV_ITEM = {
 /** "My Workspace" entries for admins/HR who are also staff. */
 export const STAR_WORKSPACE_ITEMS = [
   { href: '/employee/stars', label: 'My Stars', icon: <StarIcon className='w-4 h-4' /> },
-  { href: '/employee/leaderboard', label: 'Leaderboard', icon: <TrophyIcon className='w-4 h-4' /> },
 ];
+
+/** "My Workspace" leaderboard entry — shown only to the Star Log viewer. */
+export const LEADERBOARD_WORKSPACE_ITEM = {
+  href: '/employee/leaderboard',
+  label: 'Leaderboard',
+  icon: <TrophyIcon className='w-4 h-4' />,
+};

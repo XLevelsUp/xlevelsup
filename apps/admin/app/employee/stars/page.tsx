@@ -10,7 +10,7 @@ import { formatMonthLabel, istMonthKey } from '@/lib/erp/stars-rules';
 import { formatDisplayDate } from '@/lib/erp/utils';
 import GiveStarButton from '@/components/erp/stars/GiveStarButton';
 import StarCelebration from '@/components/employee/StarCelebration';
-import { ButtonLink, Card, CardTitle, EmptyState, PageHeader, ProgressRing, StatTile } from '@/components/employee/ui';
+import { Card, CardTitle, EmptyState, PageHeader, ProgressRing, StatTile } from '@/components/employee/ui';
 import { Icon } from '@/components/employee/icons';
 
 export const metadata = { title: 'My stars' };
@@ -27,12 +27,7 @@ export default async function MyStarsPage() {
         title='My stars'
         subtitle='Stars are anonymous: you see when and why, never who'
         actions={
-          <>
-            {allowance.remaining > 0 && <GiveStarButton />}
-            <ButtonLink href='/employee/leaderboard' icon='trophy'>
-              Leaderboard
-            </ButtonLink>
-          </>
+          allowance.remaining > 0 ? <GiveStarButton /> : undefined
         }
       />
 

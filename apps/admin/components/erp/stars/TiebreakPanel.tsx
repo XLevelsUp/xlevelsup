@@ -9,6 +9,7 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { awardTiebreakStarAction } from '@/actions/erp/star-tiebreak';
+import { confirmDialog } from '@/components/ui/ConfirmDialog';
 import type { PendingTiebreak } from '@/lib/erp/stars';
 import { formatMonthLabel, STAR_REASON_MAX, STAR_REASON_MIN } from '@/lib/erp/stars-rules';
 
@@ -24,11 +25,14 @@ function TiebreakMonth({ pending, viewerEmployeeId }: { pending: PendingTiebreak
   const reasonLength = reason.trim().length;
   const canSubmit = chosen && reasonLength >= STAR_REASON_MIN && reasonLength <= STAR_REASON_MAX && !isPending;
 
-  const submit = () => {
+  const submit = async () => {
     if (!chosen) return;
-    if (!window.confirm(`Give the tie-break star to ${chosen.name}? They become Employee of the Month for ${label}. This can't be undone.`)) {
-      return;
-    }
+    const confirmed = await confirmDialog({
+      title: `Give the tie-break star to ${chosen.name}?`,
+      message: `They become Employee of the Month for ${label}. This can't be undone.`,
+      confirmLabel: 'Give tie-break star',
+    });
+    if (!confirmed) return;
     setError(null);
     startTransition(async () => {
       const result = await awardTiebreakStarAction({ month: pending.month, receiverId: chosen.employeeId, reason });

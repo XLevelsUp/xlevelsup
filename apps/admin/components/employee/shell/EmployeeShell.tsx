@@ -304,7 +304,7 @@ export default function EmployeeShell({
               </div>
             </div>
             <div className='grid grid-cols-3 gap-2'>
-              {[...moreItems, ...(nav.some((n) => n.href === '/employee/stars') ? [{ href: '/employee/leaderboard', label: 'Leaderboard', icon: 'trophy' as const }] : [])].map((item) => (
+              {moreItems.map((item) => (
                 <Link
                   key={item.href}
                   href={to(item.href)}
