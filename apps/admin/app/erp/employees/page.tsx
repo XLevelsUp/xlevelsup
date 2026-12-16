@@ -59,6 +59,7 @@ export default async function EmployeesPage({
           employees={employees}
           departments={departments}
           initialFilters={filters}
+          canSyncSlackPhotos={session.role === 'admin'}
         />
       </main>
     </ERPLayoutWrapper>

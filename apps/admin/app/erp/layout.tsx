@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getSession } from '@/lib/auth';
 import { isStarLogViewer } from '@/lib/erp/approver';
-import { StarLogAccessProvider } from '@/components/erp/StarLogAccessContext';
+import { getLinkedEmployeeProfile } from '@/lib/erp/employee-avatars';
+import { ErpViewerProvider } from '@/components/erp/ErpViewerContext';
 
 export const metadata: Metadata = {
   title: 'ERP System | XLEVELSUP',
@@ -14,12 +15,25 @@ export const metadata: Metadata = {
 };
 
 export default async function ERPLayout({ children }: { children: React.ReactNode }) {
-  // Only decides whether the Star Log nav link shows; a failed lookup just
-  // hides it. The page and export enforce access on their own.
+  // Only decides what the nav and header show; a failed lookup just hides
+  // the Star Log link or falls back to initials. Pages enforce access alone.
   const session = await getSession();
-  const canViewStarLog = await isStarLogViewer(session).catch(() => false);
+  const [canViewStarLog, profile] = session
+    ? await Promise.all([
+        isStarLogViewer(session).catch(() => false),
+        getLinkedEmployeeProfile(session.userId),
+      ])
+    : [false, null];
 
   return (
-    <StarLogAccessProvider canViewStarLog={canViewStarLog}>{children}</StarLogAccessProvider>
+    <ErpViewerProvider
+      viewer={{
+        canViewStarLog,
+        name: profile?.name ?? null,
+        avatarUrl: profile?.avatarUrl ?? null,
+      }}
+    >
+      {children}
+    </ErpViewerProvider>
   );
 }

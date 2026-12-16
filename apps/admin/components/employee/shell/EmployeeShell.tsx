@@ -14,6 +14,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import { employeeLogoutAction } from '@/actions/erp/employee-auth';
 import GiveStarModal from '@/components/erp/stars/GiveStarModal';
+import EmployeeAvatar from '@/components/ui/EmployeeAvatar';
 import { Icon } from '../icons';
 import { MOBILE_TABS, isActive, navFor } from './nav';
 import CommandPalette from './CommandPalette';
@@ -24,26 +25,12 @@ export interface ShellUser {
   role: string;
   freelancer: boolean;
   viaAdmin: boolean;
+  /** Slack profile photo (employees.avatar_url); null shows initials. */
+  avatarUrl?: string | null;
 }
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]!.toUpperCase())
-    .join('');
-}
-
-function Avatar({ name, size = 'h-9 w-9 text-xs' }: { name: string; size?: string }) {
-  return (
-    <span
-      aria-hidden='true'
-      className={`grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#12E5FE] via-[#6C92FF] to-[#C640FF] font-semibold text-white ${size}`}
-    >
-      {initials(name)}
-    </span>
-  );
+function Avatar({ user, size = 'h-9 w-9 text-xs' }: { user: ShellUser; size?: string }) {
+  return <EmployeeAvatar name={user.name} src={user.avatarUrl} className={size} />;
 }
 
 function LogoutButton({ className }: { className: string }) {
@@ -183,7 +170,7 @@ export default function EmployeeShell({
 
         <div className='border-t border-white/[0.06] p-3'>
           <div className='flex items-center gap-3 rounded-xl px-2 py-2'>
-            <Avatar name={user.name} />
+            <Avatar user={user} />
             <div className='min-w-0'>
               <p className='truncate text-sm font-medium'>{user.name}</p>
               <p className='truncate text-xs text-white/45'>
@@ -223,7 +210,7 @@ export default function EmployeeShell({
             />
           ) : (
             <button type='button' aria-label='Account and more' onClick={() => setMoreOpen(true)} className='rounded-full p-0.5'>
-              <Avatar name={user.name} size='h-8 w-8 text-[11px]' />
+              <Avatar user={user} size='h-8 w-8 text-[11px]' />
             </button>
           )}
         </div>
@@ -294,7 +281,7 @@ export default function EmployeeShell({
           <div className='absolute inset-x-0 bottom-0 animate-[sheetUp_.28s_cubic-bezier(.2,.8,.2,1)] rounded-t-3xl border-t border-white/10 bg-[#121219] px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3'>
             <span aria-hidden className='mx-auto mb-4 block h-1 w-10 rounded-full bg-white/15' />
             <div className='mb-4 flex items-center gap-3 px-2'>
-              <Avatar name={user.name} size='h-11 w-11 text-sm' />
+              <Avatar user={user} size='h-11 w-11 text-sm' />
               <div className='min-w-0'>
                 <p className='truncate font-semibold'>{user.name}</p>
                 <p className='truncate text-xs text-white/45'>

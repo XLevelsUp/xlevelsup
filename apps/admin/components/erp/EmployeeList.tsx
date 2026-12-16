@@ -18,6 +18,8 @@ import { getEmployeeCareerHistoryAction } from '@/actions/erp/employee-career';
 import { getEmployeePayrollHistoryAction } from '@/actions/erp/payroll';
 import type { EmployeePayrollHistoryRow } from '@/lib/erp/payroll';
 import DeleteConfirmButton from './DeleteConfirmButton';
+import SyncSlackPhotosButton from './SyncSlackPhotosButton';
+import EmployeeAvatar from '@/components/ui/EmployeeAvatar';
 import {
   PageHeader,
   PageTabs,
@@ -44,6 +46,8 @@ interface EmployeeListProps {
     employment_type?: string;
     search?: string;
   };
+  /** Admins only: shows "Sync photos from Slack". */
+  canSyncSlackPhotos?: boolean;
 }
 
 export default function EmployeeList({
@@ -51,6 +55,7 @@ export default function EmployeeList({
   employees,
   departments,
   initialFilters,
+  canSyncSlackPhotos = false,
 }: EmployeeListProps) {
   const router = useRouter();
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -257,9 +262,12 @@ export default function EmployeeList({
         title='Employees'
         description='Everyone on the team — their records, promotions, salary changes and payslips.'
         actions={
-          <button type='button' onClick={() => setShowCreateModal(true)} className={PRIMARY_ACTION_CLASS}>
-            + Add employee
-          </button>
+          <div className='flex flex-wrap gap-2'>
+            {canSyncSlackPhotos && <SyncSlackPhotosButton />}
+            <button type='button' onClick={() => setShowCreateModal(true)} className={PRIMARY_ACTION_CLASS}>
+              + Add employee
+            </button>
+          </div>
         }
       />
       <PageTabs label='Employee lists' active={group} tabs={EMPLOYEE_TABS} />
@@ -339,14 +347,19 @@ export default function EmployeeList({
                   <TableRow key={employee.id}>
                     <TableCell className='text-xs text-gray-500 tabular-nums'>{index + 1}</TableCell>
                     <TableCell className='min-w-48'>
-                      <p className='font-medium text-white'>{employee.name}</p>
-                      <p className='text-xs text-gray-500'>
-                        {employee.employee_id} · {employee.email}
-                      </p>
-                      <p className='text-xs text-gray-600'>
-                        Joined {formatDisplayDate(employee.joining_date)}
-                        {employee.date_of_birth && <> · DOB {formatDisplayDate(employee.date_of_birth)}</>}
-                      </p>
+                      <div className='flex items-start gap-3'>
+                        <EmployeeAvatar name={employee.name} src={employee.avatar_url} className='mt-0.5 h-9 w-9 text-xs' />
+                        <div className='min-w-0'>
+                          <p className='font-medium text-white'>{employee.name}</p>
+                          <p className='text-xs text-gray-500'>
+                            {employee.employee_id} · {employee.email}
+                          </p>
+                          <p className='text-xs text-gray-600'>
+                            Joined {formatDisplayDate(employee.joining_date)}
+                            {employee.date_of_birth && <> · DOB {formatDisplayDate(employee.date_of_birth)}</>}
+                          </p>
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell className='min-w-36'>
                       <p className='text-gray-300'>{employee.role}</p>
@@ -373,14 +386,17 @@ export default function EmployeeList({
               {employees.map((employee, index) => (
                 <li key={employee.id} className='p-4 min-w-0 border-b border-gray-800/70 @3xl:odd:border-r'>
                   <div className='flex items-start justify-between gap-3'>
-                    <div className='min-w-0'>
-                      <p className='font-semibold text-white [overflow-wrap:anywhere]'>
-                        <span className='mr-1.5 text-xs font-normal text-gray-500 tabular-nums'>{index + 1}.</span>
-                        {employee.name}
-                      </p>
-                      <p className='text-xs text-gray-500 [overflow-wrap:anywhere]'>
-                        {employee.employee_id} · {employee.email}
-                      </p>
+                    <div className='flex min-w-0 items-start gap-3'>
+                      <EmployeeAvatar name={employee.name} src={employee.avatar_url} className='h-10 w-10 text-xs' />
+                      <div className='min-w-0'>
+                        <p className='font-semibold text-white [overflow-wrap:anywhere]'>
+                          <span className='mr-1.5 text-xs font-normal text-gray-500 tabular-nums'>{index + 1}.</span>
+                          {employee.name}
+                        </p>
+                        <p className='text-xs text-gray-500 [overflow-wrap:anywhere]'>
+                          {employee.employee_id} · {employee.email}
+                        </p>
+                      </div>
                     </div>
                     <div className='shrink-0'>{renderStatus(employee)}</div>
                   </div>

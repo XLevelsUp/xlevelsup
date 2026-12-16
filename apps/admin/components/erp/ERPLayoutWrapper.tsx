@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { STAR_LOG_NAV_ITEM } from './starNav';
-import { useCanViewStarLog } from './StarLogAccessContext';
+import { useCanViewStarLog } from './ErpViewerContext';
 
 interface ERPLayoutWrapperProps {
   children: React.ReactNode;

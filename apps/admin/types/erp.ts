@@ -57,6 +57,9 @@ export interface Employee {
   // Marks the employees the approval flow treats as admins. Not yet read by
   // anything — the approval rules built on it come next.
   is_admin?: boolean;
+  // Slack profile photo URL, synced by lib/erp/slack-avatars.ts. Null or
+  // missing (column not migrated yet) shows initials.
+  avatar_url?: string | null;
   created_at: string;
   updated_at: string;
 }

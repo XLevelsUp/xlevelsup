@@ -96,8 +96,12 @@ export default async function EmployeeAttendancePage({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
           {/* Left — Clock In/Out + Attendance Records + Requests History */}
           <div className="min-w-0 space-y-4 lg:col-span-2 lg:space-y-6">
-            {/* Clock In / Clock Out */}
-            <ClockInOut employeeId={session.id} initialSummary={timeLogSummary} />
+            {/* Clock In / Clock Out. The card is h-full so it fills its slot on
+                the dashboard; this wrapper has no set height, so here it is only
+                as tall as its content instead of the whole stretched column. */}
+            <div>
+              <ClockInOut employeeId={session.id} initialSummary={timeLogSummary} />
+            </div>
 
             {/* Attendance Calendar / Table */}
             <div className="rounded-2xl border border-white/[0.07] bg-[#111118] p-4 md:p-6">

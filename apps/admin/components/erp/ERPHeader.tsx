@@ -10,6 +10,8 @@ import { useSensitiveData } from './SensitiveDataContext';
 import UpcomingEventsPanel from './UpcomingEventsPanel';
 import ChangeOwnPasswordForm from './ChangeOwnPasswordForm';
 import Modal from '@/components/ui/Modal';
+import EmployeeAvatar from '@/components/ui/EmployeeAvatar';
+import { useErpViewer } from './ErpViewerContext';
 
 interface ERPHeaderProps {
   userEmail: string;
@@ -28,6 +30,7 @@ export default function ERPHeader({
 }: ERPHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const viewer = useErpViewer();
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -139,10 +142,14 @@ export default function ERPHeader({
             onClick={() => setShowProfileDropdown(!showProfileDropdown)}
             className="flex items-center gap-3 px-3 py-1.5 rounded-lg hover:bg-gray-800/40 border border-transparent hover:border-gray-800/80 transition-all text-left group"
           >
-            {/* Custom styled avatar bubble */}
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan/30 to-purple/30 border border-cyan/40 flex items-center justify-center font-bold text-cyan text-sm">
-              {userEmail.charAt(0).toUpperCase()}
-            </div>
+            {/* Slack photo of the linked employee, else the first letter of the email */}
+            <EmployeeAvatar
+              name={viewer.name ?? userEmail}
+              src={viewer.avatarUrl}
+              initials={userEmail.charAt(0).toUpperCase()}
+              className="w-8 h-8 text-sm border border-cyan/40"
+              fallbackClassName="bg-gradient-to-tr from-cyan/30 to-purple/30 font-bold text-cyan"
+            />
             <div className="hidden sm:block">
               <p className="text-xs font-semibold text-gray-200 group-hover:text-cyan transition-colors truncate max-w-[120px]">
                 {userEmail}

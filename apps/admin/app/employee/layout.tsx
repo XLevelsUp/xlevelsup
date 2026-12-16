@@ -10,6 +10,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getEmployeeSession } from '@/lib/erp/employee-portal-auth';
+import { getEmployeeAvatarUrl } from '@/lib/erp/employee-avatars';
 import { getTodaysBirthdays, getTodaysWorkAnniversaries } from '@/lib/erp/employees';
 import { getTodaysFestival } from '@/lib/erp/holidays';
 import { getTodayIST } from '@/lib/erp/utils';
@@ -60,6 +61,8 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
     role: session.role,
     freelancer,
     viaAdmin: !!session.viaAdminSession,
+    // Never fails: no photo just means initials (see lib/erp/employee-avatars).
+    avatarUrl: await getEmployeeAvatarUrl(session.id),
   };
 
   // Freelancers (attendance-only portal) skip celebration banners.
