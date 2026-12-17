@@ -10,7 +10,8 @@
 import { Fragment, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Table, TableRow, TableCell } from './Table';
+import { Table, TableRow, TableCell, SortSelect } from './Table';
+import { useTableSort } from './useTableSort';
 import MonthPicker from './MonthPicker';
 import SensitiveValue from './SensitiveValue';
 import { StatTile } from './charts/FinanceCharts';
@@ -311,6 +312,19 @@ export default function PayrollPreview({ month, rows, workingDayCount }: Payroll
 
   const isOpen = (row: PayrollPreviewRow) => hasDays(row) && openIds.has(row.employee.id);
 
+  // Default order is by state (needs attention first); a header sort
+  // replaces it, and clearing the sort brings it back.
+  const daysOf = (row: PayrollPreviewRow) =>
+    row.outcome === 'skipped' ? null : (row.outcome === 'generated' ? row.saved : row.calculation).payable_days;
+  const { rows: displayRows, sort, setSort, sortProps } = useTableSort(sorted, {
+    employee: (r) => r.employee.name,
+    days: { value: daysOf, firstDirection: 'desc' },
+    salary: { value: salaryOf, firstDirection: 'desc' },
+    loss: { value: lossOf, firstDirection: 'desc' },
+    net: { value: (r) => netOf(r), firstDirection: 'desc' },
+    status: (r) => STATE_ORDER.indexOf(stateOf(r)),
+  });
+
   return (
     <div className='@container pb-20'>
       <PageHeader
@@ -390,8 +404,19 @@ export default function PayrollPreview({ month, rows, workingDayCount }: Payroll
           <>
             {/* Wide containers: the table. */}
             <div className='hidden @min-[60rem]:block'>
-              <Table compact headers={['Employee', 'Payable days', 'Salary', 'Loss of pay', 'Net pay', 'Status']}>
-                {sorted.map((row) => (
+              <Table
+                compact
+                {...sortProps}
+                headers={[
+                  { label: 'Employee', sortKey: 'employee' },
+                  { label: 'Payable days', sortKey: 'days' },
+                  { label: 'Salary', sortKey: 'salary' },
+                  { label: 'Loss of pay', sortKey: 'loss' },
+                  { label: 'Net pay', sortKey: 'net' },
+                  { label: 'Status', sortKey: 'status' },
+                ]}
+              >
+                {displayRows.map((row) => (
                   <Fragment key={row.employee.id}>
                     <TableRow>
                       <TableCell className='min-w-48'>{renderEmployee(row)}</TableCell>
@@ -420,8 +445,21 @@ export default function PayrollPreview({ month, rows, workingDayCount }: Payroll
             </div>
 
             {/* Narrow containers: one card per employee. */}
+            <div className='@min-[60rem]:hidden border-b border-gray-800/70 p-3'>
+              <SortSelect
+                sort={sort}
+                onChange={setSort}
+                columns={[
+                  { key: 'employee', label: 'Employee' },
+                  { key: 'net', label: 'Net pay' },
+                  { key: 'loss', label: 'Loss of pay' },
+                  { key: 'days', label: 'Payable days' },
+                  { key: 'status', label: 'Status' },
+                ]}
+              />
+            </div>
             <ul className='@min-[60rem]:hidden grid grid-cols-1 -mb-px'>
-              {sorted.map((row) => (
+              {displayRows.map((row) => (
                 <li key={row.employee.id} className='p-4 min-w-0 border-b border-gray-800/70'>
                   <div className='flex items-start justify-between gap-3'>
                     {renderEmployee(row)}

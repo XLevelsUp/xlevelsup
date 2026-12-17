@@ -12,6 +12,17 @@ import type { AttendanceWithChangeRequest, TimeLog } from '@/types/erp';
 import type { CompanyHoliday } from '@/lib/erp/holidays';
 import { formatDuration } from '@/lib/erp/utils';
 import Spinner from '@/components/ui/Spinner';
+import { SortableHeaderCell, SortStatus } from '@/components/erp/Table';
+import { useTableSort } from '@/components/erp/useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
+
+const RECORD_HEADERS = [
+  { label: 'Date', sortKey: 'date', align: 'left' },
+  { label: 'Status', sortKey: 'status', align: 'left' },
+  { label: 'Clock In / Out', sortKey: 'clockIn', align: 'left' },
+  { label: 'Notes', align: 'left' },
+  { label: 'Action', align: 'center' },
+] as const;
 
 interface AttendanceRecordsTableProps {
   records: AttendanceWithChangeRequest[];
@@ -243,6 +254,25 @@ export default function AttendanceRecordsTable({
     if (tableFilter === 'all') return true;
     return record.status === tableFilter;
   });
+
+  const statusOrder = Object.keys(statusStyles);
+  const { rows: sortedRecords, sortProps } = useTableSort(filteredRecords, {
+    date: { value: (r) => dateSortValue(r.date?.split('T')[0]), firstDirection: 'desc' },
+    status: (r) => {
+      const index = statusOrder.indexOf(r.status);
+      return index === -1 ? null : index;
+    },
+    // Time of day of the first clock-in, so late starts sort together; days
+    // with no sessions go last.
+    clockIn: (r) => {
+      const logs = timeLogsMap.get(r.date?.split('T')[0] ?? '') ?? [];
+      const times = logs.map((l) => new Date(l.clock_in_time)).filter((d) => !Number.isNaN(d.getTime()));
+      if (times.length === 0) return null;
+      const first = times.reduce((a, b) => (a < b ? a : b));
+      return first.getHours() * 60 + first.getMinutes();
+    },
+  });
+  const sortedLabel = RECORD_HEADERS.find((h) => 'sortKey' in h && h.sortKey === sortProps.sort?.key)?.label;
 
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -641,18 +671,26 @@ export default function AttendanceRecordsTable({
                 </p>
               </div>
             ) : (
+              <>
+              <SortStatus label={sortedLabel} sort={sortProps.sort} sortFailed={sortProps.sortFailed} />
               <table className='w-full text-sm'>
                 <thead>
-                  <tr className='border-b border-gray-800 text-gray-400'>
-                    <th className='text-left py-3 px-2 font-medium'>Date</th>
-                    <th className='text-left py-3 px-2 font-medium'>Status</th>
-                    <th className='text-left py-3 px-2 font-medium'>Clock In / Out</th>
-                    <th className='text-left py-3 px-2 font-medium'>Notes</th>
-                    <th className='text-center py-3 px-2 font-medium'>Action</th>
+                  <tr className='border-b border-gray-800 text-gray-400 select-none'>
+                    {RECORD_HEADERS.map((h) => (
+                      <SortableHeaderCell
+                        key={h.label}
+                        label={h.label}
+                        sortKey={'sortKey' in h ? h.sortKey : undefined}
+                        sort={sortProps.sort}
+                        onSort={sortProps.onSort}
+                        align={h.align}
+                        className='py-3 px-2 font-medium'
+                      />
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredRecords.map((record) => {
+                  {sortedRecords.map((record) => {
                     const dateStr = record.date?.split('T')[0];
                     const dayLogs = timeLogsMap.get(dateStr) || [];
                     const isExpanded = !!expandedRows[record.id];
@@ -801,6 +839,7 @@ export default function AttendanceRecordsTable({
                   })}
                 </tbody>
               </table>
+              </>
             )}
           </div>
         </div>

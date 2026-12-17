@@ -12,7 +12,9 @@ import { toast } from '@/lib/toast';
 import { confirmDialog } from '@/components/ui/ConfirmDialog';
 import Modal from '@/components/ui/Modal';
 import LeaveCalendar from './LeaveCalendar';
-import { Table, TableRow, TableCell } from './Table';
+import { Table, TableRow, TableCell, SortSelect } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import { PageHeader, StatusChips, SECONDARY_ACTION_CLASS, ROW_ACTION_CLASS } from './PageChrome';
 import { formatDateSpan } from '@/lib/erp/utils';
 
@@ -57,6 +59,16 @@ export default function LeaveManagementTable({
   const filteredRequests = requests.filter(
     (req) => filterStatus === 'all' || req.status === filterStatus,
   );
+
+  // Status in review order: what still needs a decision first.
+  const STATUS_ORDER: Record<string, number> = { pending: 0, approved: 1, rejected: 2, cancelled: 3 };
+  const { rows: sortedRequests, sort, setSort, sortProps } = useTableSort(filteredRequests, {
+    employee: (r) => r.employee_name,
+    type: (r) => getLeaveTypeLabel(r.leave_type),
+    dates: { value: (r) => dateSortValue(r.start_date), firstDirection: 'desc' },
+    days: { value: (r) => Number(r.total_days), firstDirection: 'desc' },
+    status: (r) => STATUS_ORDER[r.status] ?? 99,
+  });
 
   const handleReview = async (
     status: 'approved' | 'rejected',
@@ -211,8 +223,19 @@ export default function LeaveManagementTable({
             <>
               {/* Wide containers: the table. */}
               <div className='hidden @min-[44rem]:block'>
-                <Table compact headers={['Employee', 'Leave Type', 'Dates', 'Days', 'Status', 'Action']}>
-                  {filteredRequests.map((request) => (
+                <Table
+                  compact
+                  {...sortProps}
+                  headers={[
+                    { label: 'Employee', sortKey: 'employee' },
+                    { label: 'Leave Type', sortKey: 'type' },
+                    { label: 'Dates', sortKey: 'dates' },
+                    { label: 'Days', sortKey: 'days' },
+                    { label: 'Status', sortKey: 'status' },
+                    'Action',
+                  ]}
+                >
+                  {sortedRequests.map((request) => (
                     <TableRow key={request.id}>
                       <TableCell className='min-w-40'>
                         <p className='font-medium text-white'>{request.employee_name}</p>
@@ -237,8 +260,20 @@ export default function LeaveManagementTable({
               </div>
 
               {/* Narrow containers: one card per request. */}
+              <div className='@min-[44rem]:hidden border-b border-gray-800/70 p-3'>
+                <SortSelect
+                  sort={sort}
+                  onChange={setSort}
+                  columns={[
+                    { key: 'dates', label: 'Dates' },
+                    { key: 'employee', label: 'Employee' },
+                    { key: 'status', label: 'Status' },
+                    { key: 'days', label: 'Days' },
+                  ]}
+                />
+              </div>
               <ul className='@min-[44rem]:hidden'>
-                {filteredRequests.map((request) => (
+                {sortedRequests.map((request) => (
                   <li key={request.id} className='p-4 min-w-0 border-b border-gray-800/70 last:border-b-0'>
                     <div className='flex items-start justify-between gap-3'>
                       <div className='min-w-0'>

@@ -17,12 +17,16 @@ import type { EmployeePayrollHistoryRow } from '@/lib/erp/payroll';
 import { formatCurrency } from '@/lib/erp/utils';
 import { openPayrollPayslip } from './PayrollManager';
 import SensitiveValue from './SensitiveValue';
+import { SortableHeaderCell, SortStatus } from './Table';
+import { useTableSort } from './useTableSort';
 
 const STATUS_BADGE: Record<EmployeePayrollHistoryRow['status'], { label: string; className: string }> = {
   draft: { label: 'Draft', className: 'bg-gray-500/10 text-gray-300 border-gray-500/30' },
   approved: { label: 'Approved', className: 'bg-green-500/10 text-green-300 border-green-500/30' },
   paid: { label: 'Finalized', className: 'bg-blue-500/10 text-blue-300 border-blue-500/30' },
 };
+
+const STATUS_ORDER: EmployeePayrollHistoryRow['status'][] = ['draft', 'approved', 'paid'];
 
 function shortMonth(month: string): string {
   const [year, m] = month.split('-').map(Number);
@@ -38,6 +42,23 @@ export default function AdminEmployeePayslips({
   onChanged?: () => void;
 }) {
   const [busyId, setBusyId] = useState<number | null>(null);
+  const { rows: sortedHistory, sortProps } = useTableSort(history, {
+    // 'YYYY-MM' strings sort chronologically as text.
+    month: { value: (r) => r.month, firstDirection: 'desc' },
+    gross: { value: (r) => r.total_earnings, firstDirection: 'desc' },
+    deductions: { value: (r) => r.total_deductions, firstDirection: 'desc' },
+    net: { value: (r) => r.net_salary, firstDirection: 'desc' },
+    status: (r) => STATUS_ORDER.indexOf(r.status),
+  });
+  const headers = [
+    { label: 'Month', sortKey: 'month', className: 'py-2 pr-3 font-medium' },
+    { label: 'Gross', sortKey: 'gross', align: 'right', className: 'py-2 px-3 font-medium' },
+    { label: 'Deductions', sortKey: 'deductions', align: 'right', className: 'py-2 px-3 font-medium' },
+    { label: 'Net', sortKey: 'net', align: 'right', className: 'py-2 px-3 font-medium' },
+    { label: 'Status', sortKey: 'status', className: 'py-2 px-3 font-medium' },
+    { label: 'Action', align: 'right', className: 'py-2 pl-3 font-medium' },
+  ] as const;
+  const sortedLabel = headers.find((h) => 'sortKey' in h && h.sortKey === sortProps.sort?.key)?.label;
 
   const handleView = async (row: EmployeePayrollHistoryRow) => {
     setBusyId(row.payroll_id);
@@ -73,19 +94,25 @@ export default function AdminEmployeePayslips({
 
   return (
     <div className='overflow-x-auto'>
+      <SortStatus label={sortedLabel} sort={sortProps.sort} sortFailed={sortProps.sortFailed} />
       <table className='w-full text-sm'>
         <thead>
-          <tr className='text-left text-xs uppercase tracking-wider text-gray-500 border-b border-gray-800'>
-            <th className='py-2 pr-3 font-medium'>Month</th>
-            <th className='py-2 px-3 font-medium text-right'>Gross</th>
-            <th className='py-2 px-3 font-medium text-right'>Deductions</th>
-            <th className='py-2 px-3 font-medium text-right'>Net</th>
-            <th className='py-2 px-3 font-medium'>Status</th>
-            <th className='py-2 pl-3 font-medium text-right'>Action</th>
+          <tr className='text-left text-xs uppercase tracking-wider text-gray-500 border-b border-gray-800 select-none'>
+            {headers.map((h) => (
+              <SortableHeaderCell
+                key={h.label}
+                label={h.label}
+                sortKey={'sortKey' in h ? h.sortKey : undefined}
+                sort={sortProps.sort}
+                onSort={sortProps.onSort}
+                align={'align' in h ? h.align : 'left'}
+                className={h.className}
+              />
+            ))}
           </tr>
         </thead>
         <tbody className='divide-y divide-gray-800'>
-          {history.map((row) => {
+          {sortedHistory.map((row) => {
             const badge = STATUS_BADGE[row.status];
             const busy = busyId === row.payroll_id;
             const isPaid = row.status === 'paid';

@@ -8,7 +8,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from '@/lib/toast';
-import { Table, TableRow, TableCell } from './Table';
+import { Table, TableRow, TableCell, SortSelect } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import SensitiveValue from './SensitiveValue';
@@ -156,6 +158,19 @@ export default function SalaryStructureManager({
 
   const gross = sumBreakdown(breakdown);
 
+  // "Not configured" employees have no figures, so they sort last.
+  const structureOf = (e: Employee) => currentStructureByEmployeeId[e.id];
+  const { rows: sortedEmployees, sort, setSort, sortProps } = useTableSort(employees, {
+    employee: (e) => e.name,
+    department: (e) => e.department,
+    gross: { value: (e) => structureOf(e)?.gross_salary ?? null, firstDirection: 'desc' },
+    basic_salary: { value: (e) => structureOf(e)?.basic_salary ?? null, firstDirection: 'desc' },
+    hra: { value: (e) => structureOf(e)?.hra ?? null, firstDirection: 'desc' },
+    special_allowance: { value: (e) => structureOf(e)?.special_allowance ?? null, firstDirection: 'desc' },
+    other_allowance: { value: (e) => structureOf(e)?.other_allowance ?? null, firstDirection: 'desc' },
+    effective: { value: (e) => dateSortValue(structureOf(e)?.effective_from), firstDirection: 'desc' },
+  });
+
   const renderRowActions = (employee: Employee, asChip = false) => {
     const linkClass = asChip
       ? `${ROW_ACTION_CLASS} bg-cyan/10 text-cyan border-cyan/30 hover:bg-cyan/20`
@@ -199,9 +214,17 @@ export default function SalaryStructureManager({
             <div className='hidden @min-[61rem]:block'>
               <Table
                 compact
-                headers={['Employee', 'Department', 'Monthly Gross', 'Basic', 'HRA', 'Special', 'Other', 'Effective From', 'Actions']}
+                {...sortProps}
+                headers={[
+                  { label: 'Employee', sortKey: 'employee' },
+                  { label: 'Department', sortKey: 'department' },
+                  { label: 'Monthly Gross', sortKey: 'gross' },
+                  ...SALARY_COMPONENTS.map(({ key, label }) => ({ label, sortKey: key })),
+                  { label: 'Effective From', sortKey: 'effective' },
+                  'Actions',
+                ]}
               >
-                {employees.map((employee) => {
+                {sortedEmployees.map((employee) => {
                   const current = currentStructureByEmployeeId[employee.id];
                   return (
                     <TableRow key={employee.id}>
@@ -243,8 +266,20 @@ export default function SalaryStructureManager({
             </div>
 
             {/* Narrow containers: one card per employee. */}
+            <div className='@min-[61rem]:hidden border-b border-gray-800/70 p-3'>
+              <SortSelect
+                sort={sort}
+                onChange={setSort}
+                columns={[
+                  { key: 'employee', label: 'Name' },
+                  { key: 'gross', label: 'Monthly gross' },
+                  { key: 'department', label: 'Department' },
+                  { key: 'effective', label: 'Effective from' },
+                ]}
+              />
+            </div>
             <ul className='@min-[61rem]:hidden grid grid-cols-1 @3xl:grid-cols-2 -mb-px'>
-              {employees.map((employee) => {
+              {sortedEmployees.map((employee) => {
                 const current = currentStructureByEmployeeId[employee.id];
                 return (
                   <li key={employee.id} className='p-4 min-w-0 border-b border-gray-800/70 @3xl:odd:border-r'>

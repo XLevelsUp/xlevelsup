@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Table, TableRow, TableCell } from './Table';
+import { Table, TableRow, TableCell, SortSelect } from './Table';
+import { useTableSort } from './useTableSort';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import { DeleteIcon } from './ActionIcons';
@@ -289,6 +290,20 @@ export default function PayrollManager({
       toast.error(result.error || 'Failed to update deductions');
     }
   };
+
+  // Status in run order (draft → approved → paid).
+  const stageIndex = (status: string) => {
+    const i = RUN_STAGES.findIndex((s) => s.id === status);
+    return i === -1 ? null : i;
+  };
+  const { rows: sortedPayroll, sort, setSort, sortProps } = useTableSort(payroll, {
+    employee: (r) => r.employee_name,
+    department: (r) => r.employee_department,
+    days: { value: (r) => Number(r.payable_days), firstDirection: 'desc' },
+    gross: { value: (r) => Number(r.gross_salary), firstDirection: 'desc' },
+    net: { value: (r) => Number(r.net_salary), firstDirection: 'desc' },
+    status: (r) => stageIndex(r.status),
+  });
 
   const totalPayable = payroll.reduce((sum, p) => sum + p.net_salary, 0);
   const totalStructuredDeductionsOf = (record: PayrollWithEmployee) =>
@@ -585,8 +600,20 @@ export default function PayrollManager({
             {/* Wide containers: the table. Working and payable days share one
                 "Days" column ("20.0 of 20"), which keeps it to seven. */}
             <div className={`hidden @min-[60rem]:block`}>
-              <Table compact headers={['Employee', 'Department', 'Days', 'Gross', 'Net', 'Status', 'Actions']}>
-                {payroll.map((record) => (
+              <Table
+                compact
+                {...sortProps}
+                headers={[
+                  { label: 'Employee', sortKey: 'employee' },
+                  { label: 'Department', sortKey: 'department' },
+                  { label: 'Days', sortKey: 'days' },
+                  { label: 'Gross', sortKey: 'gross' },
+                  { label: 'Net', sortKey: 'net' },
+                  { label: 'Status', sortKey: 'status' },
+                  'Actions',
+                ]}
+              >
+                {sortedPayroll.map((record) => (
                   <TableRow key={record.id}>
                     <TableCell className='min-w-40'>{renderEmployee(record)}</TableCell>
                     <TableCell className='whitespace-nowrap'>{record.employee_department}</TableCell>
@@ -611,8 +638,21 @@ export default function PayrollManager({
             {/* Narrow containers: one card per employee — who and their net
                 pay on top, days and gross beneath, every table action in a
                 wrapping footer. Two-up once there's room. */}
+            <div className='@min-[60rem]:hidden border-b border-gray-800/70 p-3'>
+              <SortSelect
+                sort={sort}
+                onChange={setSort}
+                columns={[
+                  { key: 'employee', label: 'Employee' },
+                  { key: 'net', label: 'Net pay' },
+                  { key: 'gross', label: 'Gross' },
+                  { key: 'days', label: 'Payable days' },
+                  { key: 'status', label: 'Status' },
+                ]}
+              />
+            </div>
             <ul className={`@min-[60rem]:hidden grid grid-cols-1 @3xl:grid-cols-2 -mb-px`}>
-              {payroll.map((record) => (
+              {sortedPayroll.map((record) => (
                 <li key={record.id} className='p-4 min-w-0 border-b border-gray-800/70 @3xl:odd:border-r'>
                   <div className='flex items-start justify-between gap-3'>
                     <div className='min-w-0'>

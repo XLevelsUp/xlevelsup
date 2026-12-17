@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Table, TableRow, TableCell } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import ExpenseForm from './ExpenseForm';
@@ -99,6 +101,18 @@ export default function ExpenseManager({
       toast.error(result.error || 'Failed to mark as reimbursed');
     }
   };
+
+  // Status in workflow order rather than alphabetical.
+  const STATUS_ORDER: Record<string, number> = { pending: 0, approved: 1, paid: 2, rejected: 3 };
+  const { rows: sortedExpenses, sortProps } = useTableSort(expenses, {
+    date: { value: (e) => dateSortValue(e.date), firstDirection: 'desc' },
+    category: (e) => e.category,
+    amount: { value: (e) => Number(e.amount), firstDirection: 'desc' },
+    paidBy: (e) => e.paid_by,
+    description: (e) => e.description,
+    status: (e) => STATUS_ORDER[e.status] ?? 99,
+    reimbursement: (e) => (e.reimbursed ? 2 : e.paid_by === 'Company' ? null : 1),
+  });
 
   const totalAmount = expenses.reduce((sum, e) => sum + e.amount, 0);
   const pendingAmount = expenses
@@ -345,18 +359,19 @@ export default function ExpenseManager({
           </div>
         ) : (
           <Table
+            {...sortProps}
             headers={[
-              'Date',
-              'Category',
-              'Amount',
-              'Paid By',
-              'Description',
-              'Status',
-              'Reimbursement',
+              { label: 'Date', sortKey: 'date' },
+              { label: 'Category', sortKey: 'category' },
+              { label: 'Amount', sortKey: 'amount' },
+              { label: 'Paid By', sortKey: 'paidBy' },
+              { label: 'Description', sortKey: 'description' },
+              { label: 'Status', sortKey: 'status' },
+              { label: 'Reimbursement', sortKey: 'reimbursement' },
               'Actions',
             ]}
           >
-            {expenses.map((expense) => (
+            {sortedExpenses.map((expense) => (
               <TableRow key={expense.id}>
                 <TableCell>{formatDisplayDate(expense.date)}</TableCell>
                 <TableCell>

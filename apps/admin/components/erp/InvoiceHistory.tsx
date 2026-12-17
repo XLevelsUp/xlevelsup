@@ -3,7 +3,9 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from '@/lib/toast';
-import { Table, TableRow, TableCell } from './Table';
+import { Table, TableRow, TableCell, SortSelect } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import MonthPicker from './MonthPicker';
 import InvoiceReceiptModal from './InvoiceReceiptModal';
 import InvoiceEditModal from './InvoiceEditModal';
@@ -58,6 +60,15 @@ export default function InvoiceHistory({ orders, initialMonth }: InvoiceHistoryP
         order.invoice_number.toLowerCase().includes(query),
     );
   }, [orders, search]);
+
+  // Sorts the whole filtered list (table and phone cards share it).
+  const { rows: sortedOrders, sort, setSort, sortProps } = useTableSort(filteredOrders, {
+    invoice: (o) => o.invoice_number,
+    client: (o) => o.client_name,
+    date: { value: (o) => dateSortValue(o.created_at), firstDirection: 'desc' },
+    payment: (o) => PAYMENT_METHOD_LABELS[o.payment_method] || o.payment_method,
+    amount: { value: (o) => Number(o.grand_total), firstDirection: 'desc' },
+  });
 
   const totalForMonth = useMemo(
     () => filteredOrders.reduce((sum, order) => sum + Number(order.grand_total || 0), 0),
@@ -193,8 +204,19 @@ export default function InvoiceHistory({ orders, initialMonth }: InvoiceHistoryP
             {/* Wide containers: the table — six short columns, so it fits
                 from a fairly narrow container. */}
             <div className="hidden @3xl:block">
-              <Table compact headers={['Invoice #', 'Client', 'Date', 'Payment', 'Amount', 'Actions']}>
-                {filteredOrders.map((order) => (
+              <Table
+                compact
+                {...sortProps}
+                headers={[
+                  { label: 'Invoice #', sortKey: 'invoice' },
+                  { label: 'Client', sortKey: 'client' },
+                  { label: 'Date', sortKey: 'date' },
+                  { label: 'Payment', sortKey: 'payment' },
+                  { label: 'Amount', sortKey: 'amount' },
+                  'Actions',
+                ]}
+              >
+                {sortedOrders.map((order) => (
                   <TableRow key={order.id}>
                     <TableCell className="font-medium text-white whitespace-nowrap tabular-nums">{order.invoice_number}</TableCell>
                     <TableCell className="min-w-40">{order.client_name}</TableCell>
@@ -218,8 +240,20 @@ export default function InvoiceHistory({ orders, initialMonth }: InvoiceHistoryP
             {/* Narrow containers: one card per invoice — the invoice number
                 kept on one line (it used to break into three), client and
                 amount beside it, actions in reach. */}
+            <div className="@3xl:hidden border-b border-gray-800/70 p-3">
+              <SortSelect
+                sort={sort}
+                onChange={setSort}
+                columns={[
+                  { key: 'date', label: 'Date' },
+                  { key: 'amount', label: 'Amount' },
+                  { key: 'client', label: 'Client' },
+                  { key: 'invoice', label: 'Invoice #' },
+                ]}
+              />
+            </div>
             <ul className="@3xl:hidden">
-              {filteredOrders.map((order) => (
+              {sortedOrders.map((order) => (
                 <li key={order.id} className="p-4 min-w-0 border-b border-gray-800/70 last:border-b-0">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

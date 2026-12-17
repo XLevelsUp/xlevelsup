@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Table, TableRow, TableCell } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import ClientFinanceForm from './ClientFinanceForm';
@@ -132,6 +134,23 @@ export default function ClientFinanceManager({
   };
 
   const allCategories = [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES];
+
+  // Pending mirrors the Pending cell: the balance, or the whole amount
+  // while unpaid; nothing pending sorts last.
+  const pendingOf = (t: (typeof transactions)[number]) =>
+    t.pending_amount != null && t.pending_amount > 0 ? t.pending_amount : t.payment_status === 'pending' ? t.amount : null;
+  const STATUS_ORDER: Record<string, number> = { pending: 0, advance: 1, completed: 2, cancelled: 3 };
+  const { rows: sortedTransactions, sortProps } = useTableSort(transactions, {
+    date: { value: (t) => dateSortValue(t.transaction_date), firstDirection: 'desc' },
+    type: (t) => t.type,
+    client: (t) => t.client_name,
+    project: (t) => t.project_name,
+    category: (t) => t.category,
+    amount: { value: (t) => (t.type === 'income' ? 1 : -1) * Number(t.amount), firstDirection: 'desc' },
+    advance: { value: (t) => t.advance_amount || null, firstDirection: 'desc' },
+    pending: { value: pendingOf, firstDirection: 'desc' },
+    status: (t) => STATUS_ORDER[t.payment_status] ?? 99,
+  });
 
   return (
     <div>
@@ -378,20 +397,21 @@ export default function ClientFinanceManager({
           </div>
         ) : (
           <Table
+            {...sortProps}
             headers={[
-              'Date',
-              'Type',
-              'Client / Ref #',
-              'Project',
-              'Category',
-              'Amount',
-              'Advance',
-              'Pending',
-              'Status',
+              { label: 'Date', sortKey: 'date' },
+              { label: 'Type', sortKey: 'type' },
+              { label: 'Client / Ref #', sortKey: 'client' },
+              { label: 'Project', sortKey: 'project' },
+              { label: 'Category', sortKey: 'category' },
+              { label: 'Amount', sortKey: 'amount' },
+              { label: 'Advance', sortKey: 'advance' },
+              { label: 'Pending', sortKey: 'pending' },
+              { label: 'Status', sortKey: 'status' },
               'Actions',
             ]}
           >
-            {transactions.map((transaction) => (
+            {sortedTransactions.map((transaction) => (
               <TableRow key={transaction.id}>
                 <TableCell>
                   {formatDisplayDate(transaction.transaction_date)}

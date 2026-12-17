@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Table, TableRow, TableCell } from './Table';
+import { Table, TableRow, TableCell, SortSelect } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import Modal from '@/components/ui/Modal';
 import AttendanceForm from './AttendanceForm';
 import BulkAttendanceForm from './BulkAttendanceForm';
@@ -282,6 +284,16 @@ export default function AttendanceManager({
     { id: 'leave-report', label: 'Leave report' },
   ];
 
+  // Sorts the month's (or full history's) records; table and cards share it.
+  // Status follows the same order as the calendar legend (STATUS_ORDER).
+  const hoursFor = (r: (typeof attendance)[number]) => hoursWorkedByKey.get(`${r.employee_id}_${r.date.split('T')[0]}`) ?? null;
+  const { rows: sortedAttendance, sort, setSort, sortProps } = useTableSort(attendance, {
+    date: { value: (r) => dateSortValue(r.date.split('T')[0]), firstDirection: 'desc' },
+    employee: (r) => employeeMap.get(r.employee_id)?.name,
+    status: (r) => (STATUS_ORDER.includes(r.status) ? STATUS_ORDER.indexOf(r.status) : null),
+    hours: { value: hoursFor, firstDirection: 'desc' },
+  });
+
   return (
     <div className='@container pb-20'>
       <PageHeader
@@ -471,8 +483,19 @@ export default function AttendanceManager({
               {/* Wide containers: the table — department rides under the
                   employee's name, which keeps it to six columns. */}
               <div className='hidden @min-[48rem]:block'>
-                <Table compact headers={['Date', 'Employee', 'Status', 'Hours Worked', 'Notes', '']}>
-                  {attendance.map((record) => {
+                <Table
+                  compact
+                  {...sortProps}
+                  headers={[
+                    { label: 'Date', sortKey: 'date' },
+                    { label: 'Employee', sortKey: 'employee' },
+                    { label: 'Status', sortKey: 'status' },
+                    { label: 'Hours Worked', sortKey: 'hours' },
+                    'Notes',
+                    '',
+                  ]}
+                >
+                  {sortedAttendance.map((record) => {
                     const employee = employeeMap.get(record.employee_id);
                     const hoursWorked = hoursWorkedByKey.get(`${record.employee_id}_${record.date.split('T')[0]}`);
                     return (
@@ -503,8 +526,20 @@ export default function AttendanceManager({
               </div>
 
               {/* Narrow containers: one card per record. */}
+              <div className='@min-[48rem]:hidden border-b border-gray-800/70 p-3'>
+                <SortSelect
+                  sort={sort}
+                  onChange={setSort}
+                  columns={[
+                    { key: 'date', label: 'Date' },
+                    { key: 'employee', label: 'Employee' },
+                    { key: 'status', label: 'Status' },
+                    { key: 'hours', label: 'Hours worked' },
+                  ]}
+                />
+              </div>
               <ul className='@min-[48rem]:hidden grid grid-cols-1 @md:grid-cols-2 -mb-px'>
-                {attendance.map((record) => {
+                {sortedAttendance.map((record) => {
                   const employee = employeeMap.get(record.employee_id);
                   const hoursWorked = hoursWorkedByKey.get(`${record.employee_id}_${record.date.split('T')[0]}`);
                   return (
@@ -822,22 +857,7 @@ export default function AttendanceManager({
                     </p>
                   ) : (
                     <div className='mt-3'>
-                      <Table compact headers={['Employee', 'Requests', 'Days used']}>
-                        {summaryRows.map((row) => (
-                          <TableRow key={row.employeeIdDisplay}>
-                            <TableCell>
-                              <p className='font-medium text-white'>{row.name}</p>
-                              <p className='text-xs text-gray-500'>
-                                {row.employeeIdDisplay} · {row.department}
-                              </p>
-                            </TableCell>
-                            <TableCell className='tabular-nums'>{row.count}</TableCell>
-                            <TableCell>
-                              <span className='font-semibold text-blue-400 tabular-nums'>{row.totalDays}</span>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </Table>
+                      <LeaveSummaryTable rows={summaryRows} />
                     </div>
                   )}
                 </div>
@@ -914,5 +934,48 @@ export default function AttendanceManager({
         />
       </Modal>
     </div>
+  );
+}
+
+interface LeaveSummaryRow {
+  name: string;
+  employeeIdDisplay: string;
+  department: string;
+  totalDays: number;
+  count: number;
+}
+
+/** "Leave used by employee": arrives most days first; any column re-sorts it. */
+function LeaveSummaryTable({ rows }: { rows: LeaveSummaryRow[] }) {
+  const { rows: sorted, sortProps } = useTableSort(rows, {
+    employee: (r) => r.name,
+    requests: { value: (r) => r.count, firstDirection: 'desc' },
+    days: { value: (r) => r.totalDays, firstDirection: 'desc' },
+  });
+  return (
+    <Table
+      compact
+      {...sortProps}
+      headers={[
+        { label: 'Employee', sortKey: 'employee' },
+        { label: 'Requests', sortKey: 'requests' },
+        { label: 'Days used', sortKey: 'days' },
+      ]}
+    >
+      {sorted.map((row) => (
+        <TableRow key={row.employeeIdDisplay}>
+          <TableCell>
+            <p className='font-medium text-white'>{row.name}</p>
+            <p className='text-xs text-gray-500'>
+              {row.employeeIdDisplay} · {row.department}
+            </p>
+          </TableCell>
+          <TableCell className='tabular-nums'>{row.count}</TableCell>
+          <TableCell>
+            <span className='font-semibold text-blue-400 tabular-nums'>{row.totalDays}</span>
+          </TableCell>
+        </TableRow>
+      ))}
+    </Table>
   );
 }

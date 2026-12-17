@@ -1,5 +1,5 @@
 /**
- * GET /api/erp/stars/export?month=YYYY-MM&giver=<id>&receiver=<id>
+ * GET /api/erp/stars/export?month=YYYY-MM&giver=<id>&receiver=<id>&sort=when|giver|receiver&dir=asc|desc
  *
  * The Star Log as CSV — only for the admin login linked to
  * STAR_LOG_VIEWER_EMPLOYEE_ID. It contains givers and reasons, so it checks
@@ -12,7 +12,7 @@ import { getSession } from '@/lib/auth';
 import { isStarLogViewer } from '@/lib/erp/approver';
 import { getStarLogForExport } from '@/lib/erp/stars';
 import { toCsv } from '@/lib/erp/stars-rules';
-import { parseStarLogFilters } from '@/lib/erp/star-log-params';
+import { parseStarLogFilters, parseStarLogSort } from '@/lib/erp/star-log-params';
 
 export async function GET(request: NextRequest) {
   const session = await getSession();
@@ -37,7 +37,8 @@ export async function GET(request: NextRequest) {
   });
 
   try {
-    const entries = await getStarLogForExport(filters);
+    // Same order as the Star Log page the export was started from.
+    const entries = await getStarLogForExport(filters, parseStarLogSort({ sort: sp.get('sort'), dir: sp.get('dir') }));
     const csv = toCsv([
       ['Date (IST)', 'Time (IST)', 'Given by', 'Giver ID', 'Given to', 'Receiver ID', 'Reason'],
       ...entries.map((star) => {

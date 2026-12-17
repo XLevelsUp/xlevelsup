@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Table, TableRow, TableCell } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import FinanceForm from './FinanceForm';
@@ -85,6 +87,18 @@ export default function CompanyAccountManager({
       return t.transaction_date.startsWith(filterMonth);
     }
     return true;
+  });
+
+  // Signed so Amount sorts credits above debits of the same size.
+  const { rows: sortedTransactions, sortProps } = useTableSort(accountTransactions, {
+    date: { value: (t) => dateSortValue(t.transaction_date), firstDirection: 'desc' },
+    type: (t) => t.transaction_type,
+    category: (t) => t.category,
+    direction: (t) => t.direction,
+    description: (t) => [t.vendor_name, t.description].filter(Boolean).join(' — '),
+    mode: (t) => t.payment_mode,
+    status: (t) => t.payment_status || 'completed',
+    amount: { value: (t) => (t.direction === 'inflow' ? 1 : -1) * Number(t.amount), firstDirection: 'desc' },
   });
 
   const selectedBalance = balances[selectedAccountId];
@@ -233,9 +247,19 @@ export default function CompanyAccountManager({
               </div>
             ) : (
               <Table
-                headers={['Date', 'Type', 'Category', 'Direction', 'Description', 'Mode', 'Status', 'Amount']}
+                {...sortProps}
+                headers={[
+                  { label: 'Date', sortKey: 'date' },
+                  { label: 'Type', sortKey: 'type' },
+                  { label: 'Category', sortKey: 'category' },
+                  { label: 'Direction', sortKey: 'direction' },
+                  { label: 'Description', sortKey: 'description' },
+                  { label: 'Mode', sortKey: 'mode' },
+                  { label: 'Status', sortKey: 'status' },
+                  { label: 'Amount', sortKey: 'amount' },
+                ]}
               >
-                {accountTransactions.map((entry) => (
+                {sortedTransactions.map((entry) => (
                   <TableRow key={entry.id}>
                     <TableCell className='whitespace-nowrap text-xs'>
                       {formatDisplayDate(entry.transaction_date)}

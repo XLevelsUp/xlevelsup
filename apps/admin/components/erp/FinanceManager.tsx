@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Table, TableRow, TableCell } from './Table';
+import { Table, TableRow, TableCell, SortSelect } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import FinanceForm from './FinanceForm';
@@ -946,6 +948,18 @@ export default function FinanceManager({
     </div>
   );
 
+  // Ledger sort. Amount is signed (money in above money out of the same
+  // size); Party uses the first name the Party cell shows.
+  const APPROVAL_ORDER: Record<string, number> = { pending: 0, approved: 1, paid: 2, completed: 3, rejected: 4 };
+  const { rows: sortedEntries, sort, setSort, sortProps } = useTableSort(initialEntries, {
+    date: { value: (e) => dateSortValue(e.transaction_date), firstDirection: 'desc' },
+    entry: (e) => `${e.transaction_type} ${e.category ?? ''}`,
+    party: (e) => e.client_name || e.project_name || e.payee_name || e.vendor_name || e.payer_name,
+    description: (e) => e.description,
+    status: (e) => APPROVAL_ORDER[e.approval_status || e.payment_status || 'completed'] ?? 99,
+    amount: { value: (e) => (e.direction === 'inflow' ? 1 : -1) * Number(e.amount), firstDirection: 'desc' },
+  });
+
   return (
     // @container: every responsive rule below sizes against this column's
     // own width. pb-20 keeps the last row/card clear of the fixed
@@ -1096,19 +1110,20 @@ export default function FinanceManager({
                 <div className='hidden @min-[68rem]:block'>
                   <Table
                     compact
+                    {...sortProps}
                     headers={[
-                      'Date',
-                      'Entry',
-                      'Party',
-                      'Description',
-                      'Status',
-                      'Amount',
+                      { label: 'Date', sortKey: 'date' },
+                      { label: 'Entry', sortKey: 'entry' },
+                      { label: 'Party', sortKey: 'party' },
+                      { label: 'Description', sortKey: 'description' },
+                      { label: 'Status', sortKey: 'status' },
+                      { label: 'Amount', sortKey: 'amount' },
                       'Receipt',
                       'GST',
                       'Actions',
                     ]}
                   >
-                    {initialEntries.map((entry) => (
+                    {sortedEntries.map((entry) => (
                       <TableRow key={entry.id} onDoubleClick={() => setDetailsEntry(entry)}>
                         <TableCell className={`whitespace-nowrap ${directionEdge(entry)}`}>
                           {formatDisplayDate(entry.transaction_date)}
@@ -1166,8 +1181,20 @@ export default function FinanceManager({
                     columns once there's room, so a tablet/laptop-width
                     column isn't one long list of very wide cards. -mb-px
                     tucks the last row's bottom border under the card edge. */}
+                <div className='@min-[68rem]:hidden border-b border-gray-800/70 p-3'>
+                  <SortSelect
+                    sort={sort}
+                    onChange={setSort}
+                    columns={[
+                      { key: 'date', label: 'Date' },
+                      { key: 'amount', label: 'Amount' },
+                      { key: 'party', label: 'Party' },
+                      { key: 'status', label: 'Status' },
+                    ]}
+                  />
+                </div>
                 <ul className='@min-[68rem]:hidden grid grid-cols-1 @3xl:grid-cols-2 -mb-px'>
-                  {initialEntries.map((entry) => (
+                  {sortedEntries.map((entry) => (
                     <li key={entry.id} className={`p-4 min-w-0 border-b border-gray-800/70 @3xl:odd:border-r ${directionEdge(entry)}`}>
                       <div className='flex items-start justify-between gap-3'>
                         <div className='min-w-0'>
@@ -1284,17 +1311,7 @@ export default function FinanceManager({
               {Object.keys(stats.vendorTotals).length === 0 ? (
                 <p className='text-sm text-gray-500 text-center py-8'>No vendor spend recorded for this filter</p>
               ) : (
-                <Table headers={['Vendor / Payee', 'Total Spent']}>
-                  {Object.entries(stats.vendorTotals)
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 8)
-                    .map(([name, amount]) => (
-                      <TableRow key={name}>
-                        <TableCell className='text-gray-300 font-medium'>{name}</TableCell>
-                        <TableCell className='font-bold text-white'><SensitiveValue>{formatCurrency(amount)}</SensitiveValue></TableCell>
-                      </TableRow>
-                    ))}
-                </Table>
+                <TopTotalsTable totals={stats.vendorTotals} nameLabel='Vendor / Payee' amountLabel='Total Spent' />
               )}
             </div>
             <div className='glass rounded-lg overflow-hidden min-w-0'>
@@ -1302,17 +1319,7 @@ export default function FinanceManager({
               {Object.keys(stats.clientTotals).length === 0 ? (
                 <p className='text-sm text-gray-500 text-center py-8'>No client income recorded for this filter</p>
               ) : (
-                <Table headers={['Client', 'Total Income']}>
-                  {Object.entries(stats.clientTotals)
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 8)
-                    .map(([name, amount]) => (
-                      <TableRow key={name}>
-                        <TableCell className='text-gray-300 font-medium'>{name}</TableCell>
-                        <TableCell className='font-bold text-white'><SensitiveValue>{formatCurrency(amount)}</SensitiveValue></TableCell>
-                      </TableRow>
-                    ))}
-                </Table>
+                <TopTotalsTable totals={stats.clientTotals} nameLabel='Client' amountLabel='Total Income' />
               )}
             </div>
           </div>
@@ -1523,5 +1530,35 @@ export default function FinanceManager({
         onClose={() => setInvoiceReceipt(null)}
       />
     </div>
+  );
+}
+
+/**
+ * Top 8 by amount (which 8 is always decided by amount); the 8 rows can then
+ * be re-sorted by name or amount.
+ */
+function TopTotalsTable({ totals, nameLabel, amountLabel }: { totals: Record<string, number>; nameLabel: string; amountLabel: string }) {
+  const top = Object.entries(totals)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8);
+  const { rows, sortProps } = useTableSort(top, {
+    name: ([name]) => name,
+    amount: { value: ([, amount]) => amount, firstDirection: 'desc' },
+  });
+  return (
+    <Table
+      {...sortProps}
+      headers={[
+        { label: nameLabel, sortKey: 'name' },
+        { label: amountLabel, sortKey: 'amount' },
+      ]}
+    >
+      {rows.map(([name, amount]) => (
+        <TableRow key={name}>
+          <TableCell className='text-gray-300 font-medium'>{name}</TableCell>
+          <TableCell className='font-bold text-white'><SensitiveValue>{formatCurrency(amount)}</SensitiveValue></TableCell>
+        </TableRow>
+      ))}
+    </Table>
   );
 }

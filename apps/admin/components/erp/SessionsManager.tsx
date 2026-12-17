@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/Button';
 import MonthPicker from './MonthPicker';
@@ -8,6 +8,19 @@ import type { Employee } from '@/types/erp';
 import type { TimeLogWithEmployee } from '@/lib/erp/time-logs';
 import { formatDisplayDate, formatDuration } from '@/lib/erp/utils';
 import Link from 'next/link';
+import { SortableHeaderCell, SortStatus } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
+
+const SESSION_HEADERS = [
+  { label: 'Date', sortKey: 'date', align: 'left' },
+  { label: 'Employee', sortKey: 'employee', align: 'left' },
+  { label: 'Department', sortKey: 'department', align: 'left' },
+  { label: 'Sessions', sortKey: 'sessions', align: 'center' },
+  { label: 'Total Hours', sortKey: 'hours', align: 'right' },
+  { label: 'Status', sortKey: 'status', align: 'center' },
+  { label: 'Actions', align: 'center' },
+] as const;
 
 interface SessionsManagerProps {
   employees: Employee[];
@@ -96,6 +109,17 @@ export default function SessionsManager({
     );
   });
 
+  const { rows: sortedGrouped, sortProps } = useTableSort(filteredGrouped, {
+    date: { value: (g) => dateSortValue(g.date), firstDirection: 'desc' },
+    employee: (g) => g.employee?.name,
+    department: (g) => g.employee?.department,
+    sessions: { value: (g) => g.sessions.length, firstDirection: 'desc' },
+    hours: { value: (g) => g.totalHours, firstDirection: 'desc' },
+    // Clocked-in days first.
+    status: (g) => (g.hasActiveSession ? 0 : 1),
+  });
+  const sortedLabel = SESSION_HEADERS.find((h) => 'sortKey' in h && h.sortKey === sortProps.sort?.key)?.label;
+
   const formatTime = (timeString: string) => {
     try {
       const date = new Date(timeString);
@@ -181,25 +205,29 @@ export default function SessionsManager({
           </div>
         ) : (
           <div className='overflow-x-auto'>
+            <SortStatus label={sortedLabel} sort={sortProps.sort} sortFailed={sortProps.sortFailed} />
             <table className='w-full border-collapse'>
               <thead>
-                <tr className='border-b border-gray-700'>
-                  <th className='text-left px-4 py-3 text-sm font-semibold text-gray-300 uppercase'>Date</th>
-                  <th className='text-left px-4 py-3 text-sm font-semibold text-gray-300 uppercase'>Employee</th>
-                  <th className='text-left px-4 py-3 text-sm font-semibold text-gray-300 uppercase'>Department</th>
-                  <th className='text-center px-4 py-3 text-sm font-semibold text-gray-300 uppercase'>Sessions</th>
-                  <th className='text-right px-4 py-3 text-sm font-semibold text-gray-300 uppercase'>Total Hours</th>
-                  <th className='text-center px-4 py-3 text-sm font-semibold text-gray-300 uppercase'>Status</th>
-                  <th className='text-center px-4 py-3 text-sm font-semibold text-gray-300 uppercase'>Actions</th>
+                <tr className='border-b border-gray-700 select-none'>
+                  {SESSION_HEADERS.map((h) => (
+                    <SortableHeaderCell
+                      key={h.label}
+                      label={h.label}
+                      sortKey={'sortKey' in h ? h.sortKey : undefined}
+                      sort={sortProps.sort}
+                      onSort={sortProps.onSort}
+                      align={h.align}
+                      className='px-4 py-3 text-sm font-semibold text-gray-300 uppercase'
+                    />
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {filteredGrouped.map((group) => {
+                {sortedGrouped.map((group) => {
                   const isExpanded = !!expandedRows[group.key];
                   return (
-                    <>
+                    <Fragment key={group.key}>
                       <tr 
-                        key={group.key} 
                         className={`border-b border-gray-800 hover:bg-dark-700 transition-colors cursor-pointer ${
                           isExpanded ? 'bg-dark-700/50' : ''
                         }`}
@@ -309,7 +337,7 @@ export default function SessionsManager({
                           </td>
                         </tr>
                       )}
-                    </>
+                    </Fragment>
                   );
                 })}
               </tbody>

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Table, TableRow, TableCell } from './Table';
+import { Table, TableRow, TableCell, SortSelect } from './Table';
+import { useTableSort } from './useTableSort';
 import Modal from '@/components/ui/Modal';
 import EmployeeForm from './EmployeeForm';
 import CareerChangeModal from './CareerChangeModal';
@@ -256,6 +257,15 @@ export default function EmployeeList({
     );
   };
 
+  // Sorts the whole filtered list; the table and the phone cards share it.
+  const { rows: sortedEmployees, sort, setSort, sortProps } = useTableSort(employees, {
+    employee: (e) => e.name,
+    role: (e) => e.role,
+    employment: (e) => e.employment_type || 'full-time',
+    salary: { value: (e) => e.monthly_salary ?? null, firstDirection: 'desc' },
+    status: (e) => e.status,
+  });
+
   return (
     <div className='@container pb-20'>
       <PageHeader
@@ -342,8 +352,20 @@ export default function EmployeeList({
                 name and department under the role, which takes it from
                 nine columns to seven. */}
             <div className='hidden @min-[58rem]:block'>
-              <Table compact headers={['S.No', 'Employee', 'Role', 'Employment', 'Salary', 'Status', 'Actions']}>
-                {employees.map((employee, index) => (
+              <Table
+                compact
+                {...sortProps}
+                headers={[
+                  'S.No',
+                  { label: 'Employee', sortKey: 'employee' },
+                  { label: 'Role', sortKey: 'role' },
+                  { label: 'Employment', sortKey: 'employment' },
+                  { label: 'Salary', sortKey: 'salary' },
+                  { label: 'Status', sortKey: 'status' },
+                  'Actions',
+                ]}
+              >
+                {sortedEmployees.map((employee, index) => (
                   <TableRow key={employee.id}>
                     <TableCell className='text-xs text-gray-500 tabular-nums'>{index + 1}</TableCell>
                     <TableCell className='min-w-48'>
@@ -382,8 +404,21 @@ export default function EmployeeList({
             {/* Narrow containers: one card per person — who and their
                 status on top, role/employment/salary beneath, every action
                 the table row offers in the footer. */}
+            <div className='@min-[58rem]:hidden border-b border-gray-800/70 p-3'>
+              <SortSelect
+                sort={sort}
+                onChange={setSort}
+                columns={[
+                  { key: 'employee', label: 'Name' },
+                  { key: 'role', label: 'Role' },
+                  { key: 'salary', label: 'Salary' },
+                  { key: 'employment', label: 'Employment' },
+                  { key: 'status', label: 'Status' },
+                ]}
+              />
+            </div>
             <ul className='@min-[58rem]:hidden grid grid-cols-1 @3xl:grid-cols-2 -mb-px'>
-              {employees.map((employee, index) => (
+              {sortedEmployees.map((employee, index) => (
                 <li key={employee.id} className='p-4 min-w-0 border-b border-gray-800/70 @3xl:odd:border-r'>
                   <div className='flex items-start justify-between gap-3'>
                     <div className='flex min-w-0 items-start gap-3'>

@@ -129,3 +129,13 @@ export function csvField(value: string | number | null | undefined): string {
 export function toCsv(rows: (string | number | null | undefined)[][]): string {
   return rows.map((row) => row.map(csvField).join(',')).join('\r\n') + '\r\n';
 }
+
+/** Star Log columns that can be sorted. Reason is free text and is not. */
+export const STAR_LOG_SORT_KEYS = ['when', 'giver', 'receiver'] as const;
+export type StarLogSortKey = (typeof STAR_LOG_SORT_KEYS)[number];
+export interface StarLogSort {
+  key: StarLogSortKey;
+  direction: 'asc' | 'desc';
+}
+/** Newest first: the Star Log's order when no sort is chosen. */
+export const DEFAULT_STAR_LOG_SORT: StarLogSort = { key: 'when', direction: 'desc' };

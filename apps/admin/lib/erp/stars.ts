@@ -15,11 +15,14 @@
 
 import { supabaseServer as supabase } from '@/lib/supabase-server';
 import {
+  DEFAULT_STAR_LOG_SORT,
   istMonthKey,
   monthBounds,
   rankByTotal,
   starErrorMessage,
+  type StarLogSort,
 } from '@/lib/erp/stars-rules';
+import { sortRows } from '@/lib/table-sort';
 
 /** A refusal by one of the star rules; its message is safe to show. */
 export class StarRuleError extends Error {}
@@ -280,12 +283,12 @@ function toStarLogEntry(row: StarLogRow): StarLogEntry {
   };
 }
 
-function starLogQuery(filters: StarLogFilters, withCount: boolean) {
+function starLogQuery(filters: StarLogFilters, withCount: boolean, ascending = false) {
   let query = supabase
     .from('employee_stars')
     .select(STAR_LOG_SELECT, withCount ? { count: 'exact' } : undefined)
-    .order('created_at', { ascending: false })
-    .order('id', { ascending: false });
+    .order('created_at', { ascending })
+    .order('id', { ascending });
 
   if (filters.month) {
     const { start, endExclusive } = monthBounds(filters.month);
@@ -304,9 +307,19 @@ export async function getStarLog(
   filters: StarLogFilters,
   page: number,
   pageSize: number,
+  sort: StarLogSort = DEFAULT_STAR_LOG_SORT,
 ): Promise<{ entries: StarLogEntry[]; total: number }> {
   const from = (page - 1) * pageSize;
-  const { data, error, count } = await starLogQuery(filters, true).range(from, from + pageSize - 1);
+  if (sort.key !== 'when') {
+    // Name order needs the joined employee names, so sort every matching
+    // star here and cut the page out, rather than paging in the database.
+    const all = await getStarLogForExport(filters, sort);
+    return { entries: all.slice(from, from + pageSize), total: all.length };
+  }
+  const { data, error, count } = await starLogQuery(filters, true, sort.direction === 'asc').range(
+    from,
+    from + pageSize - 1,
+  );
   if (error) throw error;
   return {
     entries: ((data || []) as unknown as StarLogRow[]).map(toStarLogEntry),
@@ -314,18 +327,26 @@ export async function getStarLog(
   };
 }
 
-/** ADMIN ONLY — every matching star, for the CSV export. */
-export async function getStarLogForExport(filters: StarLogFilters): Promise<StarLogEntry[]> {
+/** ADMIN ONLY — every matching star, for the CSV export, in the given order. */
+export async function getStarLogForExport(
+  filters: StarLogFilters,
+  sort: StarLogSort = DEFAULT_STAR_LOG_SORT,
+): Promise<StarLogEntry[]> {
+  const ascending = sort.key === 'when' && sort.direction === 'asc';
   // PostgREST returns at most 1000 rows a request, so read in pages.
   const PAGE = 1000;
   const entries: StarLogEntry[] = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await starLogQuery(filters, false).range(from, from + PAGE - 1);
+    const { data, error } = await starLogQuery(filters, false, ascending).range(from, from + PAGE - 1);
     if (error) throw error;
     const rows = (data || []) as unknown as StarLogRow[];
     entries.push(...rows.map(toStarLogEntry));
-    if (rows.length < PAGE) return entries;
+    if (rows.length < PAGE) break;
   }
+  if (sort.key === 'when') return entries;
+  // Stable sort, so stars from the same person stay newest first.
+  const person = sort.key === 'giver' ? (e: StarLogEntry) => e.giver.name : (e: StarLogEntry) => e.receiver.name;
+  return sortRows(entries, person, sort.direction);
 }
 
 /** ADMIN ONLY — a finished month tied for 1st, waiting for a tie-break star. */

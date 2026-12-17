@@ -21,18 +21,26 @@ import {
   getStarLog,
   getStarLogPeople,
 } from '@/lib/erp/stars';
-import { formatMonthLabel, istMonthKey } from '@/lib/erp/stars-rules';
-import { parsePage, parseStarLogFilters } from '@/lib/erp/star-log-params';
+import { DEFAULT_STAR_LOG_SORT, formatMonthLabel, istMonthKey, type StarLogSort } from '@/lib/erp/stars-rules';
+import { parsePage, parseStarLogFilters, parseStarLogSort } from '@/lib/erp/star-log-params';
 import ERPLayoutWrapper from '@/components/erp/ERPLayoutWrapper';
+import { SortLinkHeaderCell, SortStatus } from '@/components/erp/Table';
 import StarLogFilters from '@/components/erp/stars/StarLogFilters';
+import StarRankingTable from '@/components/erp/stars/StarRankingTable';
 import TiebreakPanel from '@/components/erp/stars/TiebreakPanel';
 
 const PAGE_SIZE = 25;
 
+const LOG_COLUMNS = [
+  { key: 'when', label: 'When (IST)', firstDirection: 'desc' },
+  { key: 'giver', label: 'Given by', firstDirection: 'asc' },
+  { key: 'receiver', label: 'Given to', firstDirection: 'asc' },
+] as const;
+
 export default async function StarLogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; giver?: string; receiver?: string; page?: string }>;
+  searchParams: Promise<{ month?: string; giver?: string; receiver?: string; page?: string; sort?: string; dir?: string }>;
 }) {
   const session = await getSession();
   if (!session) redirect('/erp/login');
@@ -43,10 +51,25 @@ export default async function StarLogPage({
   const params = await searchParams;
   const filters = parseStarLogFilters(params);
   const page = parsePage(params.page);
+  const requestedSort = parseStarLogSort(params);
+  const requestedDefault =
+    requestedSort.key === DEFAULT_STAR_LOG_SORT.key && requestedSort.direction === DEFAULT_STAR_LOG_SORT.direction;
+
+  // If the chosen order can't be read, show newest first with a notice rather
+  // than failing the whole page.
+  const loadLog = async () => {
+    try {
+      return { ...(await getStarLog(filters, page, PAGE_SIZE, requestedSort)), sortFailed: false };
+    } catch (error) {
+      if (requestedDefault) throw error;
+      console.error('Star Log sort failed; showing newest first:', error instanceof Error ? error.message : 'unknown error');
+      return { ...(await getStarLog(filters, page, PAGE_SIZE)), sortFailed: true };
+    }
+  };
   const boardMonth = filters.month ?? istMonthKey();
 
-  const [{ entries, total }, people, board, results, pendingTiebreaks, viewerEmployeeId] = await Promise.all([
-    getStarLog(filters, page, PAGE_SIZE),
+  const [{ entries, total, sortFailed }, people, board, results, pendingTiebreaks, viewerEmployeeId] = await Promise.all([
+    loadLog(),
     getStarLogPeople(),
     getLeaderboard(boardMonth),
     getMonthResults(12),
@@ -54,6 +77,8 @@ export default async function StarLogPage({
     getLinkedEmployeeId(session),
   ]);
 
+  const sort = sortFailed ? DEFAULT_STAR_LOG_SORT : requestedSort;
+  const isDefaultSort = sortFailed || requestedDefault;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const query = (overrides: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
@@ -61,12 +86,23 @@ export default async function StarLogPage({
       month: filters.month,
       giver: filters.giverId?.toString(),
       receiver: filters.receiverId?.toString(),
+      sort: isDefaultSort ? undefined : sort.key,
+      dir: isDefaultSort ? undefined : sort.direction,
       ...overrides,
     };
     for (const [key, value] of Object.entries(merged)) if (value) next.set(key, value);
     return next.toString();
   };
   const exportQuery = query({ page: undefined });
+  // A new sort starts again at page 1; filters are kept. The default order
+  // (newest first) has no sort params, so its URL stays clean.
+  const sortHref = (next: StarLogSort | null) => {
+    const isDefault =
+      !next || (next.key === DEFAULT_STAR_LOG_SORT.key && next.direction === DEFAULT_STAR_LOG_SORT.direction);
+    const qs = query({ page: undefined, sort: isDefault ? '' : next.key, dir: isDefault ? '' : next.direction });
+    return `/erp/stars${qs ? `?${qs}` : ''}`;
+  };
+  const sortedColumn = LOG_COLUMNS.find((c) => c.key === requestedSort.key);
 
   return (
     <ERPLayoutWrapper userEmail={session.email} userRole={session.role}>
@@ -100,13 +136,26 @@ export default async function StarLogPage({
             <p className='text-gray-400 text-sm py-6 text-center'>No stars match these filters.</p>
           ) : (
             <div className='overflow-x-auto'>
+              <SortStatus label={requestedDefault ? undefined : sortedColumn?.label} sort={requestedSort} sortFailed={sortFailed} />
               <table className='w-full text-sm min-w-[720px]'>
                 <thead>
-                  <tr className='text-left text-gray-400 border-b border-gray-800'>
-                    <th className='py-2 pr-4 font-medium'>When (IST)</th>
-                    <th className='py-2 pr-4 font-medium'>Given by</th>
-                    <th className='py-2 pr-4 font-medium'>Given to</th>
-                    <th className='py-2 font-medium'>Reason</th>
+                  <tr className='text-left text-gray-400 border-b border-gray-800 select-none'>
+                    {LOG_COLUMNS.map((column) => (
+                      <SortLinkHeaderCell
+                        key={column.key}
+                        label={column.label}
+                        sortKey={column.key}
+                        sort={sort}
+                        firstDirection={column.firstDirection}
+                        hrefFor={{
+                          asc: sortHref({ key: column.key, direction: 'asc' }),
+                          desc: sortHref({ key: column.key, direction: 'desc' }),
+                          none: sortHref(null),
+                        }}
+                        className='py-2 pr-4 font-medium'
+                      />
+                    ))}
+                    <th scope='col' className='py-2 font-medium'>Reason</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -142,13 +191,13 @@ export default async function StarLogPage({
             <nav className='flex items-center justify-between text-sm' aria-label='Star Log pages'>
               {page > 1 ? (
                 <Link href={`/erp/stars?${query({ page: String(page - 1) })}`} className='text-[var(--cyan)] hover:underline'>
-                  ← Newer
+                  {isDefaultSort ? '← Newer' : '← Previous'}
                 </Link>
               ) : <span />}
               <span className='text-gray-500'>Page {Math.min(page, pageCount)} of {pageCount}</span>
               {page < pageCount ? (
                 <Link href={`/erp/stars?${query({ page: String(page + 1) })}`} className='text-[var(--cyan)] hover:underline'>
-                  Older →
+                  {isDefaultSort ? 'Older →' : 'Next →'}
                 </Link>
               ) : <span />}
             </nav>
@@ -162,28 +211,7 @@ export default async function StarLogPage({
             {board.length === 0 ? (
               <p className='text-gray-400 text-sm'>No stars this month.</p>
             ) : (
-              <table className='w-full text-sm'>
-                <thead>
-                  <tr className='text-left text-gray-400 border-b border-gray-800'>
-                    <th className='py-2 font-medium'>#</th>
-                    <th className='py-2 font-medium'>Employee</th>
-                    <th className='py-2 font-medium text-right'>Stars</th>
-                    <th className='py-2 font-medium text-right'>Unique givers</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {board.map((row) => (
-                    <tr key={row.employeeId} className='border-b border-gray-800/50'>
-                      <td className='py-2 text-gray-400'>{row.rank}</td>
-                      <td className='py-2 text-white'>
-                        {row.name} <span className='text-xs text-gray-500'>{row.employeeCode}</span>
-                      </td>
-                      <td className='py-2 text-right text-yellow-400'>{row.totalStars}</td>
-                      <td className='py-2 text-right text-gray-300'>{row.uniqueGivers}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <StarRankingTable rows={board} />
             )}
           </section>
 

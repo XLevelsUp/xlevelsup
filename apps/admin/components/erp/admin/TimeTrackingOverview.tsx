@@ -8,7 +8,9 @@
 import { useState } from 'react';
 import type { EmployeeTimeStatus } from '@/lib/erp/time-tracking-admin';
 import { formatDuration } from '@/lib/erp/utils';
-import { Table, TableRow, TableCell } from '../Table';
+import { Table, TableRow, TableCell, SortSelect } from '../Table';
+import { useTableSort } from '../useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import { StatusChips, FIELD_CLASS } from '../PageChrome';
 
 interface TimeTrackingOverviewProps {
@@ -84,6 +86,18 @@ export default function TimeTrackingOverview({ employees, tiles }: TimeTrackingO
     const pb = priority(b);
     if (pa !== pb) return pa - pb;
     return b.total_hours_today - a.total_hours_today;
+  });
+
+  // Column sorting on top of the default (working first) order; turning a
+  // sort off returns to that order.
+  const { rows: displayEmployees, sort, setSort, sortProps } = useTableSort(sortedEmployees, {
+    employee: (e) => e.name,
+    department: (e) => e.department,
+    status: (e) => DAY_STATES.findIndex((s) => s.id === dayStateOf(e)),
+    hours: { value: (e) => e.total_hours_today, firstDirection: 'desc' },
+    // Not clocked in today → no time → always listed last.
+    clockedIn: (e) => (e.clock_in_time ? dateSortValue(e.clock_in_time) : null),
+    sessions: { value: (e) => e.completed_sessions + (e.is_clocked_in ? 1 : 0), firstDirection: 'desc' },
   });
 
   const getStatusBadge = (emp: EmployeeTimeStatus) => {
@@ -202,8 +216,19 @@ export default function TimeTrackingOverview({ employees, tiles }: TimeTrackingO
             <>
               {/* Wide containers: the table. */}
               <div className='hidden @min-[46rem]:block'>
-                <Table compact headers={['Employee', 'Department', 'Status', 'Hours Today', 'Clocked In', 'Sessions']}>
-                  {sortedEmployees.map((emp) => (
+                <Table
+                  compact
+                  {...sortProps}
+                  headers={[
+                    { label: 'Employee', sortKey: 'employee' },
+                    { label: 'Department', sortKey: 'department' },
+                    { label: 'Status', sortKey: 'status' },
+                    { label: 'Hours Today', sortKey: 'hours' },
+                    { label: 'Clocked In', sortKey: 'clockedIn' },
+                    { label: 'Sessions', sortKey: 'sessions' },
+                  ]}
+                >
+                  {displayEmployees.map((emp) => (
                     <TableRow key={emp.employee_id}>
                       <TableCell className='min-w-36'>
                         <p className='text-sm font-medium text-white'>{emp.name}</p>
@@ -222,8 +247,20 @@ export default function TimeTrackingOverview({ employees, tiles }: TimeTrackingO
               </div>
 
               {/* Narrow containers: one card per person. */}
+              <div className='@min-[46rem]:hidden border-b border-gray-800/70 p-3'>
+                <SortSelect
+                  sort={sort}
+                  onChange={setSort}
+                  columns={[
+                    { key: 'employee', label: 'Name' },
+                    { key: 'status', label: 'Status' },
+                    { key: 'hours', label: 'Hours today' },
+                    { key: 'clockedIn', label: 'Clock-in time' },
+                  ]}
+                />
+              </div>
               <ul className='@min-[46rem]:hidden grid grid-cols-1 @md:grid-cols-2 -mb-px'>
-                {sortedEmployees.map((emp) => (
+                {displayEmployees.map((emp) => (
                   <li key={emp.employee_id} className='p-4 min-w-0 border-b border-gray-800/70 @md:odd:border-r'>
                     <div className='flex items-start justify-between gap-3'>
                       <div className='min-w-0'>

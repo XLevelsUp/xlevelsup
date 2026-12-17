@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from '@/lib/toast';
 import { Table, TableRow, TableCell } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import { formatCurrency, formatDisplayDate } from '@/lib/erp/utils';
@@ -155,6 +157,16 @@ export default function ClientManager({ clients, summaries, userRole }: ClientMa
     );
   }, [clients, search]);
 
+  const { rows: sortedClients, sortProps } = useTableSort(filteredClients, {
+    client: (c) => c.name,
+    contact: (c) => c.phone || c.email,
+    services: (c) => c.services_offered,
+    gstin: (c) => c.gstin,
+    income: { value: (c) => summaries[c.name]?.totalIncome ?? 0, firstDirection: 'desc' },
+    pending: { value: (c) => summaries[c.name]?.pendingIncome || null, firstDirection: 'desc' },
+    activity: { value: (c) => dateSortValue(summaries[c.name]?.lastTransactionDate), firstDirection: 'desc' },
+  });
+
   const handleCreate = async (formData: FormData) => {
     setIsSubmitting(true);
     try {
@@ -232,9 +244,20 @@ export default function ClientManager({ clients, summaries, userRole }: ClientMa
           </div>
         ) : (
           <Table
-            headers={['S.No', 'Client', 'Contact', 'Services Offered', 'GSTIN', 'Total Income', 'Pending', 'Last Activity', 'Actions']}
+            {...sortProps}
+            headers={[
+              'S.No',
+              { label: 'Client', sortKey: 'client' },
+              { label: 'Contact', sortKey: 'contact' },
+              { label: 'Services Offered', sortKey: 'services' },
+              { label: 'GSTIN', sortKey: 'gstin' },
+              { label: 'Total Income', sortKey: 'income' },
+              { label: 'Pending', sortKey: 'pending' },
+              { label: 'Last Activity', sortKey: 'activity' },
+              'Actions',
+            ]}
           >
-            {filteredClients.map((client, index) => {
+            {sortedClients.map((client, index) => {
               const summary = summaries[client.name];
               return (
                 <TableRow key={client.id}>

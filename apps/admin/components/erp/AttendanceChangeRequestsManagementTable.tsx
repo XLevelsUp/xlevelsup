@@ -9,7 +9,9 @@ import { useState } from 'react';
 import type { AttendanceChangeRequestWithEmployee } from '@/types/erp';
 import { REGULARISATION_TYPE_LABELS } from '@/types/erp';
 import Modal from '@/components/ui/Modal';
-import { Table, TableRow, TableCell } from './Table';
+import { Table, TableRow, TableCell, SortSelect } from './Table';
+import { useTableSort } from './useTableSort';
+import { dateSortValue } from '@/lib/table-sort';
 import { StatusChips, ROW_ACTION_CLASS } from './PageChrome';
 import AttendanceChangeRequestReviewForm from './AttendanceChangeRequestReviewForm';
 
@@ -31,6 +33,15 @@ export default function AttendanceChangeRequestsManagementTable({
   const filteredRequests = requests.filter((request) => {
     if (filter === 'all') return true;
     return request.status === filter;
+  });
+
+  // Status in review order: what still needs a decision first.
+  const STATUS_ORDER: Record<string, number> = { pending: 0, approved: 1, rejected: 2 };
+  const { rows: sortedRequests, sort, setSort, sortProps } = useTableSort(filteredRequests, {
+    employee: (r) => r.employee_name,
+    date: { value: (r) => dateSortValue(r.request_date), firstDirection: 'desc' },
+    type: (r) => (r.request_type ? REGULARISATION_TYPE_LABELS[r.request_type] : 'Status Change'),
+    status: (r) => STATUS_ORDER[r.status] ?? 99,
   });
 
   const getStatusBadge = (status: string) => {
@@ -235,8 +246,20 @@ export default function AttendanceChangeRequestsManagementTable({
             <>
               {/* Wide containers: the table. */}
               <div className='hidden @min-[52rem]:block'>
-                <Table compact headers={['Employee', 'Date', 'Type', 'Change', 'Reason', 'Status', 'Action']}>
-                  {filteredRequests.map((request) => (
+                <Table
+                  compact
+                  {...sortProps}
+                  headers={[
+                    { label: 'Employee', sortKey: 'employee' },
+                    { label: 'Date', sortKey: 'date' },
+                    { label: 'Type', sortKey: 'type' },
+                    'Change',
+                    'Reason',
+                    { label: 'Status', sortKey: 'status' },
+                    'Action',
+                  ]}
+                >
+                  {sortedRequests.map((request) => (
                     <TableRow key={request.id}>
                       <TableCell className='min-w-36'>
                         <p className='font-medium text-white'>{request.employee_name}</p>
@@ -258,8 +281,20 @@ export default function AttendanceChangeRequestsManagementTable({
               {/* Narrow containers: one card per request — who and when on
                   top, the change itself as the card's centre, reason and
                   the review button beneath. */}
+              <div className='@min-[52rem]:hidden border-b border-gray-800/70 p-3'>
+                <SortSelect
+                  sort={sort}
+                  onChange={setSort}
+                  columns={[
+                    { key: 'date', label: 'Date' },
+                    { key: 'employee', label: 'Employee' },
+                    { key: 'status', label: 'Status' },
+                    { key: 'type', label: 'Type' },
+                  ]}
+                />
+              </div>
               <ul className='@min-[52rem]:hidden grid grid-cols-1 @3xl:grid-cols-2 -mb-px'>
-                {filteredRequests.map((request) => (
+                {sortedRequests.map((request) => (
                   <li key={request.id} className='p-4 min-w-0 border-b border-gray-800/70 @3xl:odd:border-r'>
                     <div className='flex items-start justify-between gap-3'>
                       <div className='min-w-0'>
