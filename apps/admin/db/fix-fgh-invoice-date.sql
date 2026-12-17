@@ -1,3 +1,9 @@
+-- ============================================================================
+-- ALREADY APPLIED to the live database (confirmed 2026-12-17). Do not run
+-- STEP 2 again: it renumbers invoices and rewrites ledger reference numbers.
+-- Kept as a record of what was changed. STEP 1 is read-only.
+-- ============================================================================
+
 -- One-time fix: re-date invoice XLU-008/26-27 (orders id 25, FGH - Future
 -- Glass House, ₹5,000) from 8 Dec 2026 to 11 Nov 2026, then renumber the
 -- FY 26-27 invoices so their numbers run in date order again.
