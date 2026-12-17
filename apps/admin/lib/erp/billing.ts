@@ -150,6 +150,45 @@ export async function getOrderIdByLinkedTransaction(transactionId: number): Prom
 }
 
 /**
+ * Find an invoice that already exists for a ledger row but was never linked
+ * to it, such as one raised from the Billing Terminal whose number was
+ * entered as the row's reference number. Only orders with no linked
+ * transaction count. An order already linked to a different row belongs to
+ * that row.
+ */
+export async function getUnlinkedOrderIdByInvoiceNumber(invoiceNumber: string): Promise<number | null> {
+  const { data, error } = await supabase
+    .from('orders')
+    .select('id')
+    .eq('invoice_number', invoiceNumber)
+    .is('linked_transaction_id', null)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.id ?? null;
+}
+
+/**
+ * Map of financial_ledger id → invoice number, for every ledger row that
+ * already has an invoice. The Finances screen uses it to offer "View
+ * Invoice" instead of "Generate Invoice" once an invoice exists.
+ */
+export async function getInvoiceNumbersByLinkedTransaction(): Promise<Record<number, string>> {
+  const { data, error } = await supabase
+    .from('orders')
+    .select('linked_transaction_id, invoice_number')
+    .not('linked_transaction_id', 'is', null);
+
+  if (error) throw error;
+
+  const map: Record<number, string> = {};
+  for (const row of data || []) {
+    if (row.linked_transaction_id != null) map[row.linked_transaction_id] = row.invoice_number;
+  }
+  return map;
+}
+
+/**
  * List past invoices (newest first), optionally filtered by month
  * (YYYY-MM) and/or a case-insensitive client-name search.
  */

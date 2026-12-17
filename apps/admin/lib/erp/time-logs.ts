@@ -6,6 +6,15 @@ import { supabaseServer as supabase } from '@/lib/supabase-server';
 import type { Employee, TimeLog, TimeLogSummary } from '@/types/erp';
 
 /**
+ * time_logs without the clock-in/out location columns. Everything that can
+ * reach the employee portal reads these: where someone clocked in (and so
+ * whether it counted as office or work from home) is for admins and HR only.
+ * getAllTimeLogs, the admin sessions view, is the one reader of the location.
+ */
+export const TIME_LOG_COLUMNS_WITHOUT_LOCATION =
+  'id, employee_id, date, clock_in_time, clock_out_time, total_hours, status, notes, created_at, updated_at';
+
+/**
  * A time_logs row with the employee columns getAllTimeLogs joins in. Only the
  * five columns that query selects are present — not a whole Employee — so this
  * is a Pick rather than the full row.
@@ -113,7 +122,7 @@ export async function getActiveTimeLog(
 
   const { data, error } = await supabase
     .from('time_logs')
-    .select('*')
+    .select(TIME_LOG_COLUMNS_WITHOUT_LOCATION)
     .eq('employee_id', employeeId)
     .eq('date', today)
     .eq('status', 'active')
@@ -155,7 +164,7 @@ export async function getTimeLogsByDate(
 
   const { data, error } = await supabase
     .from('time_logs')
-    .select('*')
+    .select(TIME_LOG_COLUMNS_WITHOUT_LOCATION)
     .eq('employee_id', employeeId)
     .eq('date', targetDate)
     .order('clock_in_time', { ascending: true });
@@ -177,7 +186,7 @@ export async function getMissedClockOut(
     // Get all active sessions from previous days
     const { data: activeLogs, error: logsError } = await supabase
       .from('time_logs')
-      .select('*')
+      .select(TIME_LOG_COLUMNS_WITHOUT_LOCATION)
       .eq('employee_id', employeeId)
       .eq('status', 'active')
       .lt('date', today)
@@ -278,7 +287,7 @@ export async function clockIn(
       clock_in_longitude: location?.longitude || null,
       clock_in_location_accuracy: location?.accuracy || null,
     })
-    .select()
+    .select(TIME_LOG_COLUMNS_WITHOUT_LOCATION)
     .single();
 
   if (error) throw error;
@@ -342,7 +351,7 @@ export async function clockOut(
       updated_at: now.toISOString(),
     })
     .eq('id', activeLog.id)
-    .select()
+    .select(TIME_LOG_COLUMNS_WITHOUT_LOCATION)
     .single();
 
   if (error) throw error;
@@ -362,7 +371,7 @@ export async function getTimeLogsByRange(
 ): Promise<TimeLog[]> {
   const { data, error } = await supabase
     .from('time_logs')
-    .select('*')
+    .select(TIME_LOG_COLUMNS_WITHOUT_LOCATION)
     .eq('employee_id', employeeId)
     .gte('date', startDate)
     .lte('date', endDate)
