@@ -6,6 +6,7 @@
 import { supabaseServer as supabase } from '@/lib/supabase-server';
 import { checkLeaveBalanceAvailable } from '@/lib/erp/leave-requests';
 import { assertPayrollNotGenerated, monthsOf } from '@/lib/erp/payroll-lock';
+import { TIME_LOG_COLUMNS_WITHOUT_LOCATION } from '@/lib/erp/time-logs';
 import type {
   AttendanceChangeRequest,
   AttendanceChangeRequestWithEmployee,
@@ -117,10 +118,11 @@ export async function fetchAttendanceByEmployeeAndDate(
 
   if (attError) throw attError;
 
-  // Fetch the most recent time log for that date
+  // Fetch the most recent time log for that date. No location columns: this
+  // goes to the employee's form.
   const { data: timeLogs, error: logError } = await supabase
     .from('time_logs')
-    .select('*')
+    .select(TIME_LOG_COLUMNS_WITHOUT_LOCATION)
     .eq('employee_id', employeeId)
     .eq('date', date)
     .order('clock_in_time', { ascending: false })

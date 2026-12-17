@@ -1,7 +1,8 @@
 -- Rollback: Employee stars, leaderboard and Employee of the Month
 --
 -- Undoes create-employee-stars.sql, schedule-employee-of-month.sql,
--- add-employee-of-month-tiebreak.sql and add-star-reasons-for-receivers.sql.
+-- add-employee-of-month-tiebreak.sql, add-star-reasons-for-receivers.sql and
+-- update-employee-stars-presence-rule.sql.
 -- ⚠️ DESTRUCTIVE: drops every star and every Employee of the Month record.
 -- Export the Star Log (CSV) first if the history should be kept.
 --
@@ -33,6 +34,13 @@ DROP FUNCTION IF EXISTS star_leaderboard(DATE);
 DROP FUNCTION IF EXISTS star_received_by_date(INTEGER);
 DROP FUNCTION IF EXISTS star_allowance_today(INTEGER);
 DROP FUNCTION IF EXISTS give_star(INTEGER, INTEGER, TEXT);
+-- From update-employee-stars-presence-rule.sql.
+DROP FUNCTION IF EXISTS star_giving_status(INTEGER);
+DROP FUNCTION IF EXISTS star_full_allowance(INTEGER);
+DROP FUNCTION IF EXISTS star_is_present_today(INTEGER);
+DROP FUNCTION IF EXISTS star_absence_today(INTEGER);
+DROP FUNCTION IF EXISTS star_hours_today(INTEGER);
+DROP FUNCTION IF EXISTS star_required_hours();
 DROP FUNCTION IF EXISTS employee_stars_before_insert();
 DROP FUNCTION IF EXISTS star_records_are_append_only();
 DROP FUNCTION IF EXISTS star_daily_allowance(INTEGER);

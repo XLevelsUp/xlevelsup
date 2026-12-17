@@ -10,6 +10,7 @@ import {
   getOrders,
   getOrderWithItems,
   getOrderIdByLinkedTransaction,
+  getUnlinkedOrderIdByInvoiceNumber,
   updateOrder,
   replaceOrderItems,
 } from '@/lib/erp/billing';
@@ -380,7 +381,8 @@ function toPaymentMethod(mode: string | null | undefined): PaymentMethod {
  * entry — used from the Finances "Client Income" tab, which lets an
  * admin log income directly without going through the Billing Terminal.
  * Idempotent: a second call for the same transaction reprints the invoice
- * already created for it instead of creating a duplicate.
+ * already created for it, keeping its original number and date, instead of
+ * creating a duplicate.
  */
 export async function getOrCreateInvoiceForTransactionAction(
   transactionId: number,
@@ -399,9 +401,25 @@ export async function getOrCreateInvoiceForTransactionAction(
       return { success: false, error: 'This transaction has no client name to invoice' };
     }
 
+    // An invoice is generated once per transaction. Every later click
+    // reprints that invoice, with its original number and date, and never
+    // creates a new one.
     const existingOrderId = await getOrderIdByLinkedTransaction(transactionId);
     if (existingOrderId) {
       return getOrderReceiptAction(existingOrderId);
+    }
+
+    // The row may already have an invoice that was never linked to it, such
+    // as one raised from the Billing Terminal whose number was entered as
+    // this row's reference number. Link it and reprint it rather than
+    // raising a second invoice for the same money.
+    if (entry.reference_number) {
+      const unlinkedOrderId = await getUnlinkedOrderIdByInvoiceNumber(entry.reference_number);
+      if (unlinkedOrderId) {
+        await linkOrderTransaction(unlinkedOrderId, entry.id);
+        revalidatePath('/erp/finances');
+        return getOrderReceiptAction(unlinkedOrderId);
+      }
     }
 
     const grandTotal = round2Amount(Number(entry.amount));

@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getLedgerEntries, getFinanceSummary } from '@/lib/erp/finance';
 import { getCompanyAccounts } from '@/lib/erp/company-accounts';
 import { getClients } from '@/lib/erp/clients';
+import { getInvoiceNumbersByLinkedTransaction } from '@/lib/erp/billing';
 import { getAllEmployees } from '@/lib/erp/employees';
 import { getTodayIST } from '@/lib/erp/utils';
 import ERPLayoutWrapper from '@/components/erp/ERPLayoutWrapper';
@@ -102,7 +103,7 @@ export default async function FinancesPage({
       params.gstApplicable === 'yes' ? true : params.gstApplicable === 'no' ? false : undefined,
   };
 
-  const [initialEntries, employees, accounts, clients, financeSummary] = await Promise.all([
+  const [initialEntries, employees, accounts, clients, financeSummary, invoicedTransactions] = await Promise.all([
     getLedgerEntries(session.userId, session.role, filters),
     // Not fetched for accountants. getAllEmployees is `select('*')`, so each
     // row carries salary, phone, date of birth and the password hash, and the
@@ -118,6 +119,14 @@ export default async function FinancesPage({
     // as "Net Balance" and must never swing negative just because a single
     // month's outflow briefly exceeded that month's inflow.
     getFinanceSummary(session.userId, session.role),
+    // Which income rows already have an invoice, so the screen offers "View
+    // Invoice" instead of "Generate Invoice" for them. If this lookup fails
+    // the page still loads: the generate action itself refuses to create a
+    // second invoice for a row and reprints the existing one instead.
+    getInvoiceNumbersByLinkedTransaction().catch((error) => {
+      console.error('Failed to load invoiced transactions:', error);
+      return {} as Record<number, string>;
+    }),
   ]);
 
   // Fetch all account-linked transactions for CompanyAccountManager
@@ -155,6 +164,7 @@ export default async function FinancesPage({
           defaultMonth={defaultMonth}
           defaultYear={defaultYear}
           trueNetBalance={financeSummary.netBalance}
+          invoicedTransactions={invoicedTransactions}
         />
       </main>
     </ERPLayoutWrapper>
