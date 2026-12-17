@@ -19,6 +19,11 @@ The key in your `.env.local` looks incomplete. Get the full key:
 
 ### 2. Run the Database Schema
 
+> **Outdated:** `db/schema.sql` creates only the original tables, 11 of the 27
+> the live database has. A complete schema needs the files in
+> `apps/admin/db/` and `apps/admin/db/migrations/` as well. The live tables
+> are listed in `docs/DB_UNUSED_TABLES_AUDIT.md`.
+
 You need to create the tables in your Supabase database:
 
 1. Go to: https://supabase.com/dashboard/project/vwgsbstkbjygokydvnia/editor

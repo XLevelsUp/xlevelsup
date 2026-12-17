@@ -15,7 +15,8 @@
     "init-leave-balances": "tsx scripts/init-leave-balances.ts",
     "update-leave-balances": "tsx scripts/update-leave-balances-by-joining-date.ts",
     "backfill-attendance": "tsx scripts/backfill-attendance-from-time-logs.ts",
-    "sync-slack-avatars": "tsx scripts/sync-slack-avatars.ts"
+    "sync-slack-avatars": "tsx scripts/sync-slack-avatars.ts",
+    "backup-db-json": "tsx scripts/backup-db-to-json.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.108.1",

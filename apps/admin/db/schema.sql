@@ -1,3 +1,19 @@
+-- ============================================================================
+-- OUTDATED: historical schema, not the live database.
+--
+-- This file creates only the ERP's original tables: 11 of the 27 the live
+-- database has (checked 2026-12-17). Every table added since, and many column
+-- changes, live in the other files in db/ and db/migrations/, which were run
+-- by hand in the Supabase SQL Editor. Running this file alone does NOT
+-- reproduce the live schema.
+--
+-- For the current list of tables, functions and scheduled jobs, see
+-- docs/DB_UNUSED_TABLES_AUDIT.md, or re-run the read-only inventory in
+-- db/audits/unused-tables/01-inventory.sql.
+--
+-- Kept because the legacy SQLite setup (db/init.ts) still reads it.
+-- ============================================================================
+
 -- XLEVELSUP ERP Database Schema
 -- PostgreSQL Database (Supabase)
 
