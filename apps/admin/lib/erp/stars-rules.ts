@@ -28,7 +28,7 @@ export const tiebreakStarSchema = giveStarSchema.extend({
   month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Choose a month.'),
 });
 
-/** Messages for the SQLSTATE codes the star functions raise. */
+/** Messages for the SQLSTATE codes both star functions raise. */
 const STAR_ERROR_MESSAGES: Record<string, string> = {
   XS001: "Your account can't give stars.",
   XS002: "That person can't receive stars.",
@@ -36,18 +36,38 @@ const STAR_ERROR_MESSAGES: Record<string, string> = {
   XS004: `The reason must be ${STAR_REASON_MIN} to ${STAR_REASON_MAX} characters.`,
   XS005: 'You have no stars left today. You get new ones tomorrow.',
   XS006: "You've already given this person a star today.",
-  // Tie-break star (award_tiebreak_star).
-  XS010: "That month isn't waiting for a tie-break any more. Refresh to see the result.",
-  XS011: "That person isn't tied for 1st in that month.",
-  XS012: 'Only an admin can give the tie-break star.',
   // A unique-constraint race the per-giver lock should prevent; same meaning.
   '23505': 'That star was already given. Refresh to see your stars for today.',
 };
 
-/** The message for a database error code, or null if it isn't a star rule. */
-export function starErrorMessage(code: string | undefined | null): string | null {
+export type StarFunction = 'give_star' | 'award_tiebreak_star';
+
+/**
+ * Codes whose meaning depends on the function: give_star's presence rule
+ * (update-employee-stars-presence-rule.sql) and award_tiebreak_star
+ * (add-employee-of-month-tiebreak.sql) both raise XS010.
+ */
+const FUNCTION_ERROR_MESSAGES: Record<StarFunction, Record<string, string>> = {
+  give_star: {
+    // The 8 is star_required_hours() in the database.
+    XS007: 'You can give a star after 8 hours clocked in today.',
+    XS008: "Stars can't be given on a leave day.",
+    XS010: "Stars can't be given on a work-from-home day.",
+  },
+  award_tiebreak_star: {
+    XS010: "That month isn't waiting for a tie-break any more. Refresh to see the result.",
+    XS011: "That person isn't tied for 1st in that month.",
+    XS012: 'Only an admin can give the tie-break star.',
+  },
+};
+
+/**
+ * The message for an error code raised by star function `fn`, or null if it
+ * isn't a star rule.
+ */
+export function starErrorMessage(code: string | undefined | null, fn: StarFunction): string | null {
   if (!code) return null;
-  return STAR_ERROR_MESSAGES[code] ?? null;
+  return FUNCTION_ERROR_MESSAGES[fn][code] ?? STAR_ERROR_MESSAGES[code] ?? null;
 }
 
 // ─── IST months ───────────────────────────────────────────────────────────────

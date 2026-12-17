@@ -138,7 +138,7 @@ export async function giveStar(
   });
 
   if (error) {
-    const message = starErrorMessage(error.code);
+    const message = starErrorMessage(error.code, 'give_star');
     if (message) throw new StarRuleError(message);
     throw error;
   }
@@ -403,7 +403,7 @@ export async function awardTiebreakStar(
     p_reason: reason,
   });
   if (error) {
-    const message = starErrorMessage(error.code);
+    const message = starErrorMessage(error.code, 'award_tiebreak_star');
     if (message) throw new StarRuleError(message);
     throw error;
   }

@@ -50,13 +50,26 @@ describe('star reason', () => {
 describe('database error messages', () => {
   it('maps every star rule code', () => {
     for (const code of ['XS001', 'XS002', 'XS003', 'XS004', 'XS005', 'XS006', '23505']) {
-      expect(starErrorMessage(code)).toBeTruthy();
+      expect(starErrorMessage(code, 'give_star')).toBeTruthy();
+      expect(starErrorMessage(code, 'award_tiebreak_star')).toBeTruthy();
+    }
+    for (const code of ['XS007', 'XS008', 'XS010']) {
+      expect(starErrorMessage(code, 'give_star')).toBeTruthy();
+    }
+    for (const code of ['XS010', 'XS011', 'XS012']) {
+      expect(starErrorMessage(code, 'award_tiebreak_star')).toBeTruthy();
     }
   });
 
+  it('reads XS010 by the function that raised it', () => {
+    expect(starErrorMessage('XS010', 'give_star')).toMatch(/work-from-home/);
+    expect(starErrorMessage('XS010', 'award_tiebreak_star')).toMatch(/tie-break/);
+  });
+
   it('returns null for unrelated errors', () => {
-    expect(starErrorMessage('42501')).toBeNull();
-    expect(starErrorMessage(undefined)).toBeNull();
+    expect(starErrorMessage('42501', 'give_star')).toBeNull();
+    expect(starErrorMessage(undefined, 'give_star')).toBeNull();
+    expect(starErrorMessage('XS011', 'give_star')).toBeNull();
   });
 });
 
