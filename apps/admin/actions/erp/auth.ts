@@ -36,7 +36,7 @@ export async function login(formData: FormData): Promise<AuthResult> {
     const validatedData = loginSchema.parse(rawData);
 
     // Get user from database
-    const { data: user, error } = await supabase
+    const { data: user, error } = await supabaseServer
       .from('users')
       .select('*')
       .eq('email', validatedData.email)

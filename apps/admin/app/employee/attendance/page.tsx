@@ -6,8 +6,7 @@
 import { requireEmployeeAuth } from '@/lib/erp/employee-portal-auth';
 import { getEmployeeAttendanceWithRequests } from '@/lib/erp/attendance-change-requests';
 import { getEmployeeAttendanceChangeRequests } from '@/lib/erp/attendance-change-requests';
-import { supabase } from '@/lib/supabase';
-import type {
+import { supabaseServer as supabase } from '@/lib/supabase-server'import type {
   AttendanceChangeRequest,
   AttendanceWithChangeRequest,
   TimeLog,
@@ -134,11 +133,10 @@ export default async function EmployeeAttendancePage({
                   <Link
                     href="?tab=regularisation"
                     scroll={false}
-                    className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs py-2 rounded-lg transition-colors font-medium ${
-                      activeTab === 'regularisation'
+                    className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs py-2 rounded-lg transition-colors font-medium ${activeTab === 'regularisation'
                         ? 'bg-[var(--cyan)] text-black'
                         : 'text-gray-400 hover:text-gray-200'
-                    }`}
+                      }`}
                   >
                     Fix clock times
                     <LinkPendingSpinner />
@@ -146,11 +144,10 @@ export default async function EmployeeAttendancePage({
                   <Link
                     href="?tab=status"
                     scroll={false}
-                    className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs py-2 rounded-lg transition-colors font-medium ${
-                      activeTab === 'status'
+                    className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs py-2 rounded-lg transition-colors font-medium ${activeTab === 'status'
                         ? 'bg-[var(--cyan)] text-black'
                         : 'text-gray-400 hover:text-gray-200'
-                    }`}
+                      }`}
                   >
                     Change status
                     <LinkPendingSpinner />
