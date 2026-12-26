@@ -11,6 +11,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getEmployeeSession } from '@/lib/erp/employee-portal-auth';
 import { getEmployeeAvatarUrl } from '@/lib/erp/employee-avatars';
+import { getBlogEditorForEmployee } from '@/lib/blog/access';
 import { getTodaysBirthdays, getTodaysWorkAnniversaries } from '@/lib/erp/employees';
 import { getTodaysFestival } from '@/lib/erp/holidays';
 import { getTodayIST } from '@/lib/erp/utils';
@@ -55,14 +56,20 @@ export default async function EmployeeLayout({ children }: { children: React.Rea
   }
 
   const freelancer = session.employment_type === 'freelancer';
+  const [avatarUrl, blogEditor] = await Promise.all([
+    // Never fails: no photo just means initials (see lib/erp/employee-avatars).
+    getEmployeeAvatarUrl(session.id),
+    // Never fails: any error just hides the Blog link (see lib/blog/access).
+    getBlogEditorForEmployee(session.id),
+  ]);
   const user = {
     name: session.name,
     employeeCode: session.employee_id,
     role: session.role,
     freelancer,
     viaAdmin: !!session.viaAdminSession,
-    // Never fails: no photo just means initials (see lib/erp/employee-avatars).
-    avatarUrl: await getEmployeeAvatarUrl(session.id),
+    avatarUrl,
+    canManageBlog: blogEditor !== null,
   };
 
   // Freelancers (attendance-only portal) skip celebration banners.

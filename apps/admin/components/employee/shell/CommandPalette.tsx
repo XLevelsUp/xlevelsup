@@ -23,11 +23,13 @@ export default function CommandPalette({
   open,
   onClose,
   freelancer,
+  canManageBlog = false,
   onGiveStar,
 }: {
   open: boolean;
   onClose: () => void;
   freelancer: boolean;
+  canManageBlog?: boolean;
   onGiveStar: () => void;
 }) {
   const router = useRouter();
@@ -37,7 +39,7 @@ export default function CommandPalette({
 
   const commands = useMemo<Command[]>(() => {
     const go = (href: string) => () => router.push(href);
-    const pages: Command[] = navFor(freelancer).map((n) => ({
+    const pages: Command[] = navFor(freelancer, canManageBlog).map((n) => ({
       id: n.href,
       label: n.label,
       hint: 'Go to page',
@@ -53,7 +55,7 @@ export default function CommandPalette({
       { id: 'leaderboard', label: 'Leaderboard', hint: 'Go to page', icon: 'trophy', keywords: 'employee of the month stars ranking', run: go('/employee/leaderboard') },
       ...pages,
     ];
-  }, [freelancer, router, onGiveStar]);
+  }, [freelancer, canManageBlog, router, onGiveStar]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -27,6 +27,8 @@ export interface ShellUser {
   viaAdmin: boolean;
   /** Slack profile photo (employees.avatar_url); null shows initials. */
   avatarUrl?: string | null;
+  /** On blog_access: adds "Blog" to the menu. Only hides the link; /employee/blog checks access itself. */
+  canManageBlog?: boolean;
 }
 
 function Avatar({ user, size = 'h-9 w-9 text-xs' }: { user: ShellUser; size?: string }) {
@@ -74,7 +76,7 @@ export default function EmployeeShell({
   const pathname = usePathname();
   const activePath = preview ? `/employee/${preview.page}` : pathname;
   const to = (href: string) => (preview ? `${preview.base}?page=${href.split("/").pop()}` : href);
-  const nav = navFor(user.freelancer);
+  const nav = navFor(user.freelancer, !!user.canManageBlog);
   const [moreOpen, setMoreOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [starOpen, setStarOpen] = useState(false);
@@ -318,6 +320,7 @@ export default function EmployeeShell({
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         freelancer={user.freelancer}
+        canManageBlog={!!user.canManageBlog}
         onGiveStar={() => setStarOpen(true)}
       />
       {!user.freelancer && <GiveStarModal isOpen={starOpen} onClose={() => setStarOpen(false)} />}

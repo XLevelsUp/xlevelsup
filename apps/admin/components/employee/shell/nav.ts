@@ -27,6 +27,10 @@ export function isActive(pathname: string, item: NavItem): boolean {
   return [item.href, ...(item.match ?? [])].some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-export function navFor(freelancer: boolean): NavItem[] {
-  return freelancer ? NAV.filter((n) => n.freelancer) : NAV;
+/** Blog management, for people on blog_access only (see lib/blog/access.ts). Added after the usual pages. */
+export const BLOG_NAV: NavItem = { href: '/employee/blog', label: 'Blog', icon: 'edit' };
+
+export function navFor(freelancer: boolean, canManageBlog = false): NavItem[] {
+  const base = freelancer ? NAV.filter((n) => n.freelancer) : NAV;
+  return canManageBlog ? [...base, BLOG_NAV] : base;
 }
