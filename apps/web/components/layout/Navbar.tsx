@@ -21,6 +21,7 @@ const LINKS = [
   { name: 'Work', href: '/work' },
   { name: 'About', href: '/about' },
   { name: 'Team', href: '/team' },
+  { name: 'Blog', href: '/blog' },
 ];
 
 const EMAIL = 'hello@xlevelsup.com';

@@ -1,9 +1,24 @@
 import { MetadataRoute } from 'next';
+import { getBlogList } from '@/lib/blog';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+// Blog articles come from the admin app; the 'blog' cache tag (lib/blog.ts) refreshes this when one is published.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl = 'https://www.xlevelsup.com';
+    const { posts } = await getBlogList(); // never throws: an outage just lists no articles
 
     return [
+        {
+            url: `${baseUrl}/blog`,
+            lastModified: posts[0] ? new Date(posts[0].updatedAt) : new Date('2026-12-26'),
+            changeFrequency: 'weekly',
+            priority: 0.8,
+        },
+        ...posts.map((p) => ({
+            url: `${baseUrl}/blog/${p.slug}`,
+            lastModified: new Date(p.updatedAt),
+            changeFrequency: 'monthly' as const,
+            priority: 0.7,
+        })),
         {
             url: baseUrl,
             lastModified: new Date('2026-06-06'),

@@ -41,8 +41,9 @@ function timeAgo(timestamp: string): string {
   return hours >= 1 ? `${hours}h ago` : 'just now';
 }
 
-function ReelCard({ reel, i, active, latest, muted, halted, onActivate, onToggleMute, onToggleHalt, progress, reduced }: { reel: Reel; i: number; active: boolean; latest: boolean; muted: boolean; halted: boolean; onActivate: () => void; onToggleMute: () => void; onToggleHalt: () => void; progress: MotionValue<number>; reduced: boolean }) {
+function ReelCard({ reel, i, active, latest, muted, halted, onActivate, onToggleMute, onToggleHalt, onCoverFail, progress, reduced }: { reel: Reel; i: number; active: boolean; latest: boolean; muted: boolean; halted: boolean; onActivate: () => void; onToggleMute: () => void; onToggleHalt: () => void; onCoverFail: () => void; progress: MotionValue<number>; reduced: boolean }) {
   const paused = useMotionPaused();
+  const [coverFailed, setCoverFailed] = useState(false);
   const d = reduced || paused ? 0 : DRIFT[i % DRIFT.length];
   const y = useTransform(progress, [0, 1], [d, -d]);
   const video = useRef<HTMLVideoElement>(null);
@@ -62,11 +63,12 @@ function ReelCard({ reel, i, active, latest, muted, halted, onActivate, onToggle
       <div className={`relative h-[500px] overflow-hidden rounded-[22px] border transition-colors duration-500 ${active ? 'border-white/25' : 'border-white/10'}`} style={active ? { boxShadow: '0 30px 80px -30px rgba(168,85,247,0.7)' } : undefined}>
         {playing ? (
           <video ref={video} src={`/api/instagram/reels/video/${reel.id}`} poster={reel.thumbnailUrl || undefined} className='h-full w-full object-cover' muted={muted} loop playsInline preload='metadata' />
-        ) : reel.thumbnailUrl ? (
+        ) : reel.thumbnailUrl && !coverFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={reel.thumbnailUrl} alt={reel.caption ? reel.caption.slice(0, 80) : 'Instagram reel'} loading='lazy' className={`h-full w-full object-cover transition-[filter] duration-[400ms] ${active ? 'brightness-100' : 'brightness-[0.55] grayscale-[30%]'}`} />
+          <img src={reel.thumbnailUrl} alt={reel.caption ? reel.caption.slice(0, 80) : 'Instagram reel'} loading='lazy' onError={() => { setCoverFailed(true); onCoverFail(); }} className={`h-full w-full object-cover transition-[filter] duration-[400ms] ${active ? 'brightness-100' : 'brightness-[0.55] grayscale-[30%]'}`} />
         ) : (
-          <span className='absolute inset-0 bg-[#16161f]' />
+          // No cover, or Instagram refused it (its image links expire): a quiet brand gradient instead of the browser's broken-image text.
+          <span aria-hidden className='absolute inset-0' style={{ background: 'radial-gradient(circle at 30% 25%, rgba(34,211,238,0.22), transparent 60%), radial-gradient(circle at 70% 75%, rgba(168,85,247,0.3), transparent 60%), #16161f' }} />
         )}
 
         {/* Inactive: tap target that makes this card active */}
@@ -155,6 +157,11 @@ function ReelsSection({ reels }: { reels: Reel[] }) {
   const { scrollYProgress } = useScroll({ target: section, offset: ['start end', 'end start'] });
   // "Latest" comes from timestamps, since the API may promote an older playable reel to the front.
   const latestId = reels.reduce((a, b) => (new Date(b.timestamp) > new Date(a.timestamp) ? b : a)).id;
+  // Covers Instagram refused to load. If every cover fails (expired links the server didn't catch), hide the
+  // whole section rather than show a row of empty cards.
+  const [failedCovers, setFailedCovers] = useState<Set<string>>(() => new Set());
+  const withCovers = reels.filter((r) => r.thumbnailUrl).length;
+  if (withCovers > 0 && failedCovers.size >= withCovers) return null;
 
   return (
     <section ref={section} id='reels' className='xlu relative overflow-hidden pb-[clamp(2.5rem,6vh,4.5rem)] pt-0' style={{ background: '#0C0C13' }}>
@@ -179,7 +186,7 @@ function ReelsSection({ reels }: { reels: Reel[] }) {
         {/* Reel row: swipeable on phones, staggered + parallax on desktop */}
         <div className='-mx-[var(--xlu-gutter)] flex snap-x snap-mandatory items-center gap-4 overflow-x-auto px-[var(--xlu-gutter)] py-10 [scrollbar-width:none] lg:mx-0 lg:snap-none lg:justify-center lg:gap-3 xl:gap-2 lg:overflow-visible lg:px-0 xl:justify-end [&::-webkit-scrollbar]:hidden'>
           {reels.map((r, i) => (
-            <ReelCard key={r.id} reel={r} i={i} active={r.id === activeId} latest={r.id === latestId} muted={muted} halted={halted} onActivate={() => setActiveId(r.id)} onToggleMute={() => setMuted((m) => !m)} onToggleHalt={() => { if (sitePaused) setMotionPaused(false); setStopped(!halted); }} progress={scrollYProgress} reduced={reduced} />
+            <ReelCard key={r.id} reel={r} i={i} active={r.id === activeId} latest={r.id === latestId} muted={muted} halted={halted} onActivate={() => setActiveId(r.id)} onToggleMute={() => setMuted((m) => !m)} onToggleHalt={() => { if (sitePaused) setMotionPaused(false); setStopped(!halted); }} onCoverFail={() => setFailedCovers((s) => new Set(s).add(r.id))} progress={scrollYProgress} reduced={reduced} />
           ))}
         </div>
       </div>

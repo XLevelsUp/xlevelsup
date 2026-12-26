@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 2592000,
+    // Blog featured images, uploaded from the admin app's Blog management. Only the public blog-images bucket.
+    remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/blog-images/**' }],
   },
   // Old service URLs → new service pages. Permanent (308) so Google passes rankings to the new URL. Add each one only once its new page exists.
   async redirects() {

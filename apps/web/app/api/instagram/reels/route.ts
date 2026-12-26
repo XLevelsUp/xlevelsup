@@ -34,14 +34,33 @@ interface IGMediaItem {
 
 const REELS_COUNT = 5;
 
+/**
+ * Instagram media links carry their own expiry (`oe`, hex Unix seconds) and
+ * return 403 once it passes. When the token stops working, Next keeps serving
+ * the last good (cached) response, so its links quietly expire and the cards
+ * break. A link counts as expired 10 minutes early. Links without `oe` are kept.
+ */
+function linkExpired(url: string, now = Date.now()): boolean {
+  if (!url) return false;
+  try {
+    const oe = new URL(url).searchParams.get('oe');
+    if (!oe || !/^[0-9a-f]+$/i.test(oe)) return false;
+    return parseInt(oe, 16) * 1000 < now + 10 * 60 * 1000;
+  } catch {
+    return false;
+  }
+}
+
+/** The section hides itself on any non-OK answer (components/sections/InstagramReels.tsx). */
+function unavailable(error: string, status: number) {
+  return NextResponse.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
 export async function GET() {
   const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN;
 
   if (!accessToken) {
-    return NextResponse.json(
-      { error: 'Instagram access token is not configured' },
-      { status: 503 },
-    );
+    return unavailable('Instagram access token is not configured', 503);
   }
 
   try {
@@ -54,11 +73,8 @@ export async function GET() {
 
     if (!res.ok) {
       const body = await res.text();
-      console.error('Instagram API error:', res.status, body);
-      return NextResponse.json(
-        { error: 'Failed to fetch Instagram media' },
-        { status: 502 },
-      );
+      console.error('Instagram API error (section hidden; replace INSTAGRAM_ACCESS_TOKEN if this is a token error):', res.status, body);
+      return unavailable('Failed to fetch Instagram media', 502);
     }
 
     const json: { data?: IGMediaItem[] } = await res.json();
@@ -76,12 +92,21 @@ export async function GET() {
       .map((m) => ({
         id: m.id,
         caption: m.caption ?? '',
-        mediaUrl: m.media_url ?? '',
-        thumbnailUrl: m.thumbnail_url ?? '',
+        // An expired link would 403, so treat it as missing.
+        mediaUrl: m.media_url && !linkExpired(m.media_url) ? m.media_url : '',
+        thumbnailUrl: m.thumbnail_url && !linkExpired(m.thumbnail_url) ? m.thumbnail_url : '',
         permalink: m.permalink,
         timestamp: m.timestamp,
-        playable: Boolean(m.media_url),
-      }));
+        playable: Boolean(m.media_url && !linkExpired(m.media_url)),
+      }))
+      // A reel with neither a working video nor a working cover has nothing to show.
+      .filter((r) => r.mediaUrl || r.thumbnailUrl);
+
+    // Nothing usable: almost always a stale cached response after the token stopped working.
+    if (allReels.length === 0) {
+      console.error('Instagram reels hidden: every media link has expired. The access token has probably stopped working; replace INSTAGRAM_ACCESS_TOKEN.');
+      return unavailable('Instagram media is unavailable', 503);
+    }
 
     // The centre stage plays video, so a playable reel must occupy slot 0.
     // Newest-first order is otherwise preserved: we only promote the most
@@ -104,9 +129,6 @@ export async function GET() {
     );
   } catch (error) {
     console.error('Instagram reels fetch failed:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch Instagram reels' },
-      { status: 500 },
-    );
+    return unavailable('Failed to fetch Instagram reels', 500);
   }
 }
